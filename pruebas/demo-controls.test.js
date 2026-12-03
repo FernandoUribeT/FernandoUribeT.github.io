@@ -8,6 +8,7 @@ const vm = require('node:vm');
 
 const root = path.join(__dirname, '..');
 const controlsScript = fs.readFileSync(path.join(root, 'demos/demo-controls.js'), 'utf8');
+const homeScript = fs.readFileSync(path.join(root, 'js/sitio.js'), 'utf8');
 const controlsStyles = fs.readFileSync(path.join(root, 'demos/demo-controls.css'), 'utf8');
 const homepages = {
   es: fs.readFileSync(path.join(root, 'index.html'), 'utf8'),
@@ -53,8 +54,10 @@ function runDemoControlsClick({ locale, pathname, href, event: clickEvent }) {
 }
 
 function runHomepageHandoff(html, href) {
-  const script = html.match(/<script data-demo-handoff>([\s\S]*?)<\/script>/)?.[1];
-  assert.ok(script, 'homepage contains the one-shot demo handoff script');
+  // The handoff now lives in one shared file that both homepages load synchronously in <head>.
+  const head = html.match(/<head>([\s\S]*?)<\/head>/)?.[1] || '';
+  assert.match(head, /<script src="\/js\/demo-handoff\.js"><\/script>/, 'homepage loads the one-shot demo handoff script in <head>');
+  const script = fs.readFileSync(path.join(root, 'js/demo-handoff.js'), 'utf8');
   const replaced = [];
   const pushed = [];
   const navigations = [];
@@ -172,10 +175,13 @@ test('middle text size is the initial and reset default while stored sizes remai
     const textControls = html.match(/<div class="a11y-txt"[\s\S]*?<\/div>/)?.[0] || '';
     assert.match(textControls, /data-txt="1"[^>]*class="on"|class="on"[^>]*data-txt="1"/, `${locale} homepage selects middle size by default`);
     assert.doesNotMatch(textControls, /data-txt="0"[^>]*class="on"|class="on"[^>]*data-txt="0"/, `${locale} homepage does not mark normal size as default`);
-    assert.match(html, /P=\{cls:\[\],txt:1\}/, `${locale} homepage starts at middle size`);
-    assert.match(html, /P=\{cls:\[\],txt:1\};guarda\(\);aplica\(\)/, `${locale} homepage reset restores middle size`);
-    assert.match(html, /P\.txt=\[0,1,2\]\.indexOf\(s\.txt\)>-1\?s\.txt:1/, `${locale} homepage honors stored sizes and defaults missing or invalid sizes to middle`);
-    assert.match(html, /P\.cls=Array\.isArray\(s\.cls\)\?s\.cls\.filter\(function\(c\)\{return \['a11y-contraste','a11y-claro','a11y-fuente','a11y-links','a11y-quieto'\]\.indexOf\(c\)>-1;\}\):\[\]/, `${locale} homepage preserves only supported stored classes`);
+    // The preference logic moved to the shared script both homepages load.
+    assert.match(html, /<script src="\/js\/sitio\.js" defer><\/script>/, `${locale} homepage loads the shared script`);
+    assert.match(homeScript, /P=\{cls:\[\],txt:1\}/, `${locale} homepage starts at middle size`);
+    assert.match(homeScript, /P=\{cls:\[\],txt:1\};guarda\(\);aplica\(\)/, `${locale} homepage reset restores middle size`);
+    assert.match(homeScript, /P\.txt=\[0,1,2\]\.indexOf\(s\.txt\)>-1\?s\.txt:1/, `${locale} homepage honors stored sizes and defaults missing or invalid sizes to middle`);
+    assert.match(homeScript, /CLASES=\['a11y-contraste','a11y-claro','a11y-fuente','a11y-links','a11y-quieto'\]/, `${locale} homepage knows exactly the supported classes`);
+    assert.match(homeScript, /P\.cls=Array\.isArray\(s\.cls\)\?s\.cls\.filter\(function\(c\)\{return CLASES\.indexOf\(c\)>-1;\}\):\[\]/, `${locale} homepage preserves only supported stored classes`);
   }
 
   assert.match(controlsScript, /var prefs=\{cls:\[\],txt:1\}/, 'all demos start at middle size');

@@ -9,7 +9,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 const pages = [
-  'index.html', 'en/index.html',
+  // The home pages dropped the live canvas in the new base (orbs + fog instead); demos keep it.
   'demos/calendario/index.html', 'demos/calendar/index.html',
   'demos/expedientes/index.html', 'demos/records/index.html',
   'demos/revision/index.html', 'demos/inspection/index.html',

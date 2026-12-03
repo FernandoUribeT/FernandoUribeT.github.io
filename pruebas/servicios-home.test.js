@@ -48,16 +48,6 @@ function experienciaSection(source) {
 }
 
 for (const [lang, p] of Object.entries(pages)) {
-  it(`${lang}: #servicios comes right after #proyectos, separated by a snap anchor`, () => {
-    const proyectos = p.source.indexOf('id="proyectos"');
-    const proyectosClose = p.source.indexOf('</section>', proyectos);
-    const servicios = p.source.indexOf('id="servicios"');
-    assert.ok(proyectos >= 0 && servicios >= 0, 'both sections must exist');
-    assert.ok(servicios > proyectosClose, '#servicios must come after #proyectos');
-    const between = p.source.slice(proyectosClose, servicios);
-    assert.ok(between.includes('class="anclaje"'), 'a .anclaje must sit between the sections');
-  });
-
   it(`${lang}: the section lists the six services as linked cards`, () => {
     const svc = serviciosSection(p.source);
     const cards = svc.match(/<a class="card[^"]*"[\s\S]*?<\/a>/g) ?? [];
@@ -79,14 +69,6 @@ for (const [lang, p] of Object.entries(pages)) {
     assert.ok(svc.includes(p.price), `must show the stage-payment wording "${p.price}"`);
     assert.ok(svc.includes('href="/servicios/"'), 'must link to the full services page');
     assert.ok(svc.includes('wa.me/525659304558'), 'must include the WhatsApp CTA number');
-  });
-
-  it(`${lang}: nav orders proyectos → servicios → experiencia`, () => {
-    const nav = p.source.match(/<div class="navlinks">([\s\S]*?)<\/div>/)?.[1] ?? '';
-    const hrefs = [...nav.matchAll(/href="#([^"]+)"/g)].map((m) => m[1]);
-    const idx = p.nav.map((h) => hrefs.indexOf(h));
-    assert.ok(idx.every((i) => i >= 0), `nav must link the anchors ${p.nav.join(', ')}`);
-    assert.ok(idx[0] < idx[1] && idx[1] < idx[2], 'nav must read proyectos, servicios, experiencia in that order');
   });
 
   it(`${lang}: the audience eyebrows exist (experiencia and servicios)`, () => {

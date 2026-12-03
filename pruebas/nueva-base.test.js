@@ -1,0 +1,157 @@
+'use strict';
+const { test } = require('node:test');
+const assert = require('node:assert/strict');
+const { readFileSync, existsSync } = require('node:fs');
+const html = readFileSync('index.html', 'utf8');
+const file = p => existsSync(p) ? readFileSync(p, 'utf8') : '';
+const css = file('css/sitio.css'), js = file('js/sitio.js');
+
+test('la portada enlaza CSS compartido y JS compartido diferido', () => {
+  assert.ok(/<link\b[^>]*href=["']\/?css\/sitio\.css["']/i.test(html));
+  assert.ok(/<script\b(?=[^>]*\bsrc=["']\/?js\/sitio\.js["'])(?=[^>]*\bdefer\b)[^>]*>/i.test(html));
+  assert.ok(css && js);
+});
+test('los orbes usan las tres elipses fijas del laboratorio', () => {
+  for (const size of ['600px 400px', '500px 360px', '700px 500px']) assert.ok(css.includes(size), size);
+  assert.match(css, /56px/);
+});
+test('el selector líquido ofrece dos rutas con estados accesibles', () => {
+  assert.match(html, /role="group"[^>]*aria-label=/);
+  assert.match(html, /aria-pressed="true"[^>]*data-route=/);
+  assert.match(html, /aria-pressed="false"[^>]*data-route=/);
+  assert.match(html, /id="contratar"/); assert.match(html, /id="negocio"[^>]*hidden/);
+});
+test('la bitácora se identifica como ilustrativa y muestra las cuatro cifras', () => {
+  assert.match(html, /bitácora ilustrativa/i);
+  for (const n of ['169', '45', '71', '11', '9.46']) assert.ok(html.includes(n), n);
+});
+test('los once proyectos y sus vínculos originales permanecen', () => {
+  for (const href of ['/demos/calendario/', '/demos/expedientes/', '/demos/revision/', '/demos/qr/', 'https://github.com/FernandoUribeT/fleet-maintenance', 'https://github.com/FernandoUribeT/dof-scraper', 'https://github.com/FernandoUribeT/dof-watch', 'https://github.com/FernandoUribeT/simulador-ensamblaje-unity', 'https://github.com/FernandoUribeT/appsalon-mvc-php']) assert.ok(html.includes(`href="${href}"`), href);
+  assert.match(html, /ODS 9 e Innovación/); assert.match(html, /Pulsera de monitoreo cardiaco/);
+});
+test('se conservan las siete experiencias de Velor', () => {
+  for (const title of ['Velor Innovation', 'Calendario y asignación de viajes', 'Portal de proveedores y expedientes digitales', 'Autorrellenado desde la Constancia de Situación Fiscal', 'Revisión vehicular', 'Facturación electrónica', 'Rendimiento', 'Un bug que enseña más que una función']) assert.ok(html.includes(title), title);
+});
+test('panel de accesibilidad mantiene controles y preferencias', () => {
+  for (const cls of ['a11y-contraste','a11y-claro','a11y-fuente','a11y-links','a11y-quieto']) assert.ok(html.includes(`data-cls="${cls}"`), cls);
+  for (const size of [0,1,2]) assert.ok(html.includes(`data-txt="${size}"`));
+  assert.match(html, /id="a11yReset"/); assert.match(js, /a11y-prefs/);
+});
+test('efectos tienen protecciones para movimiento reducido, quieto y contraste', () => {
+  assert.match(css, /prefers-reduced-motion/); assert.match(css, /a11y-quieto/); assert.match(css, /a11y-contraste/);
+  assert.match(css, /fog/i); assert.match(css, /clip-path/); assert.match(js, /Math\.exp/); assert.match(js, /Math\.log/); assert.match(css, /pointer\s*:\s*fine/);
+});
+test('tres capítulos conservan problema, solución, prueba y enlaces de demo', () => {
+  const section = html.match(/<section\b[^>]*id="casos"[\s\S]*?<\/section>/)?.[0] || '';
+  const chapters = [...section.matchAll(/<article\b[^>]*class="[^"]*\bchapter\b[^"]*"[\s\S]*?<\/article>/g)];
+  assert.equal(chapters.length, 3);
+  for (const [i, slug] of ['calendario', 'expedientes', 'revision'].entries()) {
+    for (const label of ['Problema', 'Qué hice', 'Prueba']) assert.ok(chapters[i][0].includes(label), `${slug}: ${label}`);
+    assert.ok(chapters[i][0].includes(`href="/demos/${slug}/"`));
+  }
+  assert.match(section, /class="rail"/);
+  for (const id of ['casos', 'proyectos', 'experiencia']) assert.match(html, new RegExp(`<section(?=[^>]*id="${id}")(?=[^>]*class="[^"]*\\brevela\\b)[^>]*>`));
+});
+test('la portada usa solo estilos y scripts externos', () => {
+  assert.doesNotMatch(html, /<style\b/i);
+  assert.doesNotMatch(html, /<script\b(?![^>]*\bsrc=)[^>]*>/i);
+});
+test('los modos accesibles definen sus estilos en la hoja compartida', () => {
+  for (const mode of ['claro','contraste','quieto','fuente']) assert.match(css, new RegExp(`html\\.a11y-${mode}\\b`));
+});
+test('servicios conserva precio, pago por etapas y WhatsApp', () => {
+  const section = html.match(/<section\b[^>]*id="servicios"[\s\S]*?<\/section>/)?.[0] || '';
+  assert.match(section, /\$8,000 MXN/); assert.match(section, /50\/50/);
+  assert.match(section, /https:\/\/wa\.me\/525659304558/);
+});
+test('head SEO y fuente local', () => {
+  for (const value of ['https://fernandouribet.github.io/', 'https://fernandouribet.github.io/en/', 'canonical', 'hreflang="es"', 'hreflang="en"', 'hreflang="x-default"', 'og:title', 'og:description', 'og:image', 'twitter:card', 'theme-color', '/fuentes/space-grotesk.woff2', 'preload']) assert.ok(html.includes(value), value);
+  assert.doesNotMatch(html, /https:\/\/(?:fonts\.googleapis\.com|fonts\.gstatic\.com)/);
+});
+
+// --- T2 / S8: the English page is the same base, in English -----------------
+const en = readFileSync('en/index.html', 'utf8');
+const ids = (s) => [...s.matchAll(/<section\b[^>]*\bid="([^"]+)"/g)].map((m) => m[1]);
+const classes = (s) => [...s.matchAll(/\bclass="([^"]+)"/g)].map((m) => m[1]).join('|');
+
+test('ES y EN comparten estructura: mismas secciones, mismas clases y mismos recursos', () => {
+  assert.deepEqual(ids(en), ids(html));
+  assert.equal(classes(en), classes(html));
+  for (const page of [html, en]) {
+    assert.match(page, /<script src="\/js\/demo-handoff\.js"><\/script>/);
+    assert.match(page, /<link rel="stylesheet" href="\/css\/sitio\.css">/);
+    assert.match(page, /<script src="\/js\/sitio\.js" defer><\/script>/);
+  }
+  assert.doesNotMatch(en, /<style\b/i);
+  assert.doesNotMatch(en, /<script\b(?![^>]*\bsrc=)[^>]*>/i);
+});
+
+test('EN declara su idioma, su URL y el enlace de vuelta al español', () => {
+  assert.match(en, /<html lang="en">/);
+  assert.match(en, /<link rel="canonical" href="https:\/\/fernandouribet\.github\.io\/en\/">/);
+  assert.match(en, /<meta property="og:url" content="https:\/\/fernandouribet\.github\.io\/en\/">/);
+  assert.match(en, /<a class="lang" href="\/" lang="es">ES<\/a>/);
+  assert.match(html, /<a class="lang" href="\/en\/" lang="en">EN<\/a>/);
+});
+
+test('EN conserva sus cifras y rutas propias (GPA 3.78, demos en inglés, WhatsApp en inglés)', () => {
+  assert.match(en, /data-count="3\.78">3\.78</);
+  assert.match(en, /GPA 3\.78\/4\.0/);
+  assert.doesNotMatch(en, /9\.46/);
+  for (const href of ['/demos/calendar/', '/demos/records/', '/demos/inspection/', '/demos/qr-en/', 'https://github.com/FernandoUribeT/fleet-maintenance', 'https://github.com/FernandoUribeT/dof-scraper', 'https://github.com/FernandoUribeT/dof-watch', 'https://github.com/FernandoUribeT/simulador-ensamblaje-unity', 'https://github.com/FernandoUribeT/appsalon-mvc-php']) assert.ok(en.includes(`href="${href}"`), href);
+  assert.doesNotMatch(en, /href="\/demos\/(calendario|expedientes|revision|qr)\/"/);
+  assert.match(en, /wa\.me\/525659304558\?text=Hi%20Fernando/);
+  assert.doesNotMatch(en, /text=Hola%20Fernando/);
+});
+
+test('EN no deja texto visible en español', () => {
+  const visible = en.replace(/<head>[\s\S]*?<\/head>/, '').replace(/<[^>]+>/g, ' ');
+  const allowed = /Universidad de Colima|Carta Porte|Diario Oficial|Manzanillo|Colima|Velor|Naranjo|Uribe|e\.firma/g;
+  const rest = visible.replace(allowed, '');
+  for (const word of ['Correo', 'Formación', 'Servicios', 'Experiencia', 'Proyectos', 'Validación', 'Optimización', 'AUTOR ÚNICO', ' DE 71', 'Quiero contratarte', 'Tengo un negocio', 'Bitácora', 'Prueba', 'Problema']) {
+    assert.ok(!rest.includes(word), word);
+  }
+});
+
+// --- behavior carried over from the retired home-design suites --------------
+test('cada enlace a wa.me lleva el símbolo de WhatsApp y existe el botón flotante', () => {
+  for (const page of [html, en]) {
+    const links = [...page.matchAll(/<a\b[^>]*href="https:\/\/wa\.me\/[^"]*"[^>]*>([\s\S]*?)<\/a>/g)];
+    assert.ok(links.length >= 3);
+    for (const [, inner] of links) assert.match(inner, /<svg\b/, 'WhatsApp link without its symbol');
+    assert.match(page, /<a class="wa-fab"[^>]*aria-label="[^"]+"/);
+  }
+});
+
+test('ambas páginas conservan los dos CV, copiar correo, GitHub y LinkedIn', () => {
+  for (const page of [html, en]) {
+    for (const href of ['/Fernando_Uribe_CV_ES.pdf', '/Fernando_Uribe_CV.pdf', 'https://github.com/FernandoUribeT', 'https://www.linkedin.com/in/fernandouribetrujillo/', 'mailto:uribetrujillof7@gmail.com', '/servicios/', '/aviso-privacidad/']) assert.ok(page.includes(`href="${href}"`), href);
+    assert.match(page, /id="copyBtn" data-mail="uribetrujillof7@gmail.com"/);
+    assert.match(page, /<div class="toast" id="toast" role="status">/);
+  }
+  assert.match(js, /navigator\.clipboard\.writeText/);
+  assert.match(js, /location\.href='mailto:'\+m/);
+});
+
+test('las capturas siguen el tema activo y el carrusel respeta el movimiento reducido', () => {
+  assert.match(js, /img\[data-base\]/);
+  assert.match(js, /'-contraste':R\.classList\.contains\('a11y-claro'\)\?'-claro':''/);
+  assert.match(js, /im\.src=im\.dataset\.base\+t\+'\.webp'/);
+  const carrusel = js.match(/\/\* Demo carousel:[\s\S]*?\n\}\)\(\);/)?.[0] || '';
+  assert.match(carrusel, /a11y-quieto/); assert.match(carrusel, /prefers-reduced-motion: reduce/);
+  assert.match(carrusel, /visibilitychange/); assert.match(carrusel, /ArrowRight/); assert.match(carrusel, /ArrowLeft/);
+  for (const page of [html, en]) assert.equal((page.match(/<a class="dia\b/g) || []).length, 4);
+});
+
+test('el acento es el degradado cian→violeta (L4) y los modos claro/contraste lo sustituyen', () => {
+  assert.match(css, /--accent-grad:linear-gradient\(110deg,#2ed3dd,#b78cff\)/);
+  assert.match(css, /\.btn\.primary\{background:var\(--accent-grad\)/);
+  assert.match(css, /html\.a11y-claro\{[^}]*--accent-grad:linear-gradient\(110deg,#0a7d86,#6d3fc4\)/);
+  assert.match(css, /html\.a11y-contraste\{[^}]*--accent-grad:#ffe600/);
+  assert.doesNotMatch(css, /#f0b429/i);
+});
+
+test('el handoff de demos acepta las rutas de ambos idiomas', () => {
+  const handoff = file('js/demo-handoff.js');
+  for (const p of ['/demos/calendario/', '/demos/expedientes/', '/demos/revision/', '/demos/qr/', '/demos/calendar/', '/demos/records/', '/demos/inspection/', '/demos/qr-en/']) assert.ok(handoff.includes(`'${p}':true`), p);
+});
