@@ -151,7 +151,3 @@ test('el acento es el degradado cian→violeta (L4) y los modos claro/contraste 
   assert.doesNotMatch(css, /#f0b429/i);
 });
 
-test('el handoff de demos acepta las rutas de ambos idiomas', () => {
-  const handoff = file('js/demo-handoff.js');
-  for (const p of ['/demos/calendario/', '/demos/expedientes/', '/demos/revision/', '/demos/qr/', '/demos/calendar/', '/demos/records/', '/demos/inspection/', '/demos/qr-en/']) assert.ok(handoff.includes(`'${p}':true`), p);
-});

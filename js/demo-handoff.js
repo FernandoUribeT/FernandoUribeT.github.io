@@ -1,14 +1,17 @@
 /* Runs before render: a demo page can hand the visitor back to its own URL. */
 (function(){
-  var allowedDemoPaths={
-    '/demos/calendario/':true,
-    '/demos/expedientes/':true,
-    '/demos/revision/':true,
-    '/demos/qr/':true,
+  // Each homepage only accepts its own locale's demos, exactly as the old inline scripts did.
+  var english=/^\/en\//.test(window.location.pathname||new URL(window.location.href).pathname);
+  var allowedDemoPaths=english?{
     '/demos/calendar/':true,
     '/demos/records/':true,
     '/demos/inspection/':true,
     '/demos/qr-en/':true
+  }:{
+    '/demos/calendario/':true,
+    '/demos/expedientes/':true,
+    '/demos/revision/':true,
+    '/demos/qr/':true
   };
   var url=new URL(window.location.href);
   var target=url.searchParams.get('demo-handoff');
