@@ -133,14 +133,29 @@ test('ambas páginas conservan los dos CV, copiar correo, GitHub y LinkedIn', ()
   assert.match(js, /location\.href='mailto:'\+m/);
 });
 
-test('las capturas siguen el tema activo y el carrusel respeta el movimiento reducido', () => {
+test('las capturas siguen el tema activo', () => {
   assert.match(js, /img\[data-base\]/);
   assert.match(js, /'-contraste':R\.classList\.contains\('a11y-claro'\)\?'-claro':''/);
   assert.match(js, /im\.src=im\.dataset\.base\+t\+'\.webp'/);
-  const carrusel = js.match(/\/\* Demo carousel:[\s\S]*?\n\}\)\(\);/)?.[0] || '';
-  assert.match(carrusel, /a11y-quieto/); assert.match(carrusel, /prefers-reduced-motion: reduce/);
-  assert.match(carrusel, /visibilitychange/); assert.match(carrusel, /ArrowRight/); assert.match(carrusel, /ArrowLeft/);
-  for (const page of [html, en]) assert.equal((page.match(/<a class="dia\b/g) || []).length, 4);
+});
+
+test('S10: las demos son una rejilla de 4 tarjetas, sin carrusel ni capturas estiradas', () => {
+  const demos = {
+    [html]: ['/demos/calendario/', '/demos/expedientes/', '/demos/revision/', '/demos/qr/'],
+    [en]: ['/demos/calendar/', '/demos/records/', '/demos/inspection/', '/demos/qr-en/'],
+  };
+  for (const page of [html, en]) {
+    assert.doesNotMatch(page, /class="carrusel|class="flecha|class="dia\b|class="pie-dia/);
+    const grid = page.match(/<div class="demo-grid">([\s\S]*?)<\/div>\s*<\/article>/)?.[1] || '';
+    const cards = [...grid.matchAll(/<a class="demo-card card" href="([^"]+)">[\s\S]*?<div class="shot" data-video><img [^>]*data-base="\/img\/[a-z]+"[\s\S]*?<h3>[^<]+<\/h3><p>[^<]+<\/p>/g)].map(m => m[1]);
+    assert.deepEqual(cards, demos[page]);
+  }
+  assert.doesNotMatch(js, /Demo carousel|\.carrusel/);
+  assert.match(js, /\.demo-grid \.shot\[data-video\]/);
+  assert.doesNotMatch(css, /\.carrusel|\.flecha|\.marco\b|\.pie-dia/);
+  assert.match(css, /\.demo-grid\{display:grid;grid-template-columns:repeat\(4,minmax\(0,1fr\)\)/);
+  // the 880x546 video must not crop inside the 900x495 frame
+  assert.match(css, /\.demo-grid \.shot video\{[^}]*object-fit:contain/);
 });
 
 test('el acento es el degradado cian→violeta (L4) y los modos claro/contraste lo sustituyen', () => {
