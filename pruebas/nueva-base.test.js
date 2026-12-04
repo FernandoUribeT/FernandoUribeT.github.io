@@ -434,3 +434,29 @@ test('S29: la tarjeta «Cómo trabajo» no se inclina en 3D', () => {
   assert.match(css, /\.card\.como-trabajo\{--rx:0deg!important;--ry:0deg!important\}/);
   for (const page of [html, en]) assert.equal((page.match(/<div class="card como-trabajo">/g) || []).length, 1);
 });
+
+test('S30: Stack es una terminal que se escribe, con la misma lista real de 6 categorías', () => {
+  const ES = { Lenguajes: ['PHP', 'JavaScript', 'SQL', 'Python', 'Kotlin', 'C/C++'], Frameworks: ['Laravel', 'Eloquent', 'Blade'], Pruebas: ['PHPUnit', 'TDD', 'Pint'], Datos: ['MySQL', 'Firebase', 'XML', 'OCR'], Dominio: ['CFDI 4.0', 'Carta Porte', 'e.firma'], Herramientas: ['Git', 'REST APIs', 'n8n', 'Unity', 'Linux'] };
+  const FIN = { [html]: '6 categorías · 24 entradas', [en]: '6 categories · 24 entries' };
+  for (const page of [html, en]) {
+    const sec = page.match(/<section id="stack"[\s\S]*?<div class="card como-trabajo">/)?.[0] || '';
+    const term = sec.match(/<div class="card stack-term">([\s\S]*?)<\/div>\s*<div class="card como-trabajo">/)?.[1] || '';
+    assert.match(term, /<div class="term-head"><span class="dots" aria-hidden="true">●●●<\/span>[^<]+<\/div>/);
+    assert.match(term, /<p class="stack-cmd" aria-hidden="true"><span class="prompt">\$<\/span> <span class="cmd">stack --list<\/span><\/p>/);
+    const rows = [...term.matchAll(/<div class="row"><dt>([^<]+)<\/dt><dd class="tags">([\s\S]*?)<\/dd><\/div>/g)].map(m => [m[1], [...m[2].matchAll(/<span class="tag">([^<]+)<\/span>/g)].map(t => t[1])]);
+    assert.equal(rows.length, 6);
+    assert.equal(rows.reduce((n, r) => n + r[1].length, 0), 24);
+    if (page === html) assert.deepEqual(Object.fromEntries(rows), ES);
+    else assert.deepEqual(rows.map(r => r[1]), Object.values(ES)); // same entries, translated category names
+    assert.ok(term.includes(`<p class="stack-fin" aria-hidden="true"><span class="ok">✓</span> ${FIN[page]}</p>`));
+  }
+  // hidden rows only while the script is typing: without JS everything is visible
+  assert.match(css, /\.stack-term\.escribe \.row:not\(\.sale\),\.stack-term\.escribe \.stack-fin:not\(\.sale\)\{opacity:0;transform:translateY\(6px\)\}/);
+  assert.match(css, /\.stack-term \.cursor\{[^}]*animation:parpadeo 1s steps\(2\) infinite\}/);
+  assert.match(css, /@media \(prefers-reduced-motion:reduce\)\{\.stack-term \.cursor\{animation:none\}\}html\.a11y-quieto \.stack-term \.cursor\{animation:none\}/);
+  assert.match(css, /\.card\.stack-term\{--rx:0deg!important;--ry:0deg!important\}/); // large card: flat, like «Cómo trabajo»
+  const block = js.match(/\/\* Stack terminal:[\s\S]*?\n\}\)\(\);/)?.[0] || '';
+  assert.match(block, /classList\.add\('escribe'\)/); assert.match(block, /classList\.add\('sale'\)/);
+  assert.match(block, /getBoundingClientRect\(\)/);
+  for (const gate of ['a11y-quieto', 'prefers-reduced-motion: reduce']) assert.ok(block.includes(gate), gate);
+});

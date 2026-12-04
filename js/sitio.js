@@ -410,3 +410,31 @@ function lineaCapitulo(){var n=document.querySelector('.chapter-number');if(!n)r
   if('MutationObserver' in window)new MutationObserver(pide).observe(R,{attributes:true,attributeFilter:['class']});
   pide();
 })();
+
+/* Stack terminal: once, when the terminal is on screen and its section revealed, types the command and lets the
+   rows out one by one. quieto / reduced motion (or toggling them mid-way) show everything at once. */
+(function(){
+  var t=document.querySelector('.stack-term'); if(!t)return;
+  var R=document.documentElement, reduced=matchMedia('(prefers-reduced-motion: reduce)');
+  var cmd=t.querySelector('.cmd'), partes=[].slice.call(t.querySelectorAll('.row, .stack-fin')), sec=t.closest('.revela');
+  function quieto(){return reduced.matches||R.classList.contains('a11y-quieto');}
+  if(!cmd||quieto())return;
+  var texto=cmd.textContent, cur=document.createElement('span'), hecho=false, pend=false;
+  cur.className='cursor';cmd.textContent='';cmd.after(cur);t.classList.add('escribe');
+  function espera(ms){return new Promise(function(r){setTimeout(r,ms);});}
+  function todo(){cmd.textContent=texto;partes.forEach(function(p){p.classList.add('sale');});}
+  async function corre(){
+    for(var i=1;i<=texto.length;i++){if(quieto())return todo();cmd.textContent=texto.slice(0,i);await espera(55);}
+    await espera(350);
+    for(var k=0;k<partes.length;k++){if(quieto())return todo();partes[k].classList.add('sale');await espera(170);}
+  }
+  function revisa(){
+    pend=false; if(hecho)return;
+    var r=t.getBoundingClientRect();
+    if(r.top<innerHeight*0.8&&r.bottom>0&&(!sec||sec.classList.contains('visible'))){hecho=true;removeEventListener('scroll',pide);removeEventListener('resize',pide);corre();}
+  }
+  function pide(){if(!pend){pend=true;requestAnimationFrame(revisa);}}
+  addEventListener('scroll',pide,{passive:true});addEventListener('resize',pide,{passive:true});addEventListener('load',pide);addEventListener('pageshow',pide);
+  if('MutationObserver' in window)new MutationObserver(function(){if(quieto())todo();}).observe(R,{attributes:true,attributeFilter:['class']});
+  pide();
+})();
