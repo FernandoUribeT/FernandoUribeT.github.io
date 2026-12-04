@@ -183,3 +183,14 @@ test('S11: los números de capítulo se llenan con el degradado según el avance
   assert.match(fill, /removeProperty\('--p'\)/);
   for (const page of [html, en]) assert.equal((page.match(/class="chapter-number"/g) || []).length, 3);
 });
+
+test('S12: las secciones se revelan aunque la recarga caiga a mitad de una sección', () => {
+  // IntersectionObserver applies the target's own clip-path (inset(0 50%) = zero width), so a section
+  // that fills the viewport after a reload was never revealed. Reveal by geometry instead.
+  const block = js.match(/\/\* Section reveal:[\s\S]*?\n\}\)\(\);/)?.[0] || '';
+  assert.match(block, /querySelectorAll\('\.revela'\)/);
+  assert.match(block, /getBoundingClientRect\(\)/);
+  assert.match(block, /classList\.add\('visible'\)/);
+  for (const ev of ['scroll', 'resize', 'load', 'pageshow']) assert.match(block, new RegExp(`addEventListener\\('${ev}'`));
+  assert.doesNotMatch(js, /reveals\.forEach\(el=>revealer\.observe\(el\)\)/);
+});

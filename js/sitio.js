@@ -64,7 +64,6 @@
     else setTimeout(()=>line.classList.add('show'),300+i*500);
   });
   const counters=document.querySelectorAll('[data-count]');
-  const reveals=document.querySelectorAll('.revela');
   if('IntersectionObserver' in window){
     if(!quiet())root.classList.add('js-revela');
     const observer=new IntersectionObserver(entries=>entries.forEach(entry=>{
@@ -77,9 +76,6 @@
       requestAnimationFrame(tick);
     }),{threshold:.2});
     counters.forEach(el=>observer.observe(el));
-    /* Tall sections can never reach a ratio threshold, so reveal as soon as any part enters. */
-    const revealer=new IntersectionObserver(entries=>entries.forEach(entry=>{if(entry.isIntersecting){entry.target.classList.add('visible');revealer.unobserve(entry.target);}}),{threshold:0,rootMargin:'0px 0px -8% 0px'});
-    reveals.forEach(el=>revealer.observe(el));
   }
   const hero=document.querySelector('.hero'), zoom=document.querySelector('.hero-zoom');
   function update(){if(!hero||!zoom)return;if(quiet()){zoom.style.transform='';return;}const progress=Math.max(0,Math.min(1,-hero.getBoundingClientRect().top/Math.max(hero.offsetHeight,1)));zoom.style.transform='scale('+Math.exp(progress*Math.log(1.06))+')';}
@@ -170,5 +166,20 @@
   addEventListener('scroll',pide,{passive:true});addEventListener('resize',pide,{passive:true});
   if(mq&&mq.addEventListener)mq.addEventListener('change',pide);
   if('MutationObserver' in window)new MutationObserver(pide).observe(R,{attributes:true,attributeFilter:['class']});
+  pide();
+})();
+
+/* Section reveal: geometric check instead of IntersectionObserver, which measures the target through its own
+   clip-path (inset(0 50%) = zero width) and so never revealed a section that a reload restored mid-viewport. */
+(function(){
+  var pend=[].slice.call(document.querySelectorAll('.revela')), toca=false; if(!pend.length)return;
+  function revisa(){
+    toca=false; var vh=innerHeight;
+    pend=pend.filter(function(el){var r=el.getBoundingClientRect();if(r.top<vh*0.92&&r.bottom>0){el.classList.add('visible');return false;}return true;});
+    if(!pend.length){removeEventListener('scroll',pide);removeEventListener('resize',pide);}
+  }
+  function pide(){if(!toca){toca=true;requestAnimationFrame(revisa);}}
+  addEventListener('scroll',pide,{passive:true});addEventListener('resize',pide,{passive:true});
+  addEventListener('load',pide);addEventListener('pageshow',pide);
   pide();
 })();
