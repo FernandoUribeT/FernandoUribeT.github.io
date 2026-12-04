@@ -83,17 +83,25 @@
   new MutationObserver(update).observe(root,{attributes:true,attributeFilter:['class']});update();
 })();
 
+/* Chapter rail: geometric, same reading line as the number fill (60% of the viewport), so the marked
+   link always matches the chapter whose number is filling. */
 (function(){
   const links=[...document.querySelectorAll('#casos .rail a')];
-  const chapters=links.map(link=>document.querySelector(link.getAttribute('href'))).filter(Boolean);
-  if('IntersectionObserver' in window && chapters.length){
-    const observer=new IntersectionObserver(entries=>{
-      const visible=entries.filter(entry=>entry.isIntersecting).sort((a,b)=>b.intersectionRatio-a.intersectionRatio)[0];
-      if(!visible)return;
-      links.forEach(link=>{if(link.getAttribute('href')==='#'+visible.target.id)link.setAttribute('aria-current','true');else link.removeAttribute('aria-current');});
-    },{rootMargin:'-15% 0px -55% 0px',threshold:[0,.1,.3]});
-    chapters.forEach(chapter=>observer.observe(chapter));
+  const chapters=links.map(link=>document.querySelector(link.getAttribute('href')));
+  if(chapters.length&&chapters.every(Boolean)){
+    let pend=false;
+    const marca=()=>{
+      pend=false;let k=0;
+      chapters.forEach((chapter,n)=>{if(chapter.getBoundingClientRect().top<innerHeight*0.6)k=n;});
+      links.forEach((link,n)=>{if(n===k)link.setAttribute('aria-current','true');else link.removeAttribute('aria-current');});
+    };
+    const pide=()=>{if(!pend){pend=true;requestAnimationFrame(marca);}};
+    addEventListener('scroll',pide,{passive:true});addEventListener('resize',pide,{passive:true});addEventListener('pageshow',pide);
+    pide();
   }
+})();
+
+(function(){
 
   function quieto(){return document.documentElement.classList.contains('a11y-quieto')||matchMedia('(prefers-reduced-motion: reduce)').matches;}
   function reproduce(cont){

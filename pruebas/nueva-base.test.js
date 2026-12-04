@@ -194,3 +194,18 @@ test('S12: las secciones se revelan aunque la recarga caiga a mitad de una secci
   for (const ev of ['scroll', 'resize', 'load', 'pageshow']) assert.match(block, new RegExp(`addEventListener\\('${ev}'`));
   assert.doesNotMatch(js, /reveals\.forEach\(el=>revealer\.observe\(el\)\)/);
 });
+
+test('S13: el índice de capítulos marca el mismo capítulo cuyo número se está llenando', () => {
+  // The old IntersectionObserver only saw the entries that changed in each callback, so the rail drifted
+  // (01 visible while "02" was marked). Same reading line as the number fill: innerHeight*0.6.
+  const block = js.match(/\/\* Chapter rail:[\s\S]*?\n\}\)\(\);/)?.[0] || '';
+  assert.match(block, /\.rail a\[href\^="#capitulo-"\]|\.rail a/);
+  assert.match(block, /getBoundingClientRect\(\)\.top/);
+  assert.match(block, /innerHeight\*0\.6/);
+  assert.match(block, /setAttribute\('aria-current','true'\)/);
+  assert.match(block, /removeAttribute\('aria-current'\)/);
+  assert.match(block, /addEventListener\('scroll'/);
+  const fill = js.match(/\/\* Chapter numbers fill:[\s\S]*?\n\}\)\(\);/)?.[0] || '';
+  assert.match(fill, /vh\*0\.6/);
+  assert.doesNotMatch(js, /rootMargin:'-15% 0px -55% 0px'/);
+});
