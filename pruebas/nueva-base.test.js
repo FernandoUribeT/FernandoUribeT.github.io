@@ -300,3 +300,16 @@ test('S20: tarjetas con relieve — filo de luz, sombra en dos capas y elevació
   assert.match(block, /classList\.add\('encima'\)/); assert.match(block, /classList\.remove\('encima'\)/);
   assert.match(block, /removeProperty\('--rx'\)/);
 });
+
+test('S21: ritmo entre secciones — número de contorno, línea degradada y proyecto destacado ancho', () => {
+  for (const page of [html, en]) assert.equal((page.match(/class="section revela"/g) || []).length, 7);
+  assert.match(css, /body\{counter-reset:seccion\}\.section\{counter-increment:seccion;position:relative\}/);
+  // giant outline index, hidden from assistive tech
+  assert.match(css, /\.section-head:before\{content:counter\(seccion,decimal-leading-zero\) \/ "";[^}]*-webkit-text-stroke:1px[^}]*pointer-events:none/);
+  // gradient divider on top of each section
+  assert.match(css, /\.section:before\{content:"";position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient\(90deg,transparent,#4d9fff 30%,#b78cff 70%,transparent\)/);
+  assert.match(css, /html\.a11y-contraste \.section:before\{background:var\(--line\)\}/);
+  // featured project: full width, two columns on wide screens
+  assert.match(css, /@media\(min-width:900px\)\{\.project-grid>\.case:first-child\{grid-column:1\/-1;display:grid;grid-template-columns:minmax\(0,1fr\) minmax\(0,1\.3fr\)/);
+  for (const page of [html, en]) assert.match(page, /<div class="project-grid"><article class="case card">[\s\S]*?fleet-maintenance/);
+});

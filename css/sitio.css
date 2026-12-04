@@ -165,3 +165,16 @@ html.a11y-claro{--relieve-filo:rgb(255 255 255/.9);--relieve-sombra:0 1px 2px rg
 .card.encima{--alza:-3px;box-shadow:inset 0 1px 0 var(--relieve-filo),0 2px 2px rgb(0 0 0/.4),0 34px 60px -26px rgb(0 0 0/.85)}
 html.a11y-claro .card.encima{box-shadow:inset 0 1px 0 var(--relieve-filo),0 2px 3px rgb(30 25 10/.1),0 30px 50px -26px rgb(30 25 10/.3)}
 html.a11y-contraste .card{box-shadow:none}
+
+/* Section rhythm (L21): each section opens with a gradient hairline and a giant outline index (01-07, hidden from
+   assistive tech), and the first project is featured full width in two columns. */
+body{counter-reset:seccion}.section{counter-increment:seccion;position:relative}
+.section-head{position:relative;isolation:isolate}
+.section-head:before{content:counter(seccion,decimal-leading-zero) / "";position:absolute;right:0;bottom:-.12em;z-index:-1;font:800 clamp(90px,12vw,210px)/.8 var(--display);letter-spacing:-.06em;color:transparent;-webkit-text-stroke:1px rgb(255 255 255/.13);pointer-events:none}
+html.a11y-claro .section-head:before{-webkit-text-stroke-color:rgb(0 0 0/.14)}
+.section:before{content:"";position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,#4d9fff 30%,#b78cff 70%,transparent);opacity:.4;pointer-events:none}
+html.a11y-contraste .section:before{background:var(--line)}html.a11y-contraste .section-head:before{-webkit-text-stroke-color:var(--line)}
+@media(min-width:900px){.project-grid>.case:first-child{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);column-gap:clamp(28px,4vw,64px);align-items:start;padding:clamp(30px,3vw,44px)}
+  .project-grid>.case:first-child>*{grid-column:1}.project-grid>.case:first-child>.prob{grid-column:2;grid-row:1/span 6;margin:0}
+  .project-grid>.case:first-child h3{font-size:clamp(26px,2.4vw,36px)}.project-grid>.case:first-child .res{font-size:clamp(18px,1.4vw,21px)}}
+@media(max-width:600px){.section-head:before{font-size:72px}}
