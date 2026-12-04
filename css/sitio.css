@@ -36,7 +36,7 @@ html.a11y-quieto .hero-zoom,html.a11y-contraste .hero-zoom{transform:none!import
 
 /* Chapters, compact projects and experience. */
 #casos,#proyectos,#experiencia{min-width:0}
-.rail a[aria-current]{color:var(--selected)}
+.rail a:nth-child(1){--tono:var(--azul)}.rail a:nth-child(2){--tono:var(--verde)}.rail a:nth-child(3){--tono:var(--rojo)}.rail a[aria-current]{color:var(--tono)}html.a11y-contraste .rail a[aria-current]{color:var(--selected)}
 .chapter-content{min-width:0}.chapter h3 a{text-decoration:none}.chapter-preview{margin-top:28px}
 .chapter-preview .shot,.project-grid .shot{position:relative;overflow:hidden;border-radius:14px}
 .chapter-preview img,.project-grid .shot img,.chapter-preview video,.project-grid .shot video{display:block;width:100%;height:auto}

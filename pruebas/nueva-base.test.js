@@ -214,3 +214,12 @@ test('S13: el índice cambia cuando el número siguiente llega a su sitio y el r
   assert.match(fill, /\(vh\*0\.6-r\.top\)\/Math\.max\(r\.height\+vh\*0\.6-l,1\)/);
   assert.doesNotMatch(js, /rootMargin:'-15% 0px -55% 0px'/);
 });
+
+test('S15: el capítulo marcado en el índice toma el color de su capítulo', () => {
+  assert.match(css, /\.rail a:nth-child\(1\)\{--tono:var\(--azul\)\}\.rail a:nth-child\(2\)\{--tono:var\(--verde\)\}\.rail a:nth-child\(3\)\{--tono:var\(--rojo\)\}/);
+  assert.match(css, /\.rail a\[aria-current\]\{color:var\(--tono\)/);
+  assert.match(css, /html\.a11y-contraste \.rail a\[aria-current\]\{color:var\(--selected\)\}/);
+  // dark theme vars equal the chapter outline colours, so link and number match
+  for (const [v, hex] of [['azul', '#4d9fff'], ['verde', '#3ba55d'], ['rojo', '#ff6f5e']]) assert.match(css, new RegExp(`--${v}:${hex}`));
+  assert.match(css, /\.chapter\{[^}]*--tono:#4d9fff/); assert.match(css, /\.chapter\.c2\{--tono:#3ba55d/); assert.match(css, /\.chapter\.c3\{--tono:#ff6f5e/);
+});
