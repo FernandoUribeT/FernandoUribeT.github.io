@@ -342,3 +342,31 @@ test('S23: el número de sección brilla cada vez que el cursor pasa encima y se
   assert.match(block, /classList\.toggle\('brilla'/);
   for (const gate of ['(pointer: fine)', 'a11y-quieto', 'prefers-reduced-motion: reduce']) assert.ok(block.includes(gate), gate);
 });
+
+test('S24: efecto git diff en «Cómo trabajo» con las frases del dominio, en ES y EN', () => {
+  const V = {
+    [html]: [['init: primera versión', 'Valido facturas.'], ['feat: agrega expedientes', 'Valido facturas y expedientes.'], ['fix: validar antes del SAT', 'Valido facturas y expedientes antes de que lleguen al SAT.']],
+    [en]: [['init: first version', 'I validate invoices.'], ['feat: add records', 'I validate invoices and records.'], ['fix: validate before the SAT', 'I validate invoices and records before they reach the SAT.']],
+  };
+  for (const page of [html, en]) {
+    const card = page.match(/<div class="card como-trabajo">[\s\S]*?<\/div>\s*<\/section>/)?.[0] || '';
+    const box = card.match(/<div class="git-diff" data-versiones='([^']+)'>([\s\S]*?)<\/div>/);
+    assert.ok(box, 'git-diff inside como-trabajo');
+    assert.deepEqual(JSON.parse(box[1]).map(v => [v.msg, v.t]), V[page]);
+    assert.match(box[2], /<p class="diff-cab" aria-hidden="true"><b class="diff-hash">[0-9a-f]{7}<\/b><span class="diff-msg">[^<]+<\/span><span class="mas"><\/span><span class="menos"><\/span><\/p>/);
+    assert.match(box[2], /<p class="diff" aria-hidden="true">[^<]+<\/p>/);
+    assert.match(box[2], new RegExp(`<p class="sr-only">${V[page][2][1]}</p>`)); // screen readers: final sentence only
+    assert.match(box[2], /<button type="button" class="btn diff-sig">→ [^<]+<\/button>/);
+  }
+  assert.match(css, /\.sr-only\{position:absolute;width:1px;height:1px;[^}]*clip:rect\(0 0 0 0\)/);
+  assert.match(css, /\.w\{display:inline-grid;grid-template-columns:1fr;[^}]*transition:grid-template-columns/);
+  assert.match(css, /\.w\.cerrado\{grid-template-columns:0fr\}/);
+  assert.match(css, /\.w\.del>span\{[^}]*text-decoration:line-through/);
+  assert.match(css, /\.w\.add>span\{/);
+  const block = js.match(/\/\* Git diff:[\s\S]*?\n\}\)\(\);/)?.[0] || '';
+  assert.match(block, /function lcs\(a,b\)/);
+  assert.match(block, /JSON\.parse\(box\.dataset\.versiones\)/);
+  for (const gate of ['a11y-quieto', 'prefers-reduced-motion: reduce']) assert.ok(block.includes(gate), gate);
+  assert.match(block, /getBoundingClientRect\(\)/); // autoplay only while on screen
+  assert.match(block, /addEventListener\('click'/);
+});

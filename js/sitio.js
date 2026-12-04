@@ -255,3 +255,53 @@ function lineaCapitulo(){var n=document.querySelector('.chapter-number');if(!n)r
   addEventListener('scroll',pide,{passive:true});
   document.documentElement.addEventListener('pointerleave',function(){x=y=-1;pide();});
 })();
+
+/* Git diff: «Cómo trabajo» rewrites itself between versions with a word-level LCS diff (from demo-efectos #e3).
+   Autoplays only while on screen and the tab is visible; quieto / reduced motion never autoplay and the button
+   then swaps versions instantly. */
+(function(){
+  var box=document.querySelector('.git-diff'); if(!box)return;
+  var V=JSON.parse(box.dataset.versiones), el=box.querySelector('.diff'), R=document.documentElement;
+  var hash=box.querySelector('.diff-hash'), msg=box.querySelector('.diff-msg'), mas=box.querySelector('.mas'), menos=box.querySelector('.menos');
+  var reduced=matchMedia('(prefers-reduced-motion: reduce)'), vi=0, ocupado=false;
+  function quieto(){return reduced.matches||R.classList.contains('a11y-quieto');}
+  function espera(ms){return new Promise(function(r){setTimeout(r,ms);});}
+  function esPunt(w){return /^[^\p{L}\p{N}]+$/u.test(w);}
+  function tokens(t){return t.match(/[\p{L}\p{N}]+|[^\s\p{L}\p{N}]+/gu)||[];}
+  function lcs(a,b){
+    var L=[],i,j;for(i=0;i<=a.length;i++){L.push(new Array(b.length+1).fill(0));}
+    for(i=a.length-1;i>=0;i--)for(j=b.length-1;j>=0;j--)L[i][j]=a[i]===b[j]?L[i+1][j+1]+1:Math.max(L[i+1][j],L[i][j+1]);
+    var ops=[];i=0;j=0;
+    while(i<a.length&&j<b.length){if(a[i]===b[j]){ops.push({w:a[i],t:'='});i++;j++;}else if(L[i+1][j]>=L[i][j+1])ops.push({w:a[i++],t:'-'});else ops.push({w:b[j++],t:'+'});}
+    while(i<a.length)ops.push({w:a[i++],t:'-'});while(j<b.length)ops.push({w:b[j++],t:'+'});
+    return ops;
+  }
+  /* the space goes before each word and only counts words of its own version, so collapsing never leaves "SAT ." */
+  function pinta(ops){
+    el.textContent='';
+    ops.forEach(function(o,k){
+      var otra=o.t==='-'?'+':'-', antes=ops.slice(0,k).some(function(p){return p.t!==otra;});
+      var w=document.createElement('span'), s=document.createElement('span');
+      w.className='w'+(o.t==='+'?' cerrado':'');w.dataset.t=o.t;s.textContent=(antes&&!esPunt(o.w)?' ':'')+o.w;w.appendChild(s);el.appendChild(w);
+    });
+  }
+  pinta(tokens(V[0].t).map(function(w){return {w:w,t:'='};}));
+  async function siguiente(){
+    if(ocupado)return;ocupado=true;
+    var sig=(vi+1)%V.length, ops=lcs(tokens(V[vi].t),tokens(V[sig].t)), rapido=quieto();
+    pinta(ops);
+    var salen=[].slice.call(el.querySelectorAll('[data-t="-"]')), entran=[].slice.call(el.querySelectorAll('[data-t="+"]'));
+    hash.textContent=Math.random().toString(16).slice(2,9).padEnd(7,'0');msg.textContent=V[sig].msg;mas.textContent='+'+entran.length;menos.textContent='−'+salen.length;
+    await espera(rapido?0:60);
+    salen.forEach(function(w){w.classList.add('del');});
+    await espera(rapido?0:900);
+    salen.forEach(function(w){w.classList.add('cerrado');});
+    entran.forEach(function(w){w.classList.remove('cerrado');w.classList.add('add');});
+    await espera(rapido?0:1500);
+    entran.forEach(function(w){w.classList.remove('add');});
+    vi=sig;ocupado=false;
+  }
+  box.querySelector('.diff-sig').addEventListener('click',siguiente);
+  function enPantalla(){var r=el.getBoundingClientRect();return r.bottom>0&&r.top<innerHeight;}
+  (async function ciclo(){for(;;){await espera(1800);if(!document.hidden&&!quieto()&&enPantalla())await siguiente();}})();
+})();

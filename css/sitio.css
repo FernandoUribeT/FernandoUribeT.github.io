@@ -188,3 +188,17 @@ html.a11y-claro{--num-a:rgb(10 125 134/.16);--num-b:rgb(109 63 196/.16);--barrid
 @media (prefers-reduced-motion:reduce){.section.visible .sec-num:before{animation:none}.sec-num.brilla:before{transition:none}}html.a11y-quieto .section.visible .sec-num:before{animation:none}
 /* Hover shine (L23): while the cursor is over a number the stripe crosses it; leaving resets it instantly. */
 .sec-num.brilla:before{--barre:-50%;transition:--barre 1.1s cubic-bezier(.22,.61,.36,1)}
+
+/* Git diff in «Cómo trabajo» (L24, from demo-efectos #e3): word-level diff between versions; removed words are
+   struck in red and collapse, added words open in green. */
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+.git-diff{margin:18px 0 26px;padding-bottom:24px;border-bottom:1px solid var(--line)}
+.diff-cab{display:flex;flex-wrap:wrap;gap:8px 16px;margin:0 0 14px;font:13px/1.5 var(--mono);color:var(--fg-dim)}.diff-cab b{font-weight:400;color:var(--fg)}.diff-cab .mas{color:#5fe3a1}.diff-cab .menos{color:#ff7b8a}
+.diff{margin:0 0 18px;font:600 clamp(26px,3.2vw,48px)/1.2 var(--display);letter-spacing:-.025em;color:var(--fg);min-height:2.4em}
+.w{display:inline-grid;grid-template-columns:1fr;vertical-align:bottom;transition:grid-template-columns .55s cubic-bezier(.22,.61,.36,1)}
+.w>span{overflow:hidden;white-space:pre;border-radius:6px;transition:background-color .5s,color .5s}
+.w.cerrado{grid-template-columns:0fr}
+.w.del>span{background-color:rgb(255 107 129/.2);color:#ff8a95;text-decoration:line-through;text-decoration-thickness:.07em}
+.w.add>span{background-color:rgb(62 230 160/.16);color:#8ff5c8}
+html.a11y-claro .w.del>span{color:#b3261e;background-color:rgb(179 38 30/.12)}html.a11y-claro .w.add>span{color:#0f6b3a;background-color:rgb(15 107 58/.12)}html.a11y-claro .diff-cab .mas{color:#0f6b3a}html.a11y-claro .diff-cab .menos{color:#b3261e}
+html.a11y-contraste .w.del>span{color:#ff8a7a;background:none}html.a11y-contraste .w.add>span{color:#ffe600;background:none;text-decoration:underline}
