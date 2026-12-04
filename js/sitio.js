@@ -385,3 +385,28 @@ function lineaCapitulo(){var n=document.querySelector('.chapter-number');if(!n)r
   document.addEventListener('pointermove',function(e){x=e.clientX;y=e.clientY;if(!pend){pend=true;requestAnimationFrame(pinta);}},{passive:true});
   document.documentElement.addEventListener('pointerleave',function(){bs.forEach(suelta);});
 })();
+
+/* Case parallax: per visible capture, distance from the viewport centre drives frame drift/scale and the
+   counter-move of the image inside it. */
+(function(){
+  var shots=[].slice.call(document.querySelectorAll('.chapter-preview .shot')); if(!shots.length)return;
+  var R=document.documentElement, reduced=matchMedia('(prefers-reduced-motion: reduce)'), pend=false;
+  function limpia(s){s.style.removeProperty('--py');s.style.removeProperty('--ps');s.style.removeProperty('--pi');s.style.removeProperty('--pz');}
+  function pinta(){
+    pend=false;
+    if(reduced.matches||R.classList.contains('a11y-quieto')){shots.forEach(limpia);return;}
+    var vh=innerHeight, rects=shots.map(function(s){return s.getBoundingClientRect();});
+    shots.forEach(function(s,i){
+      var r=rects[i]; if(r.bottom<-200||r.top>vh+200)return;
+      var d=Math.max(-1,Math.min(1,(r.top+r.height/2-vh/2)/(vh/2+r.height/2))); /* -1 above, 0 centre, 1 below */
+      s.style.setProperty('--py',(d*-36).toFixed(1)+'px');
+      s.style.setProperty('--ps',(1-Math.abs(d)*.06).toFixed(4));
+      s.style.setProperty('--pi',(d*22).toFixed(1)+'px');
+      s.style.setProperty('--pz','1.1');
+    });
+  }
+  function pide(){if(!pend){pend=true;requestAnimationFrame(pinta);}}
+  addEventListener('scroll',pide,{passive:true});addEventListener('resize',pide,{passive:true});
+  if('MutationObserver' in window)new MutationObserver(pide).observe(R,{attributes:true,attributeFilter:['class']});
+  pide();
+})();

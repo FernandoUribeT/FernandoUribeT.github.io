@@ -417,3 +417,14 @@ test('S27: el titular entra letra por letra y los botones principales son magné
   for (const gate of ['(pointer: fine)', 'a11y-quieto', 'prefers-reduced-motion: reduce']) assert.ok(mag.includes(gate), gate);
   assert.match(css, /\.btn\.primary\{[^}]*translate:var\(--mgx,0px\) var\(--mgy,0px\);transition:[^}]*translate \.35s/);
 });
+
+test('S28: parallax en dos capas en las capturas de «Casos»', () => {
+  assert.match(css, /\.chapter-preview \.shot\{transform:translateY\(var\(--py,0px\)\) scale\(var\(--ps,1\)\);will-change:transform\}/);
+  assert.match(css, /\.chapter-preview \.shot>img,\.chapter-preview \.shot>video\{transform:translateY\(var\(--pi,0px\)\) scale\(var\(--pz,1\)\)\}/);
+  const block = js.match(/\/\* Case parallax:[\s\S]*?\n\}\)\(\);/)?.[0] || '';
+  assert.match(block, /querySelectorAll\('\.chapter-preview \.shot'\)/);
+  for (const v of ['--py', '--ps', '--pi', '--pz']) assert.ok(block.includes(`setProperty('${v}'`), v);
+  assert.match(block, /removeProperty\('--pz'\)/); // quieto / reduced motion: identity, no crop
+  for (const gate of ['a11y-quieto', 'prefers-reduced-motion: reduce']) assert.ok(block.includes(gate), gate);
+  assert.match(block, /requestAnimationFrame/);
+});

@@ -225,3 +225,8 @@ html.a11y-quieto .escena{height:auto}html.a11y-quieto .escena-pin{position:stati
 .split .pal{display:inline-block;overflow:hidden;vertical-align:top;padding:.04em 0 .14em;margin:-.04em 0 -.14em}
 .split .l{display:inline-block;transform:translateY(110%);transition:transform 1s cubic-bezier(.22,.61,.36,1) calc(var(--i)*40ms)}.split.in .l{transform:none}
 .split span .l{-webkit-background-clip:text;background-clip:text;background-repeat:no-repeat}
+
+/* Case parallax (L25): the capture frame drifts slower than the text and grows toward the viewport centre while
+   the image inside moves the other way; identity (no crop) with quieto / reduced motion. */
+.chapter-preview .shot{transform:translateY(var(--py,0px)) scale(var(--ps,1));will-change:transform}
+.chapter-preview .shot>img,.chapter-preview .shot>video{transform:translateY(var(--pi,0px)) scale(var(--pz,1))}
