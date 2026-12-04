@@ -155,6 +155,8 @@ test('S14: las demos son un carrusel accesible dentro del hero', () => {
     assert.match(hero, /aria-label=/);
   }
   assert.match(css, /\.carrusel[^}]*max-width:900px/);
+  // L15: text 35% / carousel 65%
+  assert.match(css, /\.scene \.hero\{display:grid;grid-template-columns:minmax\(0,35fr\) minmax\(0,65fr\)/);
   assert.match(css, /\.carrusel \.shot video\{[^}]*object-fit:contain/);
   const carousel = js.match(/\/\* Demo carousel:[\s\S]*?\n\}\)\(\);/)?.[0] || '';
   for (const rule of ['prefers-reduced-motion', 'a11y-quieto', 'visibilitychange', 'ArrowLeft', 'ArrowRight']) assert.ok(carousel.includes(rule), rule);

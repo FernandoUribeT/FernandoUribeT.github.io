@@ -125,8 +125,8 @@ html.a11y-contraste .chapter-number{background-image:linear-gradient(#ffe600,#ff
 .flecha{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--tint);color:var(--fg);display:grid;place-items:center;cursor:pointer;transition:border-color .3s}.flecha:hover,.flecha:focus-visible{border-color:var(--selected)}.flecha svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2}
 .dots{display:flex;justify-content:center;gap:10px;margin-top:18px}.dot{width:10px;height:10px;padding:0;border-radius:50%;border:1px solid var(--fg-dim);background:transparent;cursor:pointer}.dot[aria-current="true"]{background:var(--selected);border-color:var(--selected)}
 @media(min-width:1100px){
-  .scene .hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:clamp(32px,4vw,72px);align-items:center;text-align:left}
-  .scene .hero h1{font-size:clamp(52px,5.6vw,112px);margin:30px 0 24px}
+  .scene .hero{display:grid;grid-template-columns:minmax(0,35fr) minmax(0,65fr);gap:clamp(40px,5vw,96px);align-items:center;text-align:left}
+  .scene .hero h1{font-size:clamp(46px,4.6vw,100px);margin:30px 0 24px}
   .scene .hero .lede,.hero .route p{margin-left:0}.hero .switch{margin-left:0}.hero .actions{justify-content:flex-start}
   .carrusel{margin-top:0}
 }
