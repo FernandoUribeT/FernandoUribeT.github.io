@@ -428,3 +428,9 @@ test('S28: parallax en dos capas en las capturas de «Casos»', () => {
   for (const gate of ['a11y-quieto', 'prefers-reduced-motion: reduce']) assert.ok(block.includes(gate), gate);
   assert.match(block, /requestAnimationFrame/);
 });
+
+test('S29: la tarjeta «Cómo trabajo» no se inclina en 3D', () => {
+  // L27: the tilt vars are set inline by the flashlight script; an important author rule beats them
+  assert.match(css, /\.card\.como-trabajo\{--rx:0deg!important;--ry:0deg!important\}/);
+  for (const page of [html, en]) assert.equal((page.match(/<div class="card como-trabajo">/g) || []).length, 1);
+});

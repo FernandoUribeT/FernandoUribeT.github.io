@@ -230,3 +230,6 @@ html.a11y-quieto .escena{height:auto}html.a11y-quieto .escena-pin{position:stati
    the image inside moves the other way; identity (no crop) with quieto / reduced motion. */
 .chapter-preview .shot{transform:translateY(var(--py,0px)) scale(var(--ps,1));will-change:transform}
 .chapter-preview .shot>img,.chapter-preview .shot>video{transform:translateY(var(--pi,0px)) scale(var(--pz,1))}
+
+/* «Cómo trabajo» stays flat (L27): no 3D tilt on the card that holds the git diff text; light and lift remain. */
+.card.como-trabajo{--rx:0deg!important;--ry:0deg!important}
