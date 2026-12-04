@@ -284,3 +284,19 @@ test('S18: destellos suaves que recorren la orilla iluminada, solo en tarjetas e
   const block = js.match(/\/\* Cursor flashlight:[\s\S]*?\n\}\)\(\);/)?.[0] || '';
   assert.match(block, /classList\.add\('luz'\)/); assert.match(block, /classList\.remove\('luz'\)/);
 });
+
+test('S20: tarjetas con relieve — filo de luz, sombra en dos capas y elevación/inclinación al pasar el cursor', () => {
+  assert.match(css, /:root\{--relieve-filo:rgb\(255 255 255\/\.0\d+\);--relieve-sombra:[^}]+\}/);
+  assert.match(css, /html\.a11y-claro\{--relieve-filo:[^;]+;--relieve-sombra:[^}]+\}/);
+  assert.match(css, /\.card\{[^}]*background:linear-gradient\(180deg,var\(--relieve-filo\),transparent 38%\),var\(--surface\)/);
+  assert.match(css, /\.card\{[^}]*box-shadow:inset 0 1px 0 var\(--relieve-filo\),var\(--relieve-sombra\)/);
+  assert.match(css, /\.card\{[^}]*transform:perspective\(1200px\) rotateX\(var\(--rx,0deg\)\) rotateY\(var\(--ry,0deg\)\) translateY\(var\(--alza,0px\)\)/);
+  assert.match(css, /\.card\.encima\{--alza:-3px/);
+  assert.match(css, /\.serv:hover,\.serv:focus-visible\{--alza:-3px;/);
+  assert.match(css, /html\.a11y-contraste \.card\{box-shadow:none\}/);
+  const block = js.match(/\/\* Cursor flashlight:[\s\S]*?\n\}\)\(\);/)?.[0] || '';
+  assert.match(block, /var INCLINA=2;/);
+  assert.match(block, /setProperty\('--rx'/); assert.match(block, /setProperty\('--ry'/);
+  assert.match(block, /classList\.add\('encima'\)/); assert.match(block, /classList\.remove\('encima'\)/);
+  assert.match(block, /removeProperty\('--rx'\)/);
+});

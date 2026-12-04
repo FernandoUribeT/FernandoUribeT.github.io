@@ -217,7 +217,9 @@ function lineaCapitulo(){var n=document.querySelector('.chapter-number');if(!n)r
   var R=document.documentElement, fine=matchMedia('(pointer: fine)'), reduced=matchMedia('(prefers-reduced-motion: reduce)'), x=0, y=0, pend=false, lit=[];
   var ALCANCE=parseFloat(getComputedStyle(R).getPropertyValue('--linterna-alcance'))||420; /* same knob as the inner glow in css/sitio.css */
   function apagada(){return !fine.matches||reduced.matches||R.classList.contains('a11y-quieto')||R.classList.contains('a11y-contraste');}
-  function apaga(c){c.style.removeProperty('--mx');c.style.removeProperty('--my');c.classList.remove('luz');}
+  var INCLINA=2; /* max tilt in degrees of the card under the cursor (relief, L21) */
+  function suelta(c){c.style.removeProperty('--rx');c.style.removeProperty('--ry');c.classList.remove('encima');}
+  function apaga(c){c.style.removeProperty('--mx');c.style.removeProperty('--my');c.classList.remove('luz');suelta(c);}
   function pinta(){
     pend=false;
     if(apagada()){lit.forEach(apaga);lit=[];return;}
@@ -225,7 +227,9 @@ function lineaCapitulo(){var n=document.querySelector('.chapter-number');if(!n)r
     cards.forEach(function(c,i){
       var r=rects[i];
       var cerca=x>r.left-ALCANCE&&x<r.right+ALCANCE&&y>r.top-ALCANCE&&y<r.bottom+ALCANCE&&r.bottom>0&&r.top<innerHeight;
-      if(cerca){c.style.setProperty('--mx',(x-r.left)+'px');c.style.setProperty('--my',(y-r.top)+'px');c.classList.add('luz');now.push(c);}
+      if(cerca){c.style.setProperty('--mx',(x-r.left)+'px');c.style.setProperty('--my',(y-r.top)+'px');c.classList.add('luz');now.push(c);
+        if(x>=r.left&&x<=r.right&&y>=r.top&&y<=r.bottom){c.style.setProperty('--rx',(((y-r.top)/r.height-.5)*-2*INCLINA).toFixed(2)+'deg');c.style.setProperty('--ry',(((x-r.left)/r.width-.5)*2*INCLINA).toFixed(2)+'deg');c.classList.add('encima');}
+        else suelta(c);}
     });
     lit.forEach(function(c){if(now.indexOf(c)<0)apaga(c);});
     lit=now;
