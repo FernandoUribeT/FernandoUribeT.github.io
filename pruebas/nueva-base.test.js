@@ -313,3 +313,19 @@ test('S21: ritmo entre secciones — número de contorno, línea degradada y pro
   assert.match(css, /@media\(min-width:900px\)\{\.project-grid>\.case:first-child\{grid-column:1\/-1;display:grid;grid-template-columns:minmax\(0,1fr\) minmax\(0,1\.3fr\)/);
   for (const page of [html, en]) assert.match(page, /<div class="project-grid"><article class="case card">[\s\S]*?fleet-maintenance/);
 });
+
+test('S22: los números de sección están llenos desde el inicio y un reflejo los cruza al revelarse', () => {
+  const rule = css.match(/\.section-head:before\{content:counter[^}]*\}/)?.[0] || '';
+  // filled from the start: faint brand gradient clipped to the text, plus the sweep layer parked off the number
+  assert.match(rule, /background-image:linear-gradient\(100deg,transparent 40%,var\(--barrido\) 50%,transparent 60%\),linear-gradient\(135deg,var\(--num-a\),var\(--num-b\)\)/);
+  assert.match(rule, /-webkit-background-clip:text;background-clip:text/);
+  assert.match(rule, /background-size:250% 100%,100% 100%;background-position:var\(--barre\) 0,0 0/);
+  // Chrome did not interpolate background-position on this pseudo-element; a registered property does (L22)
+  assert.match(css, /@property --barre\{syntax:'<percentage>';inherits:false;initial-value:150%\}/);
+  assert.match(css, /:root\{--num-a:rgb\(46 211 221\/\.\d+\);--num-b:rgb\(183 140 255\/\.\d+\);--barrido:rgb\(255 255 255\/\.\d+\)\}/);
+  assert.match(css, /html\.a11y-claro\{--num-a:[^;]+;--num-b:[^;]+;--barrido:[^}]+\}/);
+  // one sweep when the section is revealed
+  assert.match(css, /\.section\.visible \.section-head:before\{animation:barrido 1\.6s \.9s cubic-bezier\(\.22,\.61,\.36,1\) both\}@keyframes barrido\{from\{--barre:150%\}to\{--barre:-50%\}\}/);
+  assert.match(css, /@media \(prefers-reduced-motion:reduce\)\{\.section\.visible \.section-head:before\{animation:none\}\}html\.a11y-quieto \.section\.visible \.section-head:before\{animation:none\}/);
+  assert.match(css, /html\.a11y-contraste \.section-head:before\{[^}]*background:none/);
+});
