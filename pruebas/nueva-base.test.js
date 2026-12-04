@@ -345,8 +345,8 @@ test('S23: el número de sección brilla cada vez que el cursor pasa encima y se
 
 test('S24: efecto git diff en «Cómo trabajo» con las frases del dominio, en ES y EN', () => {
   const V = {
-    [html]: [['init: primera versión', 'Valido facturas.'], ['feat: agrega expedientes', 'Valido facturas y expedientes.'], ['fix: validar antes del SAT', 'Valido facturas y expedientes antes de que lleguen al SAT.']],
-    [en]: [['init: first version', 'I validate invoices.'], ['feat: add records', 'I validate invoices and records.'], ['fix: validate before the SAT', 'I validate invoices and records before they reach the SAT.']],
+    [html]: [['init: primera versión', 'Valido facturas.'], ['feat: agrega expedientes', 'Valido facturas y expedientes.'], ['fix: validar antes de timbrar y archivar', 'Valido facturas antes de timbrarlas y expedientes antes de archivarlos.']],
+    [en]: [['init: first version', 'I validate invoices.'], ['feat: add records', 'I validate invoices and records.'], ['fix: validate before stamping and filing', 'I validate invoices before they are stamped and records before they are filed.']],
   };
   for (const page of [html, en]) {
     const card = page.match(/<div class="card como-trabajo">[\s\S]*?<\/div>\s*<\/section>/)?.[0] || '';
