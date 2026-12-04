@@ -132,8 +132,8 @@ html.a11y-contraste .chapter-number{background-image:linear-gradient(#ffe600,#ff
 }
 @media(max-width:600px){.carril{grid-template-columns:34px minmax(0,1fr) 34px;gap:6px}.flecha{width:34px;height:34px}}
 
-/* Flashlight reach (L19): one knob, 3/7 of the original 420px; the JS reads it too. */
-:root{--linterna-alcance:180px}
+/* Lamp reach (L20): inner glow and neighbour reach, read by the JS too; the edge ring (110px) and glints (130px) stay short. */
+:root{--linterna-alcance:420px}
 /* Cursor flashlight like the lab (L16): bright ring on the border + soft glow inside the card, behind its content. */
 :root{--linterna-borde:rgb(150 165 255/.9);--linterna-halo:rgb(120 140 255/.1)}
 html.a11y-claro{--linterna-borde:rgb(80 70 210/.65);--linterna-halo:rgb(80 70 210/.07)}
@@ -142,5 +142,5 @@ html.a11y-claro{--linterna-borde:rgb(80 70 210/.65);--linterna-halo:rgb(80 70 21
 /* Glints on the lit edge (L18): three thin highlights rotate slowly around the cursor; only lit cards animate. */
 @property --ang{syntax:'<angle>';inherits:false;initial-value:0deg}
 :root{--linterna-destello:rgb(225 232 255/.6)}html.a11y-claro{--linterna-destello:rgb(80 70 210/.5)}
-.card.luz:after{animation:destellos 7s linear infinite}@keyframes destellos{to{--ang:360deg}}
+.card.luz:after{animation:destellos 16s linear infinite}@keyframes destellos{to{--ang:360deg}}
 @media (prefers-reduced-motion:reduce){.card.luz:after{animation:none}}html.a11y-quieto .card.luz:after{animation:none}
