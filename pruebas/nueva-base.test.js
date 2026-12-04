@@ -225,3 +225,15 @@ test('S15: el capítulo marcado en el índice toma el color de su capítulo', ()
   for (const [v, hex] of [['azul', '#4d9fff'], ['verde', '#3ba55d'], ['rojo', '#ff6f5e']]) assert.match(css, new RegExp(`--${v}:${hex}`));
   assert.match(css, /\.chapter\{[^}]*--tono:#4d9fff/); assert.match(css, /\.chapter\.c2\{--tono:#3ba55d/); assert.match(css, /\.chapter\.c3\{--tono:#ff6f5e/);
 });
+
+test('S16: la linterna del cursor iguala a la del laboratorio (anillo intenso + halo interior)', () => {
+  // lab: demo-estilos #oscuro .card::before (260px ring, .9) + .card::after (420px inner glow, .1)
+  assert.match(css, /:root\{--linterna-borde:rgb\(150 165 255\/\.9\);--linterna-halo:rgb\(120 140 255\/\.1\)\}/);
+  assert.match(css, /html\.a11y-claro\{--linterna-borde:[^;]+;--linterna-halo:[^}]+\}/);
+  assert.match(css, /\.card\{[^}]*isolation:isolate/);
+  assert.match(css, /\.card:after\{[^}]*radial-gradient\(260px circle at var\(--mx,-500px\) var\(--my,-500px\),var\(--linterna-borde\),transparent 60%\)/);
+  assert.match(css, /\.card:before\{[^}]*z-index:-1[^}]*radial-gradient\(420px circle at var\(--mx,-500px\) var\(--my,-500px\),var\(--linterna-halo\),transparent 45%\)/);
+  // same off-switches as the ring
+  assert.match(css, /@media \(pointer:coarse\),\(prefers-reduced-motion:reduce\)\{\.card:after,\.card:before\{display:none\}/);
+  assert.match(css, /html\.a11y-quieto \.card:after,html\.a11y-contraste \.card:after,html\.a11y-quieto \.card:before,html\.a11y-contraste \.card:before\{display:none\}/);
+});
