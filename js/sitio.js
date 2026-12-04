@@ -150,3 +150,25 @@
     e.target.scrollIntoView({block:'nearest',inline:'nearest',behavior:quieto?'auto':'smooth'});
   });
 })();
+
+/* Chapter numbers fill: each sticky number fills bottom-up with the accent gradient as its chapter is read; quieto / reduced motion keep the outline. */
+(function(){
+  var nums=[].slice.call(document.querySelectorAll('.chapter-number')); if(!nums.length)return;
+  var R=document.documentElement, mq=window.matchMedia?matchMedia('(prefers-reduced-motion: reduce)'):null, pend=false;
+  function quieto(){return R.classList.contains('a11y-quieto')||(mq&&mq.matches);}
+  function pinta(){
+    pend=false;
+    if(quieto()){nums.forEach(function(n){n.style.removeProperty('--p');});return;}
+    var vh=innerHeight;
+    nums.forEach(function(n){
+      var r=n.parentElement.getBoundingClientRect();
+      var p=(vh*0.6-r.top)/Math.max(r.height,1);
+      n.style.setProperty('--p',Math.min(1,Math.max(0,p)).toFixed(3));
+    });
+  }
+  function pide(){if(!pend){pend=true;requestAnimationFrame(pinta);}}
+  addEventListener('scroll',pide,{passive:true});addEventListener('resize',pide,{passive:true});
+  if(mq&&mq.addEventListener)mq.addEventListener('change',pide);
+  if('MutationObserver' in window)new MutationObserver(pide).observe(R,{attributes:true,attributeFilter:['class']});
+  pide();
+})();

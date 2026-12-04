@@ -166,3 +166,16 @@ test('el acento es el degradado cian→violeta (L4) y los modos claro/contraste 
   assert.doesNotMatch(css, /#f0b429/i);
 });
 
+
+test('S11: los números de capítulo se llenan con el degradado según el avance del scroll', () => {
+  assert.match(css, /\.chapter-number\{[^}]*background-image:var\(--accent-grad\)[^}]*background-size:100% calc\(var\(--p,0\)\*100%\)[^}]*background-position:bottom[^}]*-webkit-background-clip:text[^}]*background-clip:text/);
+  const fill = js.match(/\/\* Chapter numbers fill:[\s\S]*?\n\}\)\(\);/)?.[0] || '';
+  assert.match(fill, /\.chapter-number/);
+  assert.match(fill, /setProperty\('--p'/);
+  assert.match(fill, /requestAnimationFrame/);
+  assert.match(fill, /passive:true/);
+  // quieto / reduced motion: no scroll-linked fill, numbers stay as outline
+  assert.match(fill, /a11y-quieto/); assert.match(fill, /prefers-reduced-motion: reduce/);
+  assert.match(fill, /removeProperty\('--p'\)/);
+  for (const page of [html, en]) assert.equal((page.match(/class="chapter-number"/g) || []).length, 3);
+});
