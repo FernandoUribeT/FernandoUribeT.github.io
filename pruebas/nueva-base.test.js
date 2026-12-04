@@ -397,3 +397,23 @@ test('S26: escena fijada — la captura oscura de expedientes se vuelve clara co
   assert.match(block, /requestAnimationFrame/);
   assert.match(block, /aria-current/);
 });
+
+test('S27: el titular entra letra por letra y los botones principales son magnéticos', () => {
+  // headline stays real text in the HTML (SEO, no-JS); the split is progressive enhancement
+  assert.match(html, /<h1>Del CFDI<br>al <span>deploy<\/span>\.<\/h1>/);
+  assert.match(en, /<h1>From CFDI<br>to <span>deploy<\/span>\.<\/h1>/);
+  const split = js.match(/\/\* Split headline:[\s\S]*?\n\}\)\(\);/)?.[0] || '';
+  assert.match(split, /className='sr-only'/);            // screen readers keep the whole sentence
+  assert.match(split, /setAttribute\('aria-hidden','true'\)/);
+  assert.match(split, /setProperty\('--i'/);
+  assert.match(split, /backgroundPosition/);            // gradient stays continuous across "deploy"
+  for (const gate of ['a11y-quieto', 'prefers-reduced-motion: reduce']) assert.ok(split.includes(gate), gate);
+  assert.match(css, /\.split i\{font-style:normal\}/); // <i> is italic by default
+  assert.match(css, /\.split \.pal\{display:inline-block;overflow:hidden;[^}]*\}/);
+  assert.match(css, /\.split \.l\{display:inline-block;transform:translateY\(110%\);transition:transform 1s cubic-bezier\(\.22,\.61,\.36,1\) calc\(var\(--i\)\*40ms\)\}\.split\.in \.l\{transform:none\}/);
+  const mag = js.match(/\/\* Magnetic buttons:[\s\S]*?\n\}\)\(\);/)?.[0] || '';
+  assert.match(mag, /querySelectorAll\('\.btn\.primary'\)/);
+  assert.match(mag, /var CAMPO=80, FUERZA=6;/);
+  for (const gate of ['(pointer: fine)', 'a11y-quieto', 'prefers-reduced-motion: reduce']) assert.ok(mag.includes(gate), gate);
+  assert.match(css, /\.btn\.primary\{[^}]*translate:var\(--mgx,0px\) var\(--mgy,0px\);transition:[^}]*translate \.35s/);
+});

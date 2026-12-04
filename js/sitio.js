@@ -322,3 +322,66 @@ function lineaCapitulo(){var n=document.querySelector('.chapter-number');if(!n)r
   addEventListener('scroll',pide,{passive:true});addEventListener('resize',pide,{passive:true});
   pide();
 })();
+
+/* Split headline: progressive enhancement of the real <h1> text. Letters (<i>, so the `h1 span` gradient rule
+   does not hit them) rise one after another; screen readers get the sentence from an .sr-only copy. Letters of
+   the gradient word carry the word's own gradient, sized and offset so it stays continuous. Never runs with
+   quieto / reduced motion. */
+(function(){
+  var h=document.querySelector('.hero h1'), R=document.documentElement;
+  if(!h||R.classList.contains('a11y-quieto')||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  var frase=h.innerText.replace(/\s+/g,' ').trim(), n=0;
+  function palabras(txt,dest){
+    txt.split(/(\s+)/).forEach(function(t){
+      if(!t)return;
+      if(/^\s+$/.test(t)){dest.appendChild(document.createTextNode(' '));return;}
+      var pal=document.createElement('i');pal.className='pal';
+      Array.from(t).forEach(function(c){var l=document.createElement('i');l.className='l';l.textContent=c;l.style.setProperty('--i',n++);pal.appendChild(l);});
+      dest.appendChild(pal);
+    });
+  }
+  var vis=document.createElement('i');vis.className='vis';vis.setAttribute('aria-hidden','true');
+  [].slice.call(h.childNodes).forEach(function(nd){
+    if(nd.nodeType===3)palabras(nd.textContent,vis);
+    else if(nd.nodeName==='BR')vis.appendChild(document.createElement('br'));
+    else{var c=nd.cloneNode(false);palabras(nd.textContent,c);vis.appendChild(c);}
+  });
+  var sr=document.createElement('span');sr.className='sr-only';sr.textContent=frase;
+  h.textContent='';h.appendChild(sr);h.appendChild(vis);h.classList.add('split');
+  var grad=vis.querySelector('span'), letras=grad?[].slice.call(grad.querySelectorAll('.l')):[];
+  function degradado(){
+    if(!grad)return;
+    grad.style.backgroundImage='';var g=getComputedStyle(grad).backgroundImage;grad.style.backgroundImage=g==='none'?'':'none';
+    var r=grad.getBoundingClientRect();
+    letras.forEach(function(l){
+      if(g==='none'){l.style.backgroundImage='';l.style.color='';return;}
+      l.style.backgroundImage=g;l.style.color='transparent';
+      l.style.backgroundSize=r.width+'px 100%';l.style.backgroundPosition=-(l.offsetLeft-letras[0].offsetLeft)+'px 0';
+    });
+  }
+  degradado();
+  if('MutationObserver' in window)new MutationObserver(degradado).observe(R,{attributes:true,attributeFilter:['class']});
+  addEventListener('resize',degradado,{passive:true});
+  requestAnimationFrame(function(){requestAnimationFrame(function(){h.classList.add('in');});});
+})();
+
+/* Magnetic buttons: primary buttons lean toward a nearby cursor (pointer only; not quieto / reduced motion). */
+(function(){
+  var bs=[].slice.call(document.querySelectorAll('.btn.primary')); if(!bs.length)return;
+  var R=document.documentElement, fine=matchMedia('(pointer: fine)'), reduced=matchMedia('(prefers-reduced-motion: reduce)'), x=0, y=0, pend=false;
+  var CAMPO=80, FUERZA=6;
+  function suelta(b){b.style.removeProperty('--mgx');b.style.removeProperty('--mgy');}
+  function pinta(){
+    pend=false;
+    if(!fine.matches||reduced.matches||R.classList.contains('a11y-quieto')){bs.forEach(suelta);return;}
+    var rects=bs.map(function(b){return b.getBoundingClientRect();});
+    bs.forEach(function(b,i){
+      var r=rects[i], cx=r.left+r.width/2, cy=r.top+r.height/2, dx=x-cx, dy=y-cy, d=Math.hypot(dx,dy), lim=Math.max(r.width,r.height)/2+CAMPO;
+      if(d>=lim||d===0){suelta(b);return;}
+      var k=(1-d/lim)*FUERZA/d;
+      b.style.setProperty('--mgx',(dx*k).toFixed(2)+'px');b.style.setProperty('--mgy',(dy*k).toFixed(2)+'px');
+    });
+  }
+  document.addEventListener('pointermove',function(e){x=e.clientX;y=e.clientY;if(!pend){pend=true;requestAnimationFrame(pinta);}},{passive:true});
+  document.documentElement.addEventListener('pointerleave',function(){bs.forEach(suelta);});
+})();
