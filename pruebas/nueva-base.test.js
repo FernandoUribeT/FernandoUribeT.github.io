@@ -11,9 +11,25 @@ test('la portada enlaza CSS compartido y JS compartido diferido', () => {
   assert.ok(/<script\b(?=[^>]*\bsrc=["']\/?js\/sitio\.js["'])(?=[^>]*\bdefer\b)[^>]*>/i.test(html));
   assert.ok(css && js);
 });
-test('los orbes usan las tres elipses fijas del laboratorio', () => {
-  for (const size of ['600px 400px', '500px 360px', '700px 500px']) assert.ok(css.includes(size), size);
+test('S19: orbes pulidos — manchas desenfocadas, paleta azul/violeta, deriva lenta y grano contra bandas', () => {
+  // L21 supersedes the hard radial ellipses of S1; the 56px lab grid stays.
   assert.match(css, /56px/);
+  for (const size of ['600px 400px', '500px 360px', '700px 500px']) assert.ok(!css.includes(size), size);
+  for (const page of [html, en]) assert.match(page, /<body>\s*<div class="atmos" aria-hidden="true"><i><\/i><i><\/i><i><\/i><\/div>/);
+  assert.match(css, /\.atmos\{position:fixed;inset:0;z-index:-3;overflow:hidden;pointer-events:none\}/);
+  assert.match(css, /\.atmos i\{[^}]*border-radius:50%[^}]*filter:blur\(\d{2,3}px\)[^}]*animation:deriva/);
+  // drift moves only transforms (GPU), never layout or colour
+  const drift = css.match(/@keyframes deriva\{[^@]*?\}\}/)?.[0] || '';
+  assert.match(drift, /transform:translate3d/); assert.doesNotMatch(drift, /(left|top|width|height|background|opacity):/);
+  // grain dithers the gradients
+  assert.match(css, /\.atmos:after\{[^}]*feTurbulence[^}]*fractalNoise/);
+  // narrow palette: only the brand blue / violet / cyan
+  const blobs = [...css.matchAll(/\.atmos i:nth-child\(\d\)\{[^}]*\}/g)].map(m => m[0]).join('');
+  assert.match(blobs, /#4d9fff/); assert.match(blobs, /#b78cff/);
+  // off-switches
+  assert.match(css, /@media \(prefers-reduced-motion:reduce\)\{\.atmos i\{animation:none\}\}html\.a11y-quieto \.atmos i\{animation:none\}/);
+  assert.match(css, /html\.a11y-contraste \.atmos\{display:none\}/);
+  assert.match(css, /html\.a11y-claro \.atmos\{opacity:/);
 });
 test('el selector líquido ofrece dos rutas con estados accesibles', () => {
   assert.match(html, /role="group"[^>]*aria-label=/);
