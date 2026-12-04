@@ -215,7 +215,7 @@ function lineaCapitulo(){var n=document.querySelector('.chapter-number');if(!n)r
 (function(){
   var cards=[].slice.call(document.querySelectorAll('.card')); if(!cards.length)return;
   var R=document.documentElement, fine=matchMedia('(pointer: fine)'), reduced=matchMedia('(prefers-reduced-motion: reduce)'), x=0, y=0, pend=false, lit=[];
-  var ALCANCE=420; /* radius of the inner glow in css/sitio.css */
+  var ALCANCE=parseFloat(getComputedStyle(R).getPropertyValue('--linterna-alcance'))||180; /* same knob as the inner glow in css/sitio.css */
   function apagada(){return !fine.matches||reduced.matches||R.classList.contains('a11y-quieto')||R.classList.contains('a11y-contraste');}
   function apaga(c){c.style.removeProperty('--mx');c.style.removeProperty('--my');c.classList.remove('luz');}
   function pinta(){

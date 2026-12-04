@@ -231,8 +231,8 @@ test('S16: la linterna del cursor iguala a la del laboratorio (anillo intenso + 
   assert.match(css, /:root\{--linterna-borde:rgb\(150 165 255\/\.9\);--linterna-halo:rgb\(120 140 255\/\.1\)\}/);
   assert.match(css, /html\.a11y-claro\{--linterna-borde:[^;]+;--linterna-halo:[^}]+\}/);
   assert.match(css, /\.card\{[^}]*isolation:isolate/);
-  assert.match(css, /\.card:after\{[^}]*radial-gradient\(260px circle at var\(--mx,-500px\) var\(--my,-500px\),var\(--linterna-borde\),transparent 60%\)/);
-  assert.match(css, /\.card:before\{[^}]*z-index:-1[^}]*radial-gradient\(420px circle at var\(--mx,-500px\) var\(--my,-500px\),var\(--linterna-halo\),transparent 45%\)/);
+  assert.match(css, /\.card:after\{[^}]*radial-gradient\(110px circle at var\(--mx,-500px\) var\(--my,-500px\),var\(--linterna-borde\),transparent 60%\)/);
+  assert.match(css, /\.card:before\{[^}]*z-index:-1[^}]*radial-gradient\(var\(--linterna-alcance\) circle at var\(--mx,-500px\) var\(--my,-500px\),var\(--linterna-halo\),transparent 45%\)/);
   // same off-switches as the ring
   assert.match(css, /@media \(pointer:coarse\),\(prefers-reduced-motion:reduce\)\{\.card:after,\.card:before\{display:none\}/);
   assert.match(css, /html\.a11y-quieto \.card:after,html\.a11y-contraste \.card:after,html\.a11y-quieto \.card:before,html\.a11y-contraste \.card:before\{display:none\}/);
@@ -247,6 +247,9 @@ test('S17: la linterna es una sola luz para toda la página, como en el laborato
   assert.match(block, /setProperty\('--mx'/); assert.match(block, /setProperty\('--my'/);
   assert.match(block, /removeProperty\('--mx'\)/);
   assert.match(block, /document\.documentElement\.addEventListener\('pointerleave'/);
+  // L19: reach read from the single CSS knob, 3/7 of the old 420px
+  assert.match(css, /:root\{--linterna-alcance:180px\}/);
+  assert.match(block, /getPropertyValue\('--linterna-alcance'\)/);
   for (const gate of ['(pointer: fine)', 'a11y-quieto', 'a11y-contraste', 'prefers-reduced-motion: reduce']) assert.ok(block.includes(gate), gate);
   assert.doesNotMatch(js, /card\.addEventListener\('pointermove'/);
 });
@@ -256,9 +259,9 @@ test('S18: destellos suaves que recorren la orilla iluminada, solo en tarjetas e
   assert.match(css, /:root\{[^}]*--linterna-destello:rgb\([^)]+\/\.[0-9]+\)/);
   assert.match(css, /html\.a11y-claro\{[^}]*--linterna-destello:/);
   // glints: rotating conic gradient centred on the cursor, layered over the ring
-  assert.match(css, /\.card:after\{[^}]*background:conic-gradient\(from var\(--ang\) at var\(--mx,-500px\) var\(--my,-500px\),[^}]*var\(--linterna-destello\)[^}]*\) border-box,radial-gradient\(260px circle/);
+  assert.match(css, /\.card:after\{[^}]*background:conic-gradient\(from var\(--ang\) at var\(--mx,-500px\) var\(--my,-500px\),[^}]*var\(--linterna-destello\)[^}]*\) border-box,radial-gradient\(110px circle/);
   // only near the cursor: ring mask intersected with a radial mask
-  assert.match(css, /\.card:after\{[^}]*mask:radial-gradient\(300px circle at var\(--mx,-500px\) var\(--my,-500px\),#000,transparent 70%\),linear-gradient\(#000 0 0\) padding-box,linear-gradient\(#000 0 0\);mask-composite:intersect,exclude/);
+  assert.match(css, /\.card:after\{[^}]*mask:radial-gradient\(130px circle at var\(--mx,-500px\) var\(--my,-500px\),#000,transparent 70%\),linear-gradient\(#000 0 0\) padding-box,linear-gradient\(#000 0 0\);mask-composite:intersect,exclude/);
   // animation only on lit cards; off with reduced motion and quieto
   assert.match(css, /\.card\.luz:after\{animation:destellos 7s linear infinite\}@keyframes destellos\{to\{--ang:360deg\}\}/);
   assert.match(css, /@media \(prefers-reduced-motion:reduce\)\{\.card\.luz:after\{animation:none\}\}html\.a11y-quieto \.card\.luz:after\{animation:none\}/);
