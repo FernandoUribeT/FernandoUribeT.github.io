@@ -254,3 +254,22 @@ html.a11y-claro .stack-term{background:#10131a;color:#eef0f6;--fg:#eef0f6;--fg-d
 .stack-term.escribe .row:not(.sale),.stack-term.escribe .stack-fin:not(.sale){opacity:0;transform:translateY(6px)}
 html.a11y-contraste .stack-term .stack-list dt{color:#ffe600}
 @media(max-width:600px){.stack-term .stack-list .row{grid-template-columns:1fr;padding:8px 0}}
+
+/* Streaming chat (L29, from demo-efectos #e4) in the big bento slot; the bitácora terminal moves to its own
+   full-width row below. The answer is real text in the HTML; the script streams it token by token. */
+.chat-card{grid-column:span 4;grid-row:span 2;display:flex;flex-direction:column;justify-content:space-between;gap:28px;padding:clamp(24px,2.6vw,40px)}
+.card.chat-card{--rx:0deg!important;--ry:0deg!important}
+.bento .terminal{grid-column:1/-1;grid-row:auto}
+@media(max-width:1000px){.chat-card{grid-column:span 2;grid-row:auto}}@media(max-width:600px){.chat-card{grid-column:auto}}
+.chat{display:grid;gap:22px;font-size:clamp(17px,1.5vw,22px)}
+.yo{justify-self:end;max-width:85%;margin:0;padding:12px 18px;border-radius:18px 18px 4px 18px;background:var(--tint);border:1px solid var(--line);color:var(--fg)}
+.ia{display:grid;grid-template-columns:28px minmax(0,1fr);gap:14px;align-items:start}
+.avatar{width:28px;height:28px;margin-top:.15em;border-radius:50%;background:conic-gradient(from 90deg,#4d9fff,#b78cff,#2ed3dd,#4d9fff);box-shadow:0 0 18px rgb(120 140 255/.5)}
+.ia-txt{min-width:0;min-height:6.4em}.ia-txt p{margin:0}
+.shimmer{font-weight:500;background:linear-gradient(90deg,var(--fg-dim) 40%,var(--fg) 50%,var(--fg-dim) 60%) 0 0/300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shim 1.6s linear infinite}@keyframes shim{from{background-position:100% 0}to{background-position:0 0}}
+.resp{line-height:1.6;color:var(--fg)}
+.tok{animation:tok .5s cubic-bezier(.22,.61,.36,1) both}@keyframes tok{from{opacity:0;filter:blur(6px)}}
+.resp.vivo-cursor:after{content:"";display:inline-block;width:.5em;height:1.05em;margin-left:3px;vertical-align:-.17em;border-radius:2px;background:var(--selected);animation:parpadeo 1s steps(2) infinite}
+.chat-re{align-self:flex-start;margin-top:0}
+@media (prefers-reduced-motion:reduce){.tok,.shimmer,.resp.vivo-cursor:after{animation:none}}html.a11y-quieto .tok,html.a11y-quieto .shimmer,html.a11y-quieto .resp.vivo-cursor:after{animation:none}
+html.a11y-contraste .shimmer{background:none;color:var(--fg)}html.a11y-contraste .avatar{background:#ffe600;box-shadow:none}

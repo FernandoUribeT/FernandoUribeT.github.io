@@ -460,3 +460,30 @@ test('S30: Stack es una terminal que se escribe, con la misma lista real de 6 ca
   assert.match(block, /getBoundingClientRect\(\)/);
   for (const gate of ['a11y-quieto', 'prefers-reduced-motion: reduce']) assert.ok(block.includes(gate), gate);
 });
+
+test('S31: chat con streaming en la tarjeta grande y la bitácora en su propia tarjeta debajo', () => {
+  const T = {
+    [html]: { q: '¿Por qué debería contratarte?', a: 'Porque entrego software con pruebas y digo lo que no sé en lugar de adivinarlo: 169 aportaciones en Velor Innovation, 45 de 71 componentes del portal como autor único, y prefiero una falla ruidosa a un dato incorrecto.', think: 'Pensando…', re: '↻ Preguntar de nuevo' },
+    [en]: { q: 'Why should I hire you?', a: "Because I ship tested software and say what I don't know instead of guessing: 169 contributions at Velor Innovation, sole author of 45 of the portal's 71 components, and I'd rather fail loudly than store wrong data.", think: 'Thinking…', re: '↻ Ask again' },
+  };
+  for (const page of [html, en]) {
+    const bento = page.match(/<div class="bento">[\s\S]*?<\/div><\/section>/)?.[0] || '';
+    assert.deepEqual([...bento.matchAll(/<article class="([^"]+)"/g)].map(m => m[1]), ['card chat-card', 'card stat', 'card stat', 'card stat small', 'card stat small', 'card stack', 'card terminal']);
+    const t = T[page];
+    assert.ok(bento.includes(`<div class="chat"><p class="yo">${t.q}</p><div class="ia"><span class="avatar" aria-hidden="true"></span><div class="ia-txt"><p class="shimmer" aria-hidden="true" hidden>${t.think}</p><p class="resp">${t.a}</p></div></div></div><button type="button" class="btn chat-re">${t.re}</button>`));
+    assert.equal((bento.match(/class="log-line/g) || []).length, 6); // bitácora intact
+  }
+  // every figure in the answer is already a stat on the page
+  assert.match(html, /data-count="169"/); assert.match(html, /<span data-count="45">45<\/span>\/71/);
+  assert.match(css, /\.chat-card\{grid-column:span 4;grid-row:span 2;/);
+  assert.match(css, /\.bento \.terminal\{grid-column:1\/-1;grid-row:auto\}/);
+  assert.match(css, /\.tok\{animation:tok \.5s cubic-bezier\(\.22,\.61,\.36,1\) both\}@keyframes tok\{from\{opacity:0;filter:blur\(6px\)\}\}/);
+  assert.match(css, /\.resp\.vivo-cursor:after\{[^}]*animation:parpadeo 1s steps\(2\) infinite\}/);
+  assert.match(css, /@media \(prefers-reduced-motion:reduce\)\{\.tok,\.shimmer,\.resp\.vivo-cursor:after\{animation:none\}\}/);
+  const block = js.match(/\/\* Streaming chat:[\s\S]*?\n\}\)\(\);/)?.[0] || '';
+  assert.match(block, /className='sr-only'/); assert.match(block, /setAttribute\('aria-hidden','true'\)/);
+  assert.match(block, /className='tok'/);
+  assert.match(block, /getBoundingClientRect\(\)/);
+  assert.match(block, /addEventListener\('click'/);
+  for (const gate of ['a11y-quieto', 'prefers-reduced-motion: reduce']) assert.ok(block.includes(gate), gate);
+});
