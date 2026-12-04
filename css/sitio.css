@@ -170,19 +170,21 @@ html.a11y-contraste .card{box-shadow:none}
    assistive tech), and the first project is featured full width in two columns. */
 body{counter-reset:seccion}.section{counter-increment:seccion;position:relative}
 .section-head{position:relative;isolation:isolate}
-.section-head:before{content:counter(seccion,decimal-leading-zero) / "";position:absolute;right:0;bottom:-.12em;z-index:-1;font:800 clamp(90px,12vw,210px)/.8 var(--display);letter-spacing:-.06em;color:transparent;-webkit-text-stroke:1px rgb(255 255 255/.13);background-image:linear-gradient(100deg,transparent 40%,var(--barrido) 50%,transparent 60%),linear-gradient(135deg,var(--num-a),var(--num-b));background-size:250% 100%,100% 100%;background-position:var(--barre) 0,0 0;background-repeat:no-repeat;-webkit-background-clip:text;background-clip:text;pointer-events:none}
-html.a11y-claro .section-head:before{-webkit-text-stroke-color:rgb(0 0 0/.14)}
+.sec-num{position:absolute;right:0;bottom:-.12em;z-index:-1;font:800 clamp(90px,12vw,210px)/.8 var(--display);letter-spacing:-.06em;pointer-events:none}.sec-num:before{content:counter(seccion,decimal-leading-zero) / "";color:transparent;-webkit-text-stroke:1px rgb(255 255 255/.13);background-image:linear-gradient(100deg,transparent 40%,var(--barrido) 50%,transparent 60%),linear-gradient(135deg,var(--num-a),var(--num-b));background-size:250% 100%,100% 100%;background-position:var(--barre) 0,0 0;background-repeat:no-repeat;-webkit-background-clip:text;background-clip:text;transition:none}
+html.a11y-claro .sec-num:before{-webkit-text-stroke-color:rgb(0 0 0/.14)}
 .section:before{content:"";position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,#4d9fff 30%,#b78cff 70%,transparent);opacity:.4;pointer-events:none}
-html.a11y-contraste .section:before{background:var(--line)}html.a11y-contraste .section-head:before{-webkit-text-stroke-color:var(--line);background:none}
+html.a11y-contraste .section:before{background:var(--line)}html.a11y-contraste .sec-num:before{-webkit-text-stroke-color:var(--line);background:none}
 @media(min-width:900px){.project-grid>.case:first-child{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);column-gap:clamp(28px,4vw,64px);align-items:start;padding:clamp(30px,3vw,44px)}
   .project-grid>.case:first-child>*{grid-column:1}.project-grid>.case:first-child>.prob{grid-column:2;grid-row:1/span 6;margin:0}
   .project-grid>.case:first-child h3{font-size:clamp(26px,2.4vw,36px)}.project-grid>.case:first-child .res{font-size:clamp(18px,1.4vw,21px)}}
-@media(max-width:600px){.section-head:before{font-size:72px}}
+@media(max-width:600px){.sec-num{font-size:72px}}
 
 @property --barre{syntax:'<percentage>';inherits:false;initial-value:150%}
 /* Section numbers (L22): filled from the start with a faint brand gradient; a diagonal light sweeps across each
    number once when its section is revealed. */
 :root{--num-a:rgb(46 211 221/.2);--num-b:rgb(183 140 255/.2);--barrido:rgb(255 255 255/.55)}
 html.a11y-claro{--num-a:rgb(10 125 134/.16);--num-b:rgb(109 63 196/.16);--barrido:rgb(255 255 255/.95)}
-.section.visible .section-head:before{animation:barrido 1.6s .9s cubic-bezier(.22,.61,.36,1) both}@keyframes barrido{from{--barre:150%}to{--barre:-50%}}
-@media (prefers-reduced-motion:reduce){.section.visible .section-head:before{animation:none}}html.a11y-quieto .section.visible .section-head:before{animation:none}
+.section.visible .sec-num:before{animation:barrido 1.6s .9s cubic-bezier(.22,.61,.36,1) backwards}@keyframes barrido{from{--barre:150%}to{--barre:-50%}}
+@media (prefers-reduced-motion:reduce){.section.visible .sec-num:before{animation:none}.sec-num.brilla:before{transition:none}}html.a11y-quieto .section.visible .sec-num:before{animation:none}
+/* Hover shine (L23): while the cursor is over a number the stripe crosses it; leaving resets it instantly. */
+.sec-num.brilla:before{--barre:-50%;transition:--barre 1.1s cubic-bezier(.22,.61,.36,1)}

@@ -305,7 +305,9 @@ test('S21: ritmo entre secciones — número de contorno, línea degradada y pro
   for (const page of [html, en]) assert.equal((page.match(/class="section revela"/g) || []).length, 7);
   assert.match(css, /body\{counter-reset:seccion\}\.section\{counter-increment:seccion;position:relative\}/);
   // giant outline index, hidden from assistive tech
-  assert.match(css, /\.section-head:before\{content:counter\(seccion,decimal-leading-zero\) \/ "";[^}]*-webkit-text-stroke:1px[^}]*pointer-events:none/);
+  assert.match(css, /\.sec-num:before\{content:counter\(seccion,decimal-leading-zero\) \/ "";[^}]*-webkit-text-stroke:1px/);
+  assert.match(css, /\.sec-num\{position:absolute;right:0;bottom:-\.12em;z-index:-1;[^}]*pointer-events:none\}/);
+  for (const page of [html, en]) assert.equal((page.match(/<div class="section-head"><span class="sec-num" aria-hidden="true"><\/span>/g) || []).length, 7);
   // gradient divider on top of each section
   assert.match(css, /\.section:before\{content:"";position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient\(90deg,transparent,#4d9fff 30%,#b78cff 70%,transparent\)/);
   assert.match(css, /html\.a11y-contraste \.section:before\{background:var\(--line\)\}/);
@@ -315,7 +317,7 @@ test('S21: ritmo entre secciones — número de contorno, línea degradada y pro
 });
 
 test('S22: los números de sección están llenos desde el inicio y un reflejo los cruza al revelarse', () => {
-  const rule = css.match(/\.section-head:before\{content:counter[^}]*\}/)?.[0] || '';
+  const rule = css.match(/\.sec-num:before\{content:counter[^}]*\}/)?.[0] || '';
   // filled from the start: faint brand gradient clipped to the text, plus the sweep layer parked off the number
   assert.match(rule, /background-image:linear-gradient\(100deg,transparent 40%,var\(--barrido\) 50%,transparent 60%\),linear-gradient\(135deg,var\(--num-a\),var\(--num-b\)\)/);
   assert.match(rule, /-webkit-background-clip:text;background-clip:text/);
@@ -325,7 +327,18 @@ test('S22: los números de sección están llenos desde el inicio y un reflejo l
   assert.match(css, /:root\{--num-a:rgb\(46 211 221\/\.\d+\);--num-b:rgb\(183 140 255\/\.\d+\);--barrido:rgb\(255 255 255\/\.\d+\)\}/);
   assert.match(css, /html\.a11y-claro\{--num-a:[^;]+;--num-b:[^;]+;--barrido:[^}]+\}/);
   // one sweep when the section is revealed
-  assert.match(css, /\.section\.visible \.section-head:before\{animation:barrido 1\.6s \.9s cubic-bezier\(\.22,\.61,\.36,1\) both\}@keyframes barrido\{from\{--barre:150%\}to\{--barre:-50%\}\}/);
-  assert.match(css, /@media \(prefers-reduced-motion:reduce\)\{\.section\.visible \.section-head:before\{animation:none\}\}html\.a11y-quieto \.section\.visible \.section-head:before\{animation:none\}/);
-  assert.match(css, /html\.a11y-contraste \.section-head:before\{[^}]*background:none/);
+  assert.match(css, /\.section\.visible \.sec-num:before\{animation:barrido 1\.6s \.9s cubic-bezier\(\.22,\.61,\.36,1\) backwards\}@keyframes barrido\{from\{--barre:150%\}to\{--barre:-50%\}\}/);
+  assert.match(css, /@media \(prefers-reduced-motion:reduce\)\{\.section\.visible \.sec-num:before\{animation:none\}\.sec-num\.brilla:before\{transition:none\}\}html\.a11y-quieto \.section\.visible \.sec-num:before\{animation:none\}/);
+  assert.match(css, /html\.a11y-contraste \.sec-num:before\{[^}]*background:none/);
+});
+
+test('S23: el número de sección brilla cada vez que el cursor pasa encima y se reinicia al salir', () => {
+  // L23: hover shine; leaving resets instantly so the next pass shines again
+  assert.match(css, /\.sec-num:before\{[^}]*transition:none/);
+  assert.match(css, /\.sec-num\.brilla:before\{--barre:-50%;transition:--barre 1\.1s cubic-bezier\(\.22,\.61,\.36,1\)\}/);
+  const block = js.match(/\/\* Section number shine:[\s\S]*?\n\}\)\(\);/)?.[0] || '';
+  assert.match(block, /querySelectorAll\('\.sec-num'\)/);
+  assert.match(block, /getBoundingClientRect\(\)/); // geometry: the number sits behind the heading
+  assert.match(block, /classList\.toggle\('brilla'/);
+  for (const gate of ['(pointer: fine)', 'a11y-quieto', 'prefers-reduced-motion: reduce']) assert.ok(block.includes(gate), gate);
 });

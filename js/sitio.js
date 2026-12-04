@@ -238,3 +238,20 @@ function lineaCapitulo(){var n=document.querySelector('.chapter-number');if(!n)r
   addEventListener('scroll',function(){if(lit.length&&!pend){pend=true;requestAnimationFrame(pinta);}},{passive:true});
   document.documentElement.addEventListener('pointerleave',function(){lit.forEach(apaga);lit=[];});
 })();
+
+/* Section number shine: the numbers sit behind the headings (z-index -1), so hover is detected by geometry;
+   .brilla runs the light sweep and leaving removes it, which resets the stripe for the next pass. */
+(function(){
+  var nums=[].slice.call(document.querySelectorAll('.sec-num')); if(!nums.length)return;
+  var R=document.documentElement, fine=matchMedia('(pointer: fine)'), reduced=matchMedia('(prefers-reduced-motion: reduce)'), x=-1, y=-1, pend=false;
+  function revisa(){
+    pend=false;
+    var off=!fine.matches||reduced.matches||R.classList.contains('a11y-quieto');
+    var rects=nums.map(function(n){return n.getBoundingClientRect();});
+    nums.forEach(function(n,i){var r=rects[i];n.classList.toggle('brilla',!off&&x>=r.left&&x<=r.right&&y>=r.top&&y<=r.bottom);});
+  }
+  function pide(){if(!pend){pend=true;requestAnimationFrame(revisa);}}
+  document.addEventListener('pointermove',function(e){x=e.clientX;y=e.clientY;pide();},{passive:true});
+  addEventListener('scroll',pide,{passive:true});
+  document.documentElement.addEventListener('pointerleave',function(){x=y=-1;pide();});
+})();
