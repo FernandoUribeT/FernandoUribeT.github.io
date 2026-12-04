@@ -370,3 +370,30 @@ test('S24: efecto git diff en «Cómo trabajo» con las frases del dominio, en E
   assert.match(block, /getBoundingClientRect\(\)/); // autoplay only while on screen
   assert.match(block, /addEventListener\('click'/);
 });
+
+test('S26: escena fijada — la captura oscura de expedientes se vuelve clara con un recorte que crece al hacer scroll', () => {
+  const T = {
+    [html]: { href: '/demos/expedientes/', h2: 'El mismo validador, de noche y de día.' },
+    [en]: { href: '/demos/records/', h2: 'The same validator, by night and by day.' },
+  };
+  for (const page of [html, en]) {
+    const sc = page.match(/<section class="escena" id="escena" aria-labelledby="escena-h">[\s\S]*?<\/section>\s*<section id="casos"/)?.[0] || '';
+    assert.ok(sc, 'scene right before #casos');
+    assert.ok(sc.includes(`<h2 id="escena-h">${T[page].h2}</h2>`));
+    assert.match(sc, /<img class="oscuro" src="\/img\/expedientes\.webp" alt="[^"]+"/);
+    assert.match(sc, /<img class="claro" src="\/img\/expedientes-claro\.webp" alt="[^"]+"/);
+    assert.doesNotMatch(sc, /data-base/); // the theme switcher must not swap these two
+    assert.equal((sc.match(/<li>/g) || []).length, 3);
+    assert.ok(sc.includes(`href="${T[page].href}"`));
+  }
+  assert.match(css, /\.escena\{position:relative;height:260vh\}/);
+  assert.match(css, /\.escena-pin\{position:sticky;top:0;height:100vh;/);
+  assert.match(css, /\.escena-vista \.claro\{clip-path:circle\(calc\(var\(--e,0\)\*72%\) at 50% 50%\)\}/);
+  // static fallback: no pin, both captures side by side
+  assert.match(css, /@media \(prefers-reduced-motion:reduce\)\{\.escena\{height:auto\}/);
+  assert.match(css, /html\.a11y-quieto \.escena\{height:auto\}/);
+  const block = js.match(/\/\* Pinned scene:[\s\S]*?\n\}\)\(\);/)?.[0] || '';
+  assert.match(block, /setProperty\('--e'/);
+  assert.match(block, /requestAnimationFrame/);
+  assert.match(block, /aria-current/);
+});

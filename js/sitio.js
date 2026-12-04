@@ -305,3 +305,20 @@ function lineaCapitulo(){var n=document.querySelector('.chapter-number');if(!n)r
   function enPantalla(){var r=el.getBoundingClientRect();return r.bottom>0&&r.top<innerHeight;}
   (async function ciclo(){for(;;){await espera(1800);if(!document.hidden&&!quieto()&&enPantalla())await siguiente();}})();
 })();
+
+/* Pinned scene: section scroll progress drives --e (0 = dark, 1 = light) and marks the current phrase. */
+(function(){
+  var sc=document.querySelector('.escena'); if(!sc)return;
+  var vista=sc.querySelector('.escena-vista'), frases=[].slice.call(sc.querySelectorAll('.escena-frases li')), pend=false;
+  function pinta(){
+    pend=false;
+    var r=sc.getBoundingClientRect(), recorrido=Math.max(r.height-innerHeight,1);
+    var p=Math.min(1,Math.max(0,-r.top/recorrido)), e=Math.min(1,Math.max(0,(p-.15)/.6));
+    vista.style.setProperty('--e',e.toFixed(3));
+    var paso=p<.33?0:p<.8?1:2;
+    frases.forEach(function(li,k){if(k===paso)li.setAttribute('aria-current','step');else li.removeAttribute('aria-current');});
+  }
+  function pide(){if(!pend){pend=true;requestAnimationFrame(pinta);}}
+  addEventListener('scroll',pide,{passive:true});addEventListener('resize',pide,{passive:true});
+  pide();
+})();

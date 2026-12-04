@@ -202,3 +202,19 @@ html.a11y-claro{--num-a:rgb(10 125 134/.16);--num-b:rgb(109 63 196/.16);--barrid
 .w.add>span{background-color:rgb(62 230 160/.16);color:#8ff5c8}
 html.a11y-claro .w.del>span{color:#b3261e;background-color:rgb(179 38 30/.12)}html.a11y-claro .w.add>span{color:#0f6b3a;background-color:rgb(15 107 58/.12)}html.a11y-claro .diff-cab .mas{color:#0f6b3a}html.a11y-claro .diff-cab .menos{color:#b3261e}
 html.a11y-contraste .w.del>span{color:#ff8a7a;background:none}html.a11y-contraste .w.add>span{color:#ffe600;background:none;text-decoration:underline}
+
+/* Pinned scene (L25, like the S&D day/night facade): the section stays pinned while scrolling and the dark capture
+   of the calendar turns into its light version through a circle growing from the centre (--e from the JS). */
+.escena{position:relative;height:260vh}
+.escena-pin{position:sticky;top:0;height:100vh;display:grid;grid-template-columns:minmax(0,35fr) minmax(0,65fr);gap:clamp(32px,5vw,96px);align-items:center}
+.escena h2{font-size:clamp(34px,4vw,62px);letter-spacing:-.04em;line-height:1.05;margin:12px 0 26px}
+.escena-frases{list-style:none;margin:0;padding:0;display:grid;gap:14px;counter-reset:frase}
+.escena-frases li{position:relative;padding-left:18px;color:var(--fg-dim);opacity:.45;transition:opacity .5s,color .5s}
+.escena-frases li:before{content:"";position:absolute;left:0;top:.35em;bottom:.35em;width:2px;border-radius:2px;background:var(--line);transition:background .5s}
+.escena-frases li[aria-current]{opacity:1;color:var(--fg)}.escena-frases li[aria-current]:before{background:var(--accent-grad)}
+.escena-vista{position:relative;justify-self:center;width:100%;max-width:900px;aspect-ratio:900/495;border-radius:16px;overflow:hidden;border:1px solid var(--line);background:var(--surface-solid);box-shadow:var(--relieve-sombra)}
+.escena-vista img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block}
+.escena-vista .claro{clip-path:circle(calc(var(--e,0)*72%) at 50% 50%)}
+@media(max-width:1000px){.escena-pin{grid-template-columns:1fr;align-content:center;gap:28px}}
+@media (prefers-reduced-motion:reduce){.escena{height:auto}.escena-pin{position:static;height:auto;padding:70px 0}.escena-vista{display:grid;grid-template-columns:1fr 1fr;gap:12px;aspect-ratio:auto;border:0;background:none;box-shadow:none;overflow:visible}.escena-vista img{position:static;border-radius:12px;border:1px solid var(--line)}.escena-vista .claro{clip-path:none}.escena-frases li{opacity:1}}
+html.a11y-quieto .escena{height:auto}html.a11y-quieto .escena-pin{position:static;height:auto;padding:70px 0}html.a11y-quieto .escena-vista{display:grid;grid-template-columns:1fr 1fr;gap:12px;aspect-ratio:auto;border:0;background:none;box-shadow:none;overflow:visible}html.a11y-quieto .escena-vista img{position:static;border-radius:12px;border:1px solid var(--line)}html.a11y-quieto .escena-vista .claro{clip-path:none}html.a11y-quieto .escena-frases li{opacity:1}
