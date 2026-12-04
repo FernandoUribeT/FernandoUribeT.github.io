@@ -168,7 +168,11 @@ test('el acento es el degradado cian→violeta (L4) y los modos claro/contraste 
 
 
 test('S11: los números de capítulo se llenan con el degradado según el avance del scroll', () => {
-  assert.match(css, /\.chapter-number\{[^}]*background-image:var\(--accent-grad\)[^}]*background-size:100% calc\(var\(--p,0\)\*100%\)[^}]*background-position:bottom[^}]*-webkit-background-clip:text[^}]*background-clip:text/);
+  // L9: each number fills from its own outline colour into a harmonious partner
+  assert.match(css, /\.chapter\{[^}]*--tono:#4d9fff;--tono2:#b78cff\}/);
+  assert.match(css, /\.chapter\.c2\{--tono:#3ba55d;--tono2:#2ed3dd\}/);
+  assert.match(css, /\.chapter\.c3\{--tono:#ff6f5e;--tono2:#ffb057\}/);
+  assert.match(css, /\.chapter-number\{[^}]*background-image:linear-gradient\(to top,var\(--tono\),var\(--tono2\)\)[^}]*background-size:100% calc\(var\(--p,0\)\*100%\)[^}]*background-position:bottom[^}]*-webkit-background-clip:text[^}]*background-clip:text/);
   const fill = js.match(/\/\* Chapter numbers fill:[\s\S]*?\n\}\)\(\);/)?.[0] || '';
   assert.match(fill, /\.chapter-number/);
   assert.match(fill, /setProperty\('--p'/);
