@@ -237,3 +237,16 @@ test('S16: la linterna del cursor iguala a la del laboratorio (anillo intenso + 
   assert.match(css, /@media \(pointer:coarse\),\(prefers-reduced-motion:reduce\)\{\.card:after,\.card:before\{display:none\}/);
   assert.match(css, /html\.a11y-quieto \.card:after,html\.a11y-contraste \.card:after,html\.a11y-quieto \.card:before,html\.a11y-contraste \.card:before\{display:none\}/);
 });
+
+test('S17: la linterna es una sola luz para toda la página, como en el laboratorio', () => {
+  // L17: the light also reaches neighbouring cards near the cursor, not only the hovered one.
+  const block = js.match(/\/\* Cursor flashlight:[\s\S]*?\n\}\)\(\);/)?.[0] || '';
+  assert.match(block, /document\.addEventListener\('pointermove'/);
+  assert.match(block, /requestAnimationFrame/);
+  assert.match(block, /\.map\(function\(c\)\{return c\.getBoundingClientRect\(\);\}\)/); // read all, then write
+  assert.match(block, /setProperty\('--mx'/); assert.match(block, /setProperty\('--my'/);
+  assert.match(block, /removeProperty\('--mx'\)/);
+  assert.match(block, /document\.documentElement\.addEventListener\('pointerleave'/);
+  for (const gate of ['(pointer: fine)', 'a11y-quieto', 'a11y-contraste', 'prefers-reduced-motion: reduce']) assert.ok(block.includes(gate), gate);
+  assert.doesNotMatch(js, /card\.addEventListener\('pointermove'/);
+});

@@ -40,16 +40,6 @@
     });
     button.closest('.switch')?.classList.toggle('business',buttons.indexOf(button)===1);
   }));
-  const fine=matchMedia('(pointer: fine)');
-  document.querySelectorAll('.card').forEach(card=>{
-    card.addEventListener('pointermove',event=>{
-      if(!fine.matches||document.documentElement.classList.contains('a11y-quieto')||document.documentElement.classList.contains('a11y-contraste')||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
-      const rect=card.getBoundingClientRect();
-      card.style.setProperty('--mx',event.clientX-rect.left+'px');
-      card.style.setProperty('--my',event.clientY-rect.top+'px');
-    });
-    card.addEventListener('pointerleave',()=>{card.style.removeProperty('--mx');card.style.removeProperty('--my');});
-  });
 })();
 
 (function(){
@@ -218,4 +208,29 @@ function lineaCapitulo(){var n=document.querySelector('.chapter-number');if(!n)r
   if(izq)izq.addEventListener('click',function(){ir(i-1);});if(der)der.addEventListener('click',function(){ir(i+1);});
   dots.forEach(function(d,k){d.addEventListener('click',function(){ir(k);});});
   ir(0);arranca();
+})();
+
+/* Cursor flashlight: one light for the whole page, like the lab. Every visible card near the cursor gets the
+   cursor position relative to itself, so the light also reaches the borders of neighbouring cards. */
+(function(){
+  var cards=[].slice.call(document.querySelectorAll('.card')); if(!cards.length)return;
+  var R=document.documentElement, fine=matchMedia('(pointer: fine)'), reduced=matchMedia('(prefers-reduced-motion: reduce)'), x=0, y=0, pend=false, lit=[];
+  var ALCANCE=420; /* radius of the inner glow in css/sitio.css */
+  function apagada(){return !fine.matches||reduced.matches||R.classList.contains('a11y-quieto')||R.classList.contains('a11y-contraste');}
+  function apaga(c){c.style.removeProperty('--mx');c.style.removeProperty('--my');}
+  function pinta(){
+    pend=false;
+    if(apagada()){lit.forEach(apaga);lit=[];return;}
+    var rects=cards.map(function(c){return c.getBoundingClientRect();}), now=[];
+    cards.forEach(function(c,i){
+      var r=rects[i];
+      var cerca=x>r.left-ALCANCE&&x<r.right+ALCANCE&&y>r.top-ALCANCE&&y<r.bottom+ALCANCE&&r.bottom>0&&r.top<innerHeight;
+      if(cerca){c.style.setProperty('--mx',(x-r.left)+'px');c.style.setProperty('--my',(y-r.top)+'px');now.push(c);}
+    });
+    lit.forEach(function(c){if(now.indexOf(c)<0)apaga(c);});
+    lit=now;
+  }
+  document.addEventListener('pointermove',function(e){x=e.clientX;y=e.clientY;if(!pend){pend=true;requestAnimationFrame(pinta);}},{passive:true});
+  addEventListener('scroll',function(){if(lit.length&&!pend){pend=true;requestAnimationFrame(pinta);}},{passive:true});
+  document.documentElement.addEventListener('pointerleave',function(){lit.forEach(apaga);lit=[];});
 })();
