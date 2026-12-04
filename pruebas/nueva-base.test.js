@@ -139,23 +139,26 @@ test('las capturas siguen el tema activo', () => {
   assert.match(js, /im\.src=im\.dataset\.base\+t\+'\.webp'/);
 });
 
-test('S10: las demos son una rejilla de 4 tarjetas, sin carrusel ni capturas estiradas', () => {
+test('S14: las demos son un carrusel accesible dentro del hero', () => {
   const demos = {
     [html]: ['/demos/calendario/', '/demos/expedientes/', '/demos/revision/', '/demos/qr/'],
     [en]: ['/demos/calendar/', '/demos/records/', '/demos/inspection/', '/demos/qr-en/'],
   };
   for (const page of [html, en]) {
-    assert.doesNotMatch(page, /class="carrusel|class="flecha|class="dia\b|class="pie-dia/);
-    const grid = page.match(/<div class="demo-grid">([\s\S]*?)<\/div>\s*<\/article>/)?.[1] || '';
-    const cards = [...grid.matchAll(/<a class="demo-card card" href="([^"]+)">[\s\S]*?<div class="shot" data-video><img [^>]*data-base="\/img\/[a-z]+"[\s\S]*?<h3>[^<]+<\/h3><p>[^<]+<\/p>/g)].map(m => m[1]);
-    assert.deepEqual(cards, demos[page]);
+    const hero = page.match(/<header class="hero">[\s\S]*?<\/header>/)?.[0] || '';
+    assert.match(hero, /class="carrusel"/);
+    assert.doesNotMatch(page, /demo-grid|demo-card|card demos/);
+    const slides = [...hero.matchAll(/<article class="slide"[^>]*>[\s\S]*?<img [^>]*data-base="\/img\/[a-z]+"[\s\S]*?<h3>[^<]+<\/h3><p>[^<]+<\/p>[\s\S]*?<a href="([^"]+)">/g)].map(m => m[1]);
+    assert.deepEqual(slides, demos[page]);
+    assert.equal((hero.match(/class="dot"/g) || []).length, 4);
+    assert.match(hero, /aria-current="true"/);
+    assert.match(hero, /aria-label=/);
   }
-  assert.doesNotMatch(js, /Demo carousel|\.carrusel/);
-  assert.match(js, /\.demo-grid \.shot\[data-video\]/);
-  assert.doesNotMatch(css, /\.carrusel|\.flecha|\.marco\b|\.pie-dia/);
-  assert.match(css, /\.demo-grid\{display:grid;grid-template-columns:repeat\(4,minmax\(0,1fr\)\)/);
-  // the 880x546 video must not crop inside the 900x495 frame
-  assert.match(css, /\.demo-grid \.shot video\{[^}]*object-fit:contain/);
+  assert.match(css, /\.carrusel[^}]*max-width:900px/);
+  assert.match(css, /\.carrusel \.shot video\{[^}]*object-fit:contain/);
+  const carousel = js.match(/\/\* Demo carousel:[\s\S]*?\n\}\)\(\);/)?.[0] || '';
+  for (const rule of ['prefers-reduced-motion', 'a11y-quieto', 'visibilitychange', 'ArrowLeft', 'ArrowRight']) assert.ok(carousel.includes(rule), rule);
+  assert.match(carousel, /aria-current/);
 });
 
 test('el acento es el degradado cian→violeta (L4) y los modos claro/contraste lo sustituyen', () => {
