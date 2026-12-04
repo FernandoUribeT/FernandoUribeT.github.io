@@ -195,17 +195,19 @@ test('S12: las secciones se revelan aunque la recarga caiga a mitad de una secci
   assert.doesNotMatch(js, /reveals\.forEach\(el=>revealer\.observe\(el\)\)/);
 });
 
-test('S13: el índice de capítulos marca el mismo capítulo cuyo número se está llenando', () => {
-  // The old IntersectionObserver only saw the entries that changed in each callback, so the rail drifted
-  // (01 visible while "02" was marked). Same reading line as the number fill: innerHeight*0.6.
-  const block = js.match(/\/\* Chapter rail:[\s\S]*?\n\}\)\(\);/)?.[0] || '';
-  assert.match(block, /\.rail a\[href\^="#capitulo-"\]|\.rail a/);
-  assert.match(block, /getBoundingClientRect\(\)\.top/);
-  assert.match(block, /innerHeight\*0\.6/);
-  assert.match(block, /setAttribute\('aria-current','true'\)/);
-  assert.match(block, /removeAttribute\('aria-current'\)/);
-  assert.match(block, /addEventListener\('scroll'/);
+test('S13: el índice cambia cuando el número siguiente llega a su sitio y el relleno termina justo ahí', () => {
+  // L12: the rail switched while the previous number was still pinned and full. One shared line: the sticky
+  // slot of the numbers (their CSS top + a quarter of their height); the fill reaches 100% exactly at that switch.
+  const linea = js.match(/function lineaCapitulo\(\)\{[^\n]*\}/)?.[0] || '';
+  assert.match(linea, /getComputedStyle\(n\)\.top/);
+  assert.match(linea, /offsetHeight\/4/);
+  assert.match(linea, /innerHeight\*0\.4/); // non-sticky (phone) fallback
+  const rail = js.match(/\/\* Chapter rail:[\s\S]*?\n\}\)\(\);/)?.[0] || '';
+  assert.match(rail, /getBoundingClientRect\(\)\.top<=?lineaCapitulo\(\)|const l=lineaCapitulo\(\)/);
+  assert.match(rail, /setAttribute\('aria-current','true'\)/);
+  assert.match(rail, /removeAttribute\('aria-current'\)/);
   const fill = js.match(/\/\* Chapter numbers fill:[\s\S]*?\n\}\)\(\);/)?.[0] || '';
-  assert.match(fill, /vh\*0\.6/);
+  assert.match(fill, /lineaCapitulo\(\)/);
+  assert.match(fill, /\(vh\*0\.6-r\.top\)\/Math\.max\(r\.height\+vh\*0\.6-l,1\)/);
   assert.doesNotMatch(js, /rootMargin:'-15% 0px -55% 0px'/);
 });

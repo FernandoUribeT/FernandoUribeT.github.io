@@ -83,16 +83,20 @@
   new MutationObserver(update).observe(root,{attributes:true,attributeFilter:['class']});update();
 })();
 
-/* Chapter rail: geometric, same reading line as the number fill (60% of the viewport), so the marked
-   link always matches the chapter whose number is filling. */
+/* Shared chapter line: the sticky slot of the chapter numbers (CSS top + a quarter of the number). A chapter
+   becomes current once the previous number has been pushed fully under the nav. Phones,
+   where the numbers are not sticky, use 40% of the viewport. */
+function lineaCapitulo(){var n=document.querySelector('.chapter-number');if(!n)return innerHeight*0.4;var t=parseFloat(getComputedStyle(n).top);return getComputedStyle(n).position==='sticky'&&!isNaN(t)?t+n.offsetHeight/4:innerHeight*0.4;}
+
+/* Chapter rail: geometric, on the shared chapter line, so it switches exactly when a number finishes filling. */
 (function(){
   const links=[...document.querySelectorAll('#casos .rail a')];
   const chapters=links.map(link=>document.querySelector(link.getAttribute('href')));
   if(chapters.length&&chapters.every(Boolean)){
     let pend=false;
     const marca=()=>{
-      pend=false;let k=0;
-      chapters.forEach((chapter,n)=>{if(chapter.getBoundingClientRect().top<innerHeight*0.6)k=n;});
+      pend=false;let k=0;const l=lineaCapitulo();
+      chapters.forEach((chapter,n)=>{if(chapter.getBoundingClientRect().top<=l)k=n;});
       links.forEach((link,n)=>{if(n===k)link.setAttribute('aria-current','true');else link.removeAttribute('aria-current');});
     };
     const pide=()=>{if(!pend){pend=true;requestAnimationFrame(marca);}};
@@ -163,10 +167,11 @@
   function pinta(){
     pend=false;
     if(quieto()){nums.forEach(function(n){n.style.removeProperty('--p');});return;}
-    var vh=innerHeight;
+    var vh=innerHeight, l=lineaCapitulo();
     nums.forEach(function(n){
+      /* starts when the chapter crosses 60% of the viewport, reaches 100% when it leaves the shared line */
       var r=n.parentElement.getBoundingClientRect();
-      var p=(vh*0.6-r.top)/Math.max(r.height,1);
+      var p=(vh*0.6-r.top)/Math.max(r.height+vh*0.6-l,1);
       n.style.setProperty('--p',Math.min(1,Math.max(0,p)).toFixed(3));
     });
   }
