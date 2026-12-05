@@ -545,3 +545,6 @@ test('L42: en modo claro las terminales tienen el mismo fondo que las demás tar
   assert.doesNotMatch(css, /html\.a11y-claro \.terminal\{background:#10131a/);
   assert.doesNotMatch(css, /html\.a11y-claro \.stack-term\{background:#10131a/);
 });
+test('L43: en pantallas de móvil (número no fijo) los números de capítulo se muestran llenos desde el inicio', () => {
+  assert.match(css, /@media\(max-width:900px\)\{\.chapter-number\{background-size:100% 100%!important\}\}/);
+});
