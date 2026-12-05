@@ -688,3 +688,6 @@ test('L72: tras recargar con el sonido recordado, el botón late y avisa que un 
 test('L74: en celular las cifras de la bitácora van en dos columnas compactas, con el mismo tamaño de número', () => {
   assert.match(css, /@media\(max-width:600px\)\{\.bento\{grid-template-columns:repeat\(2,minmax\(0,1fr\)\);grid-auto-rows:auto;gap:12px\}\.bento \.terminal,\.bento \.stack\{grid-column:1\/-1\}\.bento \.stat,\.bento \.small\{grid-column:auto;padding:18px;gap:10px;justify-content:flex-start\}\.bento \.stat \.num,\.bento \.small \.num\{font-size:clamp\(30px,9vw,44px\)\}\.bento \.stat p\{font-size:14px;line-height:1\.4\}\}/);
 });
+test('L75: en celular el número de sección va en su propia línea, encima del encabezado, sin encimarse con el título', () => {
+  assert.match(css, /@media\(max-width:600px\)\{\.sec-num\{position:static;display:block;font-size:60px;margin:0 0 12px;text-align:right\}\}/);
+});

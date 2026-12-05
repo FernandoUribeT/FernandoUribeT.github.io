@@ -350,3 +350,4 @@ html.a11y-contraste .polvo{display:none}
 .sonido-btn.espera{animation:espera 1.6s ease-in-out infinite}@keyframes espera{50%{box-shadow:0 0 0 6px rgb(126 231 238/.25),0 10px 28px -8px rgba(0,0,0,.85)}}
 @media (prefers-reduced-motion:reduce){.sonido-btn.espera{animation:none}}
 @media(max-width:600px){.bento{grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:auto;gap:12px}.bento .terminal,.bento .stack{grid-column:1/-1}.bento .stat,.bento .small{grid-column:auto;padding:18px;gap:10px;justify-content:flex-start}.bento .stat .num,.bento .small .num{font-size:clamp(30px,9vw,44px)}.bento .stat p{font-size:14px;line-height:1.4}}
+@media(max-width:600px){.sec-num{position:static;display:block;font-size:60px;margin:0 0 12px;text-align:right}}
