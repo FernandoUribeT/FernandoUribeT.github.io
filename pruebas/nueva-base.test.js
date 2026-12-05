@@ -602,3 +602,24 @@ test('L57/L58: cuando el primer proyecto lleva captura, la captura y el botón v
   const rule = '@media(min-width:900px){.project-grid>.case:first-child:has(>.shot){grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}.project-grid>.case:first-child:has(>.shot)>*{grid-column:2;grid-row:auto}.project-grid>.case:first-child:has(>.shot)>.shot{grid-column:1;grid-row:1/span 3;align-self:start;margin:0}.project-grid>.case:first-child:has(>.shot)>.btn{grid-column:1;grid-row:4;align-self:end}.project-grid>.case:first-child:has(>.shot)>.prob{margin-top:18px}}';
   assert.ok(css.includes(rule));
 });
+test('L59: sonido opcional — fondo ambiental sintetizado y tonos al pasar el mouse, apagado por defecto con botón', () => {
+  const sonido = file('js/sonido.js');
+  assert.ok(sonido, 'js/sonido.js exists');
+  // the button, off by default, next to the accessibility one, in both languages
+  assert.match(html, /<button type="button" class="sonido-btn" id="sonidoBtn" aria-pressed="false" aria-label="Activar sonido">/);
+  assert.match(en, /<button type="button" class="sonido-btn" id="sonidoBtn" aria-pressed="false" aria-label="Turn sound on">/);
+  for (const page of [html, en]) assert.ok(/<script\b(?=[^>]*\bsrc=["']\/js\/sonido\.js["'])(?=[^>]*\bdefer\b)[^>]*>/.test(page));
+  assert.match(css, /\.sonido-btn\{position:fixed;right:18px;bottom:84px;/);
+  // synthesized with Web Audio: no audio files to download
+  assert.match(sonido, /new \(window\.AudioContext\|\|window\.webkitAudioContext\)\(\)/);
+  assert.doesNotMatch(sonido, /\.(mp3|ogg|wav|m4a)\b/);
+  // ambient drone: low detuned oscillators through a slowly moving low-pass, quiet master
+  assert.match(sonido, /var FONDO=\[55,82\.41,110\]/); assert.match(sonido, /type='lowpass'/); assert.match(sonido, /VOL_FONDO=0\.0\d/);
+  // hover tones: one pentatonic note per element, so they differ but always fit together
+  assert.match(sonido, /var PENTA=\[/); assert.match(sonido, /\.card,\.btn\.primary,\.btn\.wa/);
+  assert.match(sonido, /pointerType!=='mouse'/);
+  // off by default, remembered, never starts without a gesture, silenced by the quiet mode, paused when hidden
+  assert.match(sonido, /localStorage\.getItem\('fut-sonido'\)==='1'/);
+  assert.match(sonido, /a11y-quieto/); assert.match(sonido, /visibilitychange/);
+  assert.match(sonido, /Desactivar sonido/); assert.match(sonido, /Turn sound off/);
+});
