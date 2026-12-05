@@ -35,6 +35,16 @@ h1{font-size:clamp(24px,4.4vw,34px);letter-spacing:-.02em;line-height:1.15}
 .lienzo{padding:22px 16px;display:flex;justify-content:center;background:var(--bg-2)}
 canvas{background:#fff;border-radius:10px;image-rendering:pixelated;max-width:100%;height:auto;display:block}
 .side{display:grid;gap:16px}
+.detalles{margin-top:18px}
+.detalles dl{display:grid;grid-template-columns:1fr}
+.detalles dl>div{min-width:0;padding:14px 16px;border-bottom:1px solid var(--line)}
+.detalles dt{font:600 11px/1.5 var(--mono);letter-spacing:.05em;text-transform:uppercase;color:var(--fg-faint);margin-bottom:6px}
+.detalles dd{color:var(--fg-dim);font-size:13px;overflow-wrap:anywhere}
+.detalles dd b{color:var(--fg);font-weight:600}
+.detalles dd .si{color:var(--ok)} .detalles dd .no{color:var(--no)}
+@media(min-width:600px){.detalles dl{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(min-width:1100px){.detalles dl{grid-template-columns:repeat(4,minmax(0,1fr))}}
+
 .cuerpo{padding:14px 16px;display:grid;gap:14px}
 .campo{display:grid;gap:6px}
 .campo>.et{font:700 10px/1 var(--mono);letter-spacing:.11em;text-transform:uppercase;color:var(--fg-faint)}
@@ -196,11 +206,11 @@ TIPO:TRACTOCAMION</textarea>
         </div>
       </div>
 
-      <div class="panel">
-        <div class="pbar"><h2>Lo que hay adentro</h2></div>
-        <table><tbody id="t-det"></tbody></table>
-      </div>
     </div>
+  </div>
+  <div class="panel detalles">
+    <div class="pbar"><h2>Lo que hay adentro</h2></div>
+    <dl id="t-det"></dl>
   </div>
 
   <section class="notas" id="notas">
@@ -563,15 +573,29 @@ function pinta(){
   /* tabla */
   var tot=n*n;
   $('#c-info').textContent='versión '+r.version+' · '+n+'×'+n+' módulos · '+lado+'×'+lado+' px';
-  $('#t-det').innerHTML=
-    fila('Versión / tamaño','<b>'+r.version+'</b> — '+n+'×'+n+' módulos')+
-    fila('Bytes del contenido','<b>'+r.enc.bits.length/8+'</b> palabras de código en total')+
-    fila('Bloques de datos','<b>'+r.enc.nb+'</b> bloque'+(r.enc.nb===1?'':'s')+' × '+r.enc.ec+' palabras de corrección')+
-    fila('Corrige por bloque','hasta <b>'+presupuesto+'</b> palabras dañadas')+
-    fila('Máscara elegida','<b>'+r.mask+'</b> de 8 — la de menor penalización')+
-    fila('Módulos bajo el logo','<b>'+mods+'</b> de '+tot+' — de esos, <b>'+cambiados+'</b> cambian de color')+
-    fila('Palabras dañadas','<b>'+ncw+'</b>, peor bloque: '+peor+'/'+presupuesto)+
-    fila('¿Se lee?','<b class="'+(lee?'si':'no')+'">'+(lee?'Sí':'No')+'</b>');
+  var detalles=[
+    ['Versión / tamaño', [r.version], ' — '+n+'×'+n+' módulos'],
+    ['Bytes del contenido', [r.enc.bits.length/8], ' palabras de código en total'],
+    ['Bloques de datos', [r.enc.nb], ' bloque'+(r.enc.nb===1?'':'s')+' × '+r.enc.ec+' palabras de corrección'],
+    ['Corrige por bloque', 'hasta ', [presupuesto], ' palabras dañadas'],
+    ['Máscara elegida', [r.mask], ' de 8 — la de menor penalización'],
+    ['Módulos bajo el logo', [mods], ' de '+tot+' — de esos, ', [cambiados], ' cambian de color'],
+    ['Palabras dañadas', [ncw], ', peor bloque: '+peor+'/'+presupuesto],
+    ['¿Se lee?', [lee?'Sí':'No', lee?'si':'no']]
+  ];
+  var listaDetalles=$('#t-det'); listaDetalles.replaceChildren();
+  detalles.forEach(function(dato){
+    var celda=document.createElement('div'), termino=document.createElement('dt'), valor=document.createElement('dd');
+    termino.textContent=dato[0];
+    dato.slice(1).forEach(function(parte){
+      if(Array.isArray(parte)){
+        var negrita=document.createElement('b'); negrita.textContent=parte[0];
+        if(parte[1]) negrita.className=parte[1];
+        valor.appendChild(negrita);
+      }else valor.appendChild(document.createTextNode(parte));
+    });
+    celda.append(termino,valor); listaDetalles.appendChild(celda);
+  });
   $('#r-nota').textContent = px<5
     ? 'A esta resolución los bordes de cada módulo caen entre píxeles. En pantalla se disimula; impreso, el escáner tiene que adivinar.'
     : 'Cada módulo cae en un bloque entero de píxeles. Los bordes salen limpios al imprimir.';

@@ -57,6 +57,7 @@ h1{font-size:clamp(24px,4.4vw,34px);letter-spacing:-.02em;line-height:1.15}
 .opts button.no{border-color:var(--no);background:rgba(255,107,107,.15);color:var(--no)}
 
 .side{display:grid;gap:16px}
+@media(min-width:961px){.side{align-self:stretch;grid-template-rows:auto auto 1fr}}
 .firma-box{padding:14px 16px}
 canvas{width:100%;height:130px;background:#f7f7f4;border:1px solid var(--line-2);border-radius:9px;touch-action:none;cursor:crosshair;display:block}
 .firma-pie{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:9px}
@@ -101,7 +102,7 @@ html.a11y-quieto *,html.a11y-quieto *::before,html.a11y-quieto *::after{animatio
 html.a11y-quieto .fondo-vivo,html.a11y-quieto .luces{display:none}
 </style>
 <style>
-.extra{margin-top:20px}.extra-body{padding:16px}.extra label{display:block;margin:10px 0 4px}.extra input[type=text]{width:100%;max-width:100%;padding:8px;background:var(--card);color:var(--fg);border:1px solid var(--line-2);border-radius:6px}.extra button{margin-top:10px}.extra :focus-visible{outline:3px solid var(--accent);outline-offset:3px}.extra p,.extra li{color:var(--fg-dim)}.extra ul{padding-left:20px}.extra [aria-live]{color:var(--warn);min-height:1.6em}.hoja-imprimible{display:none}
+.extra{margin-top:20px}.side .extra{margin-top:0}.extra-body{padding:16px}.extra label{display:block;margin:10px 0 4px}.extra input[type=text]{width:100%;max-width:100%;padding:8px;background:var(--card);color:var(--fg);border:1px solid var(--line-2);border-radius:6px}.extra button{margin-top:10px}.extra :focus-visible{outline:3px solid var(--accent);outline-offset:3px}.extra p,.extra li{color:var(--fg-dim)}.extra ul{padding-left:20px}.extra [aria-live]{color:var(--warn);min-height:1.6em}.hoja-imprimible{display:none}
 @page { size: A4; margin: 15mm }
 @media print{
 nav,.atmos,.fondo-vivo,.luces,.wa-fab,.a11y-fab,.demo-a11y-panel,body>.wrap,button{display:none!important}
@@ -158,11 +159,11 @@ body{background:#fff!important;color:#000!important;padding:0}
         <div class="pbar"><h2>Qué está pasando</h2></div>
         <div class="log" id="log"><p class="vacio">Marca un punto para ver las reglas en acción.</p></div>
       </div>
+      <section class="panel extra"><div class="pbar"><h2>Historial</h2></div><div class="extra-body"><ul id="historial"></ul><button class="mini" type="button" id="borrar-historial">Borrar historial</button><button class="mini" type="button" id="imprimir">Imprimir hoja</button><p id="aviso-historial" aria-live="polite"></p></div></section>
     </div>
   </div>
 
 <section class="panel extra" id="liberacion" hidden><div class="pbar"><h2>Autorización de supervisor</h2></div><div class="extra-body"><p>Registra la reparación y una nota breve para cada falla crítica.</p><div id="reparaciones"></div><label for="supervisor">Nombre del supervisor</label><input id="supervisor" type="text" maxlength="100"><p id="firma-supervisor-ayuda">Firma del supervisor: se requiere ratón, pantalla táctil u otro puntero.</p><canvas id="firma-supervisor" width="560" height="260" tabindex="0" aria-label="Firma del supervisor: se requiere ratón, pantalla táctil u otro puntero." aria-describedby="firma-supervisor-ayuda"></canvas><button class="mini" type="button" id="borrar-supervisor">Borrar firma</button><button class="cerrar" type="button" id="autorizar">Autorizar liberación</button><p id="aviso-liberacion" aria-live="polite"></p></div></section>
-<section class="panel extra"><div class="pbar"><h2>Historial</h2></div><div class="extra-body"><ul id="historial"></ul><button class="mini" type="button" id="borrar-historial">Borrar historial</button><button class="mini" type="button" id="imprimir">Imprimir hoja</button><p id="aviso-historial" aria-live="polite"></p></div></section>
   <div class="panel notas" id="notas">
     <div class="pbar"><h2>Decisiones de diseño</h2></div>
     <ul>
