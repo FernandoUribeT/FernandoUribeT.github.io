@@ -1,9 +1,8 @@
 /* Optional sound (L59, L62). Off by default; the visitor turns it on with the speaker button (remembered in
    localStorage). A short bell-like tone plays when the mouse enters a card or a main button; each element keeps its own
    note from a major pentatonic scale, so the tones differ but always fit together. The tones are synthesized with Web
-   Audio and softened with a short generated reverb. The background is a recorded track (audio/fondo.m4a, a 61 s
-   seamless loop cut from the user's "Warm Sustained Tone"; a synthesized one sounded robotic). It is fetched only when
-   sound is turned on and looped gaplessly with an AudioBufferSourceNode.
+   Audio (no audio files) and softened with a short generated reverb. There is no synthesized background: it sounded
+   robotic, so a background will only come from a recorded track.
    Browsers only allow audio after a gesture, so a remembered "on" waits for the first click or key press.
    The quiet mode (a11y-quieto) silences it; a hidden tab pauses it. */
 (function(){
@@ -11,10 +10,9 @@
   var btn=document.getElementById('sonidoBtn'); if(!btn)return;
   var R=document.documentElement, en=R.lang==='en';
   var TXT=en?{on:'Turn sound on',off:'Turn sound off'}:{on:'Activar sonido',off:'Desactivar sonido'};
-  var VOL_TONO=0.04, VOL_FONDO=0.25;
+  var VOL_TONO=0.04;
   var PENTA=[523.25,587.33,659.25,783.99,880,1046.5,1174.66,1318.51]; /* C major pentatonic, C5 to E6 */
   var ctx=null, master=null, salida=null, activo=false, ultimo=0;
-  var fondoBuf=null, fondoSrc=null, fondoGain=null, cargando=false;
   try{activo=localStorage.getItem('fut-sonido')==='1';}catch(_){}
   function quieto(){return R.classList.contains('a11y-quieto');}
   function pinta(){btn.setAttribute('aria-pressed',String(activo));btn.setAttribute('aria-label',activo?TXT.off:TXT.on);}
@@ -41,31 +39,8 @@
     return true;
   }
   function rampa(v,s){ if(!ctx)return; var t=ctx.currentTime; master.gain.cancelScheduledValues(t); master.gain.setValueAtTime(master.gain.value,t); master.gain.linearRampToValueAtTime(v,t+s); }
-  /* the encoder pads the file with near-silence at both ends; loop only the audible part so the seam stays seamless */
-  function bordes(buf){
-    var d=buf.getChannelData(0), a=0, b=d.length-1, U=1e-4;
-    while(a<b&&Math.abs(d[a])<U)a++; while(b>a&&Math.abs(d[b])<U)b--;
-    return [a/buf.sampleRate,(b+1)/buf.sampleRate];
-  }
-  function suenaFondo(){
-    if(!fondoBuf||fondoSrc||!activo||quieto())return;
-    var lim=bordes(fondoBuf), t=ctx.currentTime;
-    fondoSrc=ctx.createBufferSource(); fondoSrc.buffer=fondoBuf; fondoSrc.loop=true; fondoSrc.loopStart=lim[0]; fondoSrc.loopEnd=lim[1];
-    fondoGain=ctx.createGain(); fondoGain.gain.setValueAtTime(0,t); fondoGain.gain.linearRampToValueAtTime(VOL_FONDO,t+3);
-    fondoSrc.connect(fondoGain); fondoGain.connect(master); fondoSrc.start(t,lim[0]);
-  }
-  function callaFondo(){
-    if(!fondoSrc)return; var src=fondoSrc, g=fondoGain, t=ctx.currentTime; fondoSrc=null; fondoGain=null;
-    g.gain.cancelScheduledValues(t); g.gain.setValueAtTime(g.gain.value,t); g.gain.linearRampToValueAtTime(0,t+1); src.stop(t+1.05);
-  }
-  function cargaFondo(){
-    if(fondoBuf){suenaFondo();return;} if(cargando)return; cargando=true;
-    fetch('/audio/fondo.m4a').then(function(r){return r.arrayBuffer();}).then(function(ab){
-      return new Promise(function(ok,mal){ctx.decodeAudioData(ab,ok,mal);});
-    }).then(function(buf){fondoBuf=buf;cargando=false;suenaFondo();}).catch(function(){cargando=false;});
-  }
-  function enciende(){ if(quieto()||!arranca())return; rampa(1,0.3); cargaFondo(); }
-  function apaga(){ callaFondo(); rampa(0,1.2); }
+  function enciende(){ if(quieto()||!arranca())return; rampa(1,0.3); }
+  function apaga(){ rampa(0,0.3); }
 
   function tono(f,dur){
     if(!activo||!ctx||ctx.state!=='running'||quieto())return;
@@ -95,6 +70,5 @@
   function primerGesto(){ removeEventListener('pointerdown',primerGesto,true); removeEventListener('keydown',primerGesto,true); if(activo)enciende(); }
   if(activo){ addEventListener('pointerdown',primerGesto,true); addEventListener('keydown',primerGesto,true); }
   document.addEventListener('visibilitychange',function(){ if(!ctx)return; if(document.hidden)ctx.suspend(); else if(activo&&!quieto())ctx.resume(); });
-  if('MutationObserver' in window)new MutationObserver(function(){ if(!ctx)return; if(quieto())callaFondo(); else if(activo)suenaFondo(); }).observe(R,{attributes:true,attributeFilter:['class']});
   pinta();
 })();

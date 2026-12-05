@@ -614,8 +614,9 @@ test('L59/L62: sonido opcional — tonos al pasar el mouse (sin fondo sintetizad
   assert.match(css, /\.sonido-btn\{position:fixed;right:18px;bottom:84px;/);
   // synthesized with Web Audio: no audio files to download
   assert.match(sonido, /new \(window\.AudioContext\|\|window\.webkitAudioContext\)\(\)/);
-  // L62: no synthesized background (it sounded robotic); hover tones softened with a short reverb
-  assert.doesNotMatch(sonido, /creaFondo|respira|createOscillator\(\)[^;]*FONDO/);
+  assert.doesNotMatch(sonido, /\.(mp3|ogg|wav|m4a)\b/);
+  // L62: no synthesized background (it sounded robotic); only the hover tones, softened with a short reverb
+  assert.doesNotMatch(sonido, /FONDO|creaFondo|respira/);
   assert.match(sonido, /createConvolver\(\)/);
   assert.match(sonido, /var PENTA=\[523\.25,587\.33,659\.25,783\.99,880,1046\.5,1174\.66,1318\.51\]/);
   // hover tones: one pentatonic note per element, so they differ but always fit together
@@ -630,19 +631,4 @@ test('L63: una sección ya revelada no recorta el borde, la luz ni la sombra de 
   assert.match(css, /\.revela\{clip-path:inset\(-60px\);transition:clip-path \.8s ease,opacity \.8s ease\}/);
   assert.doesNotMatch(css, /\.revela\{clip-path:inset\(0\);/);
   assert.match(css, /\.revela:not\(\.visible\)\{clip-path:inset\(0 50%\);opacity:0\}/);
-});
-test('L64: el fondo es la pista del usuario («Warm Sustained Tone») como loop sin cortes, descargado solo al activar el sonido', () => {
-  const sonido = file('js/sonido.js');
-  const { statSync } = require('node:fs');
-  // a light 61 s seamless loop cut from the body of the track (the fades of the original are left out)
-  assert.ok(existsSync('audio/fondo.m4a'));
-  assert.ok(statSync('audio/fondo.m4a').size < 800 * 1024, 'fondo.m4a stays under 800 KB');
-  // fetched lazily, decoded and looped gaplessly with Web Audio (not an <audio loop>, which leaves a gap)
-  assert.match(sonido, /fetch\('\/audio\/fondo\.m4a'\)/);
-  assert.match(sonido, /decodeAudioData/);
-  assert.match(sonido, /\.loop=true/); assert.match(sonido, /loopStart=/); assert.match(sonido, /loopEnd=/);
-  assert.doesNotMatch(html + en, /<audio\b/);
-  // soft, with its own fade in and out
-  assert.match(sonido, /VOL_FONDO=0\.\d+/);
-  assert.match(sonido, /fondoGain\.gain\.linearRampToValueAtTime\(VOL_FONDO,t\+3\)/);
 });
