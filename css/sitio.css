@@ -25,7 +25,7 @@ nav.top .nav{height:auto;min-height:76px}.scene .hero{margin:0;padding:clamp(96p
 .fog:before,.fog:after{content:"";position:absolute;width:65%;height:300px;filter:blur(70px);opacity:.08;background:#4d9fff;border-radius:50%;animation:fog-drift 28s ease-in-out infinite alternate}
 .fog:after{right:0;top:25%;background:#b78cff;animation-direction:alternate-reverse}
 @keyframes fog-drift{from{transform:translateX(-8%)}to{transform:translateX(8%)}}
-.revela{clip-path:inset(0);transition:clip-path .8s ease,opacity .8s ease}.js-revela .revela:not(.visible){clip-path:inset(0 50%);opacity:0}
+.revela{clip-path:inset(-60px);transition:clip-path .8s ease,opacity .8s ease}.js-revela .revela:not(.visible){clip-path:inset(0 50%);opacity:0}
 @media (pointer:fine){.card:after,.card:before{display:block}}
 @media (pointer:coarse),(prefers-reduced-motion:reduce){.card:after,.card:before{display:none}}
 html.a11y-quieto .card:after,html.a11y-contraste .card:after,html.a11y-quieto .card:before,html.a11y-contraste .card:before{display:none}

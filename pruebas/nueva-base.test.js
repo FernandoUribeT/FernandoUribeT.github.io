@@ -627,3 +627,8 @@ test('L59/L62: sonido opcional — tonos al pasar el mouse (sin fondo sintetizad
   assert.match(sonido, /a11y-quieto/); assert.match(sonido, /visibilitychange/);
   assert.match(sonido, /Desactivar sonido/); assert.match(sonido, /Turn sound off/);
 });
+test('L63: una sección ya revelada no recorta el borde, la luz ni la sombra de las tarjetas que tocan su orilla', () => {
+  assert.match(css, /\.revela\{clip-path:inset\(-60px\);transition:clip-path \.8s ease,opacity \.8s ease\}/);
+  assert.doesNotMatch(css, /\.revela\{clip-path:inset\(0\);/);
+  assert.match(css, /\.revela:not\(\.visible\)\{clip-path:inset\(0 50%\);opacity:0\}/);
+});
