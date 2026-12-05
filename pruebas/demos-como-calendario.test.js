@@ -26,7 +26,7 @@ const pages = {
 for (const [locale, bullets] of Object.entries(pages)) {
   test(`${locale}: explanatory zigzag preserves all original rules`, () => {
     const html = fs.readFileSync(`demos/${locale}/index.html`, 'utf8');
-    const section = html.match(/<div class="panel" id="reglas">([\s\S]*?)<div class="side">/)?.[1];
+    const section = html.match(/<div class="panel" id="reglas">([\s\S]*?)<script/)?.[1];
     assert.ok(section, 'rules section exists');
     assert.match(section, /<div class="como">/);
     const blocks = [...section.matchAll(/<article class="paso-como">([\s\S]*?)<\/article>/g)];

@@ -27,15 +27,14 @@ test('both demos restore the concise standalone calendar presentation', () => {
   }
 });
 
-test('the rules panel sits directly under the calendar in its left layout column', () => {
+// S10/S6 (demos-nueva-base): the rules became a full-width zigzag with clips, so the panel moved out of the left
+// column to right after the calendar layout (still below the calendar, now also below the sidebar).
+test('the rules panel sits below the calendar layout at full width', () => {
   for (const [locale, html] of Object.entries(pages)) {
     assert.match(html, /<div class="layout">\s*<div class="calendar-column">/,
-      `${locale} groups the calendar and rules in one layout column`);
-    assert.match(html, /<div class="panel" id="reglas">[\s\S]*?<\/div>\s*<\/div>\s*<div class="side">/,
-      `${locale} places rules after the calendar and before the sidebar`);
-    const style = html.match(/<style>([\s\S]*?)<\/style>/)?.[1] || '';
-    assert.match(style, /\.calendar-column\s*\{[^}]*display:\s*grid[^}]*gap:\s*20px/,
-      `${locale} aligns calendar and rules at one shared column width`);
+      `${locale} keeps the calendar in its layout column`);
+    const reglas = html.indexOf('<div class="panel" id="reglas">');
+    assert.ok(reglas > html.indexOf('<div class="side">'), `${locale} places rules after the sidebar, outside the layout`);
   }
 });
 
