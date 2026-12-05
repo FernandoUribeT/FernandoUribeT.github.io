@@ -617,7 +617,10 @@ test('L59/L62: sonido opcional — tonos al pasar el mouse (sin fondo sintetizad
   // L62: no synthesized background (it sounded robotic); hover tones softened with a short reverb
   assert.doesNotMatch(sonido, /creaFondo|respira|createOscillator\(\)[^;]*FONDO/);
   assert.match(sonido, /createConvolver\(\)/);
-  assert.match(sonido, /var PENTA=\[523\.25,587\.33,659\.25,783\.99,880,1046\.5,1174\.66,1318\.51\]/);
+  // L68: no shrill notes — one octave lower and narrower (C4 to C5), softer harmonic and filter
+  assert.match(sonido, /var PENTA=\[261\.63,293\.66,329\.63,392,440,523\.25\]/);
+  assert.match(sonido, /filtro\.frequency\.value=1800/); assert.match(sonido, /\[2,'triangle',0\.12\]/);
+  assert.doesNotMatch(sonido, /1046\.5|1174\.66|1318\.51/);
   // hover tones: one pentatonic note per element, so they differ but always fit together
   assert.match(sonido, /var PENTA=\[/); assert.match(sonido, /\.card,\.btn\.primary,\.btn\.wa/);
   assert.match(sonido, /pointerType!=='mouse'/);

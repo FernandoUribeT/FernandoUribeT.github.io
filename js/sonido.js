@@ -12,7 +12,7 @@
   var R=document.documentElement, en=R.lang==='en';
   var TXT=en?{on:'Turn sound on',off:'Turn sound off'}:{on:'Activar sonido',off:'Desactivar sonido'};
   var VOL_TONO=0.004, VOL_FONDO=0.025; /* L65: tones at 10% of 0.04; L67: background at 10% of 0.25 */
-  var PENTA=[523.25,587.33,659.25,783.99,880,1046.5,1174.66,1318.51]; /* C major pentatonic, C5 to E6 */
+  var PENTA=[261.63,293.66,329.63,392,440,523.25]; /* C major pentatonic, C4 to C5 (L68: higher notes were shrill) */
   var ctx=null, master=null, salida=null, activo=false, ultimo=0;
   var fondoBuf=null, fondoSrc=null, fondoGain=null, cargando=false;
   try{activo=localStorage.getItem('fut-sonido')==='1';}catch(_){}
@@ -71,9 +71,9 @@
     if(!activo||!ctx||ctx.state!=='running'||quieto())return;
     var ahora=performance.now(); if(ahora-ultimo<60)return; ultimo=ahora;
     var t=ctx.currentTime, g=ctx.createGain(), filtro=ctx.createBiquadFilter();
-    filtro.type='lowpass'; filtro.frequency.value=2600;
+    filtro.type='lowpass'; filtro.frequency.value=1800;
     g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(VOL_TONO,t+0.006); g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
-    [[1,'sine',1],[2,'triangle',0.25]].forEach(function(p){
+    [[1,'sine',1],[2,'triangle',0.12]].forEach(function(p){
       var o=ctx.createOscillator(), og=ctx.createGain(); o.type=p[1]; o.frequency.value=f*p[0]; og.gain.value=p[2];
       o.connect(og); og.connect(filtro); o.start(t); o.stop(t+dur+0.05);
     });
