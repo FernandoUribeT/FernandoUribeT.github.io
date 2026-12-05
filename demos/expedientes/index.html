@@ -92,6 +92,9 @@ html.a11y-txt2 body{font-size:20.5px}
 html.a11y-fuente body,html.a11y-fuente .role,html.a11y-fuente .chip,html.a11y-fuente .sub,html.a11y-fuente .tech,html.a11y-fuente .job-sub,html.a11y-fuente .eyebrow h2,html.a11y-fuente .tag,html.a11y-fuente .stat b{font-family:Verdana,Tahoma,"DejaVu Sans",sans-serif!important;letter-spacing:.02em;word-spacing:.09em}
 html.a11y-links a:not(.btn):not(.brand):not(.skip){text-decoration:underline!important;text-underline-offset:3px;background:rgba(46,211,221,.16);border-radius:3px;padding:0 2px}
 html.a11y-quieto *,html.a11y-quieto *::before,html.a11y-quieto *::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+
+.comparison{margin-top:20px}.table-scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;min-width:650px}caption{text-align:left;padding:14px;font-weight:700}th,td{padding:10px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}tr.diff{background:color-mix(in srgb,var(--warn) 12%,var(--card))}.legend{font-size:12px;color:var(--fg-dim);margin-top:8px}.legend span{display:inline-block;margin-right:8px}.ocr mark{color:var(--fg);background:transparent;border-bottom:3px solid var(--accent);font-weight:bold}.ocr mark.curp{border-color:var(--ok)}.ocr mark.nombre{border-color:var(--warn)}.ocr mark.dom{border-color:var(--no)}.doc:focus-visible,.modo button:focus-visible,.table-scroll:focus-visible{outline:3px solid var(--accent);outline-offset:-3px}@media(prefers-reduced-motion:reduce){.doc,.modo button{transition:none;animation:none}}
+
 </style>
 <style id="fondo-vivo">
 /* Mismo fondo que /servicios/facturacion/: reticula viva en un canvas fijo
@@ -124,7 +127,7 @@ html.a11y-quieto .fondo-vivo,html.a11y-quieto .luces{display:none}
     <h1>Validación de expedientes con OCR</h1>
     <p class="sub">Demo interactivo · clasificación y validación cruzada</p>
     <p class="intro">Recreación del subsistema de expedientes digitales que desarrollé para un sistema de transporte en producción. Un proveedor sube sus documentos y el sistema extrae el texto, decide de qué documento se trata y valida que efectivamente le pertenezca.</p>
-    <div class="hint"><b>Elige un documento</b> de la izquierda. Luego cambia entre validación ingenua y endurecida: los tres primeros documentos son los defectos reales que encontré en producción.</div>
+    <div class="hint"><b>Elige un documento</b> de la izquierda. Luego cambia entre validación ingenua y endurecida: los tres primeros documentos son los defectos reales que encontré en producción. Los demás ejemplos incluyen casos realistas adicionales, no defectos de producción.</div>
     <div class="modo">
       <button id="m-ing">Validación ingenua<small>la que se colaba</small></button>
       <button id="m-end" class="on">Validación endurecida<small>la que implementé</small></button>
@@ -146,6 +149,7 @@ html.a11y-quieto .fondo-vivo,html.a11y-quieto .luces{display:none}
     </div>
   </div>
 
+<section class="panel comparison"><div class="table-scroll" tabindex="0"><table><caption>Validación ingenua frente a endurecida — el comprobante debe tener como máximo tres meses</caption><thead><tr><th scope="col">Documento</th><th scope="col">Ingenua</th><th scope="col">Endurecida</th><th scope="col">Comparación</th></tr></thead><tbody id="comparison-body"></tbody></table></div></section>
   <div class="panel notas" id="notas">
     <div class="pbar"><h2>Qué aprendí construyendo esto</h2></div>
     <ul>
@@ -159,11 +163,11 @@ html.a11y-quieto .fondo-vivo,html.a11y-quieto .luces{display:none}
   <footer>Escrito desde cero en JavaScript, sin librerías. En el sistema real la extracción de texto usa <code>smalot/pdfparser</code> sobre la capa de texto del PDF, con OCR como respaldo para documentos escaneados.</footer>
 </div>
 
-<script>
-(function(){
-  var PROV={rfc:'XAXX010101000',curp:'XAXX010101HDFXXX00',nombre:'NOMBRE APELLIDO APELLIDO',dom:'CALLE EJEMPLO 000, COL. CENTRO, MANZANILLO, COLIMA'};
-  var HOY=new Date(); HOY.setHours(0,0,0,0);
-  var DOCS=[
+<template id="ocr-mark"><mark></mark></template>
+<script data-logica-expedientes>
+var expedientesLogic=(function(){
+  var provider={rfc:'XAXX010101000',curp:'XAXX010101HDFXXX00',nombre:'NOMBRE APELLIDO APELLIDO',dom:'CALLE EJEMPLO 000, COL. CENTRO, MANZANILLO, COLIMA'};
+var DOCS=[
    {id:'acta',n:'Acta de nacimiento',d:'Trae una CURP impresa dentro',
     txt:'REGISTRO CIVIL DEL ESTADO DE COLIMA\nACTA DE NACIMIENTO\nCURP: XAXX010101HDFXXX00\nNOMBRE: NOMBRE APELLIDO APELLIDO\nFECHA DE REGISTRO: 12/06/2001',
     campos:{curp:'XAXX010101HDFXXX00',nombre:'NOMBRE APELLIDO APELLIDO'},
@@ -173,8 +177,8 @@ html.a11y-quieto .fondo-vivo,html.a11y-quieto .luces{display:none}
     campos:{rfc:'XAXX010101000',dom:'CALLE EJEMPLO 000, COL. CENTRO, MANZANILLO, COLIMA'},
     real:'acuse', ingenua:'domicilio', marcador:'ACUSE DE MOVIMIENTOS'},
    {id:'ine-ajena',n:'INE de otra persona',d:'Documento auténtico, titular distinto',
-    txt:'INSTITUTO NACIONAL ELECTORAL\nCREDENCIAL PARA VOTAR\nNOMBRE: MARIA GUADALUPE RAMIREZ SOTO\nCURP: RASM880214MJCMTR03\nCLAVE DE ELECTOR: RMSTMR88021414M700\nVIGENCIA: 2031',
-    campos:{curp:'RASM880214MJCMTR03',nombre:'MARIA GUADALUPE RAMIREZ SOTO',vig:'2031-12-31'},
+    txt:'INSTITUTO NACIONAL ELECTORAL\nCREDENCIAL PARA VOTAR\nNOMBRE: OTRO NOMBRE APELLIDO\nCURP: XXXX000000XXXXXX00\nCLAVE DE ELECTOR: EJEMPLO00000000000\nVIGENCIA: 2031',
+    campos:{curp:'XXXX000000XXXXXX00',nombre:'OTRO NOMBRE APELLIDO',vig:'2031-12-31'},
     real:'ine', ingenua:'ine', marcador:'INSTITUTO NACIONAL ELECTORAL'},
    {id:'csf',n:'Constancia de situación fiscal',d:'Documento correcto del titular',
     txt:'SERVICIO DE ADMINISTRACION TRIBUTARIA\nCONSTANCIA DE SITUACION FISCAL\nRFC: XAXX010101000\nCURP: XAXX010101HDFXXX00\nNOMBRE: NOMBRE APELLIDO APELLIDO\nREGIMEN: SIMPLIFICADO DE CONFIANZA\nDOMICILIO: CALLE EJEMPLO 000, COL. CENTRO, MANZANILLO, COLIMA',
@@ -187,18 +191,52 @@ html.a11y-quieto .fondo-vivo,html.a11y-quieto .luces{display:none}
    {id:'foto',n:'Foto de la CSF',d:'Escaneada, sin capa de texto',
     txt:null, campos:{}, real:'csf', ingenua:null, marcador:null}
   ];
-  var NOM={acta:'Acta de nacimiento',acuse:'Acuse del SAT',ine:'Identificación oficial (INE)',csf:'Constancia de situación fiscal',domicilio:'Comprobante de domicilio',curp:'Documento de CURP'};
-  var modo='end', sel=null;
+ DOCS.push({id:'expired',n:'Comprobante vencido (caso adicional)',d:'Emitido hace más de tres meses',txt:'COMPROBANTE DE DOMICILIO\nNOMBRE: NOMBRE APELLIDO APELLIDO\nDOMICILIO: CALLE EJEMPLO 000, COL. CENTRO, MANZANILLO, COLIMA',campos:{nombre:provider.nombre,dom:provider.dom},real:'domicilio',ingenua:'domicilio',marcador:'COMPROBANTE DE DOMICILIO',issued:'2020-01-01'},
+{id:'illegible',n:'Escaneo ilegible (caso adicional)',d:'Baja confianza OCR',txt:'ESCANEO: #? 1$ ?#',campos:{},real:'csf',ingenua:'csf',marcador:'ESCANEO',confidence:0.2},
+{id:'duplicate',n:'Archivo duplicado (caso adicional)',d:'Ya enviado en otra casilla',txt:'ARCHIVO DUPLICADO',campos:{},real:'domicilio',ingenua:'domicilio',marcador:'ARCHIVO DUPLICADO',slot:'domicilio',content:'simulated duplicate file'});
 
+  function findPositions(text,fields){var result={}; Object.keys(fields).forEach(function(k){var value=fields[k], i=value?(text||'').indexOf(value):-1; result[k]=i<0?null:{start:i,end:i+value.length};}); return result;}
+  function expired(date,today){var d=new Date(today+'T00:00:00Z'), day=d.getUTCDate(); d.setUTCDate(1); d.setUTCMonth(d.getUTCMonth()-3); var last=new Date(Date.UTC(d.getUTCFullYear(),d.getUTCMonth()+1,0)).getUTCDate(); d.setUTCDate(Math.min(day,last)); return date<d.toISOString().slice(0,10);}
+  function illegible(confidence){return confidence<0.7;}
+  function fingerprint(content){var h=2166136261; for(var i=0;i<content.length;i++){h^=content.charCodeAt(i); h=Math.imul(h,16777619);} return (h>>>0).toString(16)+':'+content.length;}
+  var prior=[{slot:'csf',content:'simulated duplicate file'}];
+  function expectedFields(d){return ({acta:['curp','nombre'],acuse:['rfc','dom'],ine:['curp','nombre'],csf:['rfc','curp','nombre','dom'],domicilio:['nombre','dom']})[d.real]||[];}
+  function matches(d,mode){if(mode==='end' && d.confidence!=null && illegible(d.confidence))return {};return findPositions(d.txt,d.campos);}
+  function validate(d,mode,today){
+    today=today||new Date().toISOString().slice(0,10);
+    if(!d.txt)return {verdict:'stopped',reason:'unreadable'};
+    if(mode==='ing')return {verdict:d.ingenua!==d.real?'misfiled':'accepted',reason:d.ingenua!==d.real?'classification':'naive'};
+    if(d.confidence!=null && illegible(d.confidence))return {verdict:'rejected',reason:'illegible'};
+    if(d.content && prior.some(function(p){return p.slot!==d.slot && fingerprint(p.content)===fingerprint(d.content) && p.content===d.content;}))return {verdict:'rejected',reason:'duplicate'};
+    if(d.issued && expired(d.issued,today))return {verdict:'rejected',reason:'expired'};
+    if(d.campos.vig && d.campos.vig<today)return {verdict:'rejected',reason:'expired'};
+    var positions=matches(d,mode), missing=expectedFields(d).find(function(k){return !positions[k];});
+    if(missing)return {verdict:'rejected',reason:'missing',field:missing};
+    if(Object.keys(provider).some(function(k){return positions[k] && d.campos[k]!==provider[k];}))return {verdict:'rejected',reason:'mismatch'};
+    return {verdict:'accepted',reason:'matched'};
+  }
+  function comparison(today){return DOCS.map(function(d){var naive=validate(d,'ing',today),hardened=validate(d,'end',today);return {document:d,naive:naive,hardened:hardened,disagrees:naive.verdict!==hardened.verdict};});}
+  return {documents:DOCS,provider:provider,findPositions:findPositions,expectedFields:expectedFields,matches:matches,expired:expired,illegible:illegible,fingerprint:fingerprint,validate:validate,comparison:comparison};
+
+})();
+</script>
+<script>
+(function(){
+  var names={acta:'Acta de nacimiento',acuse:'Acuse del SAT',ine:'Identificación oficial (INE)',csf:'Constancia de situación fiscal',domicilio:'Comprobante de domicilio',curp:'Documento de CURP'};
+  var api=expedientesLogic,L={"name":"Nombre","address":"Domicilio","legend":"Leyenda","missing":"Esperado pero no encontrado","found":"Encontrado","extraction":"Paso 1 · Extracción de texto","classify":"Paso 2 · Clasificación","cross":"Paso 3 · Validación cruzada","naive":"No se realiza: no se comparan los datos con el proveedor.","hardened":"Resultado de validación","accepted":"Aceptado","rejected":"Rechazado","misfiled":"Guardado en casilla equivocada","stopped":"Se detiene","unreadable":"No hay texto legible; sube el original o captura los datos manualmente.","expired":"El comprobante debe tener como máximo tres meses naturales.","illegible":"Confianza OCR inferior al 70 %; sube un escaneo más claro.","duplicate":"El mismo archivo ya se envió en otra casilla.","mismatch":"Los datos no coinciden con el proveedor.","classification":"Se clasificó por un campo en lugar del marcador del documento.","matched":"Los datos y la vigencia pasan los cotejos.","naivereason":"Sin cotejo, vigencia, confianza ni revisión de duplicados.","diff":"Difieren","empty":"Elige un documento para ver el proceso."},mode='end',selected=null;
+  function node(tag,text,cls){var el=document.createElement(tag);if(text!=null)el.textContent=text;if(cls)el.className=cls;return el;}
+  var fieldNames={rfc:'RFC',curp:'CURP',nombre:L.name,dom:L.address};
   var ficha=document.getElementById('ficha');
-  ficha.innerHTML=[['RFC',PROV.rfc],['CURP',PROV.curp],['Nombre',PROV.nombre],['Domicilio',PROV.dom]]
-    .map(function(x){return '<div class="fr"><dt>'+x[0]+'</dt><dd>'+x[1]+'</dd></div>';}).join('');
-
-  var ICON='<svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>';
-  document.getElementById('docs').innerHTML=DOCS.map(function(d){
-    return '<button class="doc" data-id="'+d.id+'">'+ICON+'<span><b>'+d.n+'</b><span>'+d.d+'</span></span></button>';}).join('');
-
-  function esc(s){return String(s).replace(/[&<>]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;'}[c];});}
+  Object.keys(fieldNames).forEach(function(k){var row=node('div',null,'fr');row.append(node('dt',fieldNames[k]),node('dd',api.provider[k]));ficha.append(row);});
+  var list=document.getElementById('docs');
+  api.documents.forEach(function(d){var b=node('button',null,'doc'),wrap=node('span');b.type='button';b.dataset.id=d.id;wrap.append(node('b',d.n),node('span',d.d));b.append(wrap);b.addEventListener('click',function(){selected=d;list.querySelectorAll('.doc').forEach(function(el){el.classList.toggle('on',el===b);});render();});list.append(b);});
+  function resultText(r){return L[r.verdict]+': '+L[r.reason==='naive'?'naivereason':r.reason]+(r.field?' ('+fieldNames[r.field]+')':'');}
+  var tbody=document.getElementById('comparison-body');
+  api.comparison().forEach(function(row){var tr=node('tr',null,row.disagrees?'diff':'');var th=node('th',row.document.n);th.scope='row';tr.append(th,node('td',resultText(row.naive)),node('td',resultText(row.hardened)),node('td',row.disagrees?'⚠ '+L.diff:'—'));tbody.append(tr);});
+  function step(title){var div=node('div',null,'paso');div.append(node('h3',title));return div;}
+  var PROV=api.provider, NOM=names, HOY=new Date(); HOY.setHours(0,0,0,0);
+  var modo;
+  function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
   function paso(cls,titulo,valor,detalle){
     return '<div class="paso '+cls+'"><h3>'+titulo+'</h3><div class="val">'+valor+'</div>'+(detalle?'<div class="det">'+detalle+'</div>':'')+'</div>';
   }
@@ -223,7 +261,7 @@ html.a11y-quieto .fondo-vivo,html.a11y-quieto .luces{display:none}
         : 'El clasificador se guió por los <b>campos que encontró dentro</b>: vio una '+(d.ingenua==='curp'?'CURP':'dirección')+' y concluyó que era '+NOM[d.ingenua].toLowerCase()+'. En realidad es un '+NOM[d.real].toLowerCase()+'.');
     }else{
       h+=paso('ok','Paso 2 · Clasificación', NOM[tipo],
-        'Identificado por su marcador propio: <code style="color:var(--accent);font-family:var(--mono);font-size:12.5px">'+d.marcador+'</code>. No por los campos que contiene.');
+        'Identificado por su marcador propio: <code style="color:var(--accent);font-family:var(--mono);font-size:12.5px">'+esc(d.marcador)+'</code>. No por los campos que contiene.');
     }
 
     // 3. validacion cruzada
@@ -255,25 +293,34 @@ html.a11y-quieto .fondo-vivo,html.a11y-quieto .luces{display:none}
     }
     return h;
   }
-  function pinta(){
-    var res=document.getElementById('res');
-    if(!sel){res.innerHTML='<p class="vacio">Elige un documento para ver el proceso.</p>';return;}
-    res.innerHTML=analiza(DOCS.filter(function(x){return x.id===sel;})[0]);
+  function render(){var res=document.getElementById('res');res.replaceChildren();if(!selected){res.append(node('p',L.empty,'vacio'));return;}
+    var d=selected,r=api.validate(d,mode); modo=mode;
+    if(['acta','acuse','ine-ajena','csf','cfe-viejo','foto'].indexOf(d.id)!==-1){
+      res.innerHTML=analiza(d);
+      var existing=res.querySelector('.ocr');
+      if(existing){decorate(existing,d);}
+      if(mode==='end' && r.reason==='missing'){var warning=node('p',L.missing+': '+fieldNames[r.field],'chk no');res.append(warning);var v=res.querySelector('.veredicto');if(v){v.className='veredicto rechaza';v.replaceChildren(node('span',L.rejected,'lbl'),node('p',L.missing+': '+fieldNames[r.field]));}}
+      return;
+    }
+    var ex=step(L.extraction);res.append(ex);
+    if(r.reason==='illegible'){ex.append(node('p',L.illegible));var stop=node('div',null,'veredicto rechaza');stop.append(node('span',L.rejected,'lbl'),node('p',L.illegible));res.append(stop);return;}
+    if(d.txt){
+      var ocr=node('div',null,'ocr');ex.append(ocr);decorate(ocr,d);
+      var cl=step(L.classify);cl.append(node('p',names[mode==='ing'?d.ingenua:d.real]));res.append(cl);
+      var cross=step(L.cross);cross.append(node('p',mode==='ing'?L.naive:L.hardened));res.append(cross);
+    }
+    var verdict=node('div',null,'veredicto '+(r.verdict==='accepted'?'acepta':r.verdict==='stopped'?'cuidado':'rechaza'));verdict.append(node('span',L[r.verdict],'lbl'),node('p',L[r.reason==='naive'?'naivereason':r.reason]));res.append(verdict);
   }
-  document.getElementById('docs').addEventListener('click',function(e){
-    var b=e.target.closest('.doc'); if(!b)return;
-    sel=b.dataset.id;
-    document.querySelectorAll('.doc').forEach(function(x){x.classList.toggle('on',x.dataset.id===sel);});
-    pinta();
-  });
-  function setModo(m){
-    modo=m;
-    document.getElementById('m-ing').classList.toggle('on',m==='ing');
-    document.getElementById('m-end').classList.toggle('on',m==='end');
-    pinta();
+  function decorate(ocr,d){
+      ocr.replaceChildren();var positions=api.matches(d,mode),ranges=[];
+      Object.keys(fieldNames).forEach(function(k){if(positions[k])ranges.push({key:k,start:positions[k].start,end:positions[k].end});});
+      ranges.sort(function(a,b){return a.start-b.start;});var offset=0;
+      ranges.forEach(function(x){if(x.start<offset)return;ocr.append(document.createTextNode(d.txt.slice(offset,x.start)));var mark=document.getElementById('ocr-mark').content.firstElementChild.cloneNode();mark.textContent=d.txt.slice(x.start,x.end);mark.className=x.key;mark.title=fieldNames[x.key];ocr.append(mark);offset=x.end;});
+      ocr.append(document.createTextNode(d.txt.slice(offset)));
+      var legend=node('div',L.legend+': ','legend');
+      api.expectedFields(d).forEach(function(k){legend.append(node('span',fieldNames[k]+' — '+(positions[k]?L.found:L.missing)));});ocr.after(legend);
   }
-  document.getElementById('m-ing').onclick=function(){setModo('ing');};
-  document.getElementById('m-end').onclick=function(){setModo('end');};
+  ['ing','end'].forEach(function(m){document.getElementById('m-'+m).addEventListener('click',function(){mode=m;['ing','end'].forEach(function(x){document.getElementById('m-'+x).classList.toggle('on',x===m);});render();});});
 })();
 </script>
 <script>
