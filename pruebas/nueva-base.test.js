@@ -483,10 +483,23 @@ test('S30: Stack es una terminal que se escribe, con la misma lista real de 6 ca
 test('L34/L35: al pasar el cursor, el relleno de todos los botones brilla de forma constante (sin destello que cruza), sin exagerar', () => {
   assert.match(css, /\.btn\{[^}]*position:relative;overflow:hidden;isolation:isolate/);
   // a steady inner light fades in and stays while hovered; no sweeping stripe
-  assert.match(css, /\.btn:before\{content:"";position:absolute;inset:0;z-index:-1;[^}]*opacity:0;transition:opacity \.3s/);
-  assert.match(css, /\.btn:hover:before,\.btn:focus-visible:before\{opacity:1\}/);
+  assert.match(css, /\.btn:before\{content:"";position:absolute;inset:-60%;z-index:-1;[^}]*opacity:0;transition:opacity \.3s/);
+  assert.match(css, /\.btn:hover:before,\.btn:focus-visible:before\{opacity:1[;}]/);
   assert.doesNotMatch(css, /\.btn:before\{[^}]*translateX/);
   // soft glow in each button's own colour
   assert.match(css, /\.btn\.primary:hover\{[^}]*box-shadow:/); assert.match(css, /\.btn\.wa:hover\{[^}]*box-shadow:[^}]*#25d366/);
   assert.match(css, /html\.a11y-contraste \.btn:before\{display:none\}/);
+});
+test('L36: al pasar el cursor la luz del botón tiene vida: deriva lenta dentro del relleno y el degradado de sus dos colores fluye', () => {
+  // a soft light blob drifts slowly inside every button while hovered
+  assert.match(css, /\.btn:before\{[^}]*inset:-60%[^}]*animation:vida 7s ease-in-out infinite alternate paused/);
+  assert.match(css, /\.btn:hover:before,\.btn:focus-visible:before\{opacity:1;animation-play-state:running\}/);
+  assert.match(css, /@keyframes vida\{[^@]*transform:translate/);
+  // the primary fill flows between its own two colours (same pair, light mode keeps its pair)
+  assert.match(css, /\.btn\.primary:hover,\.btn\.primary:focus-visible\{background:linear-gradient\(110deg,var\(--a1,#2ed3dd\),var\(--a2,#b78cff\),var\(--a1,#2ed3dd\)\) 0 50%\/200% 100%;animation:fluye 5s linear infinite\}/);
+  assert.match(css, /html\.a11y-claro\{--a1:#0a7d86;--a2:#6d3fc4\}/);
+  // off-switches: steady light, no movement
+  assert.match(css, /@media \(prefers-reduced-motion:reduce\)\{\.btn:before,\.btn\.primary:hover,\.btn\.primary:focus-visible\{animation:none\}\}/);
+  assert.match(css, /html\.a11y-quieto \.btn:before,html\.a11y-quieto \.btn\.primary:hover,html\.a11y-quieto \.btn\.primary:focus-visible\{animation:none\}/);
+  assert.match(css, /html\.a11y-contraste \.btn\.primary:hover,html\.a11y-contraste \.btn\.primary:focus-visible\{background:var\(--accent-grad\);animation:none\}/);
 });

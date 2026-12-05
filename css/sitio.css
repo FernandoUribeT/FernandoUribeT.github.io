@@ -270,11 +270,18 @@ html.a11y-quieto .log-line.entra,html.a11y-quieto .log-line.entra time,html.a11y
 html.a11y-contraste .terminal.vivo .log{-webkit-mask:none;mask:none}
 .log-line.espera{visibility:hidden}
 
-/* Button glow (L34, L35): while hovered, each button's fill lights up steadily (a soft inner light that fades in and
-   stays) with a gentle glow in the button's own colour. No sweeping stripe. Text stays above the light. */
+/* Button glow (L34-L36): while hovered, each button's light is alive: a soft light blob drifts slowly inside the fill
+   and the primary gradient flows between its own two colours, plus a gentle glow in the button's own colour. No
+   sweeping stripe. Text stays above the light. Reduced motion / quieto keep a steady light. */
 .btn{position:relative;overflow:hidden;isolation:isolate}
-.btn:before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(120% 140% at 50% 0%,rgb(255 255 255/.2),rgb(255 255 255/.06) 55%,transparent 80%);opacity:0;transition:opacity .3s ease}
-.btn:hover:before,.btn:focus-visible:before{opacity:1}
+.btn:before{content:"";position:absolute;inset:-60%;z-index:-1;pointer-events:none;background:radial-gradient(closest-side at 50% 50%,rgb(255 255 255/.2),rgb(255 255 255/.07) 50%,transparent 75%);opacity:0;transition:opacity .3s ease;animation:vida 7s ease-in-out infinite alternate paused}
+.btn:hover:before,.btn:focus-visible:before{opacity:1;animation-play-state:running}
+@keyframes vida{0%{transform:translate(-22%,-8%) scale(.9)}35%{transform:translate(12%,6%) scale(1.05)}70%{transform:translate(-6%,10%) scale(.95)}100%{transform:translate(20%,-6%) scale(1)}}
+.btn.primary:hover,.btn.primary:focus-visible{background:linear-gradient(110deg,var(--a1,#2ed3dd),var(--a2,#b78cff),var(--a1,#2ed3dd)) 0 50%/200% 100%;animation:fluye 5s linear infinite}@keyframes fluye{to{background-position:200% 50%}}
+html.a11y-claro{--a1:#0a7d86;--a2:#6d3fc4}
+@media (prefers-reduced-motion:reduce){.btn:before,.btn.primary:hover,.btn.primary:focus-visible{animation:none}}
+html.a11y-quieto .btn:before,html.a11y-quieto .btn.primary:hover,html.a11y-quieto .btn.primary:focus-visible{animation:none}
+html.a11y-contraste .btn.primary:hover,html.a11y-contraste .btn.primary:focus-visible{background:var(--accent-grad);animation:none}
 .btn{transition:filter .2s,box-shadow .3s,translate .35s cubic-bezier(.22,.61,.36,1)}
 .btn:hover{box-shadow:0 0 18px rgb(150 165 255/.18)}
 .btn.primary:hover{box-shadow:0 9px 35px var(--glow),0 0 22px rgb(140 160 255/.35)}
