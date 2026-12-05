@@ -569,11 +569,20 @@ test('L49: relleno y lista son independientes — el número llega al 100% al to
   assert.match(css, /\.chapter-number\{[^}]*background-size:100% calc\(\.13em \+ var\(--p,0\)\*\(100% - \.13em\)\)/);
 });
 test('L51: al pasar el cursor la tarjeta se levanta un poco y flota sola, sin seguir al cursor ni invadir otras', () => {
-  assert.match(css, /\.card\.encima\{[^}]*animation:flota 4\.5s ease-in-out infinite/);
+  assert.match(css, /\.card\.encima(:not\(#_\))?\{[^}]*animation:flota 4\.5s ease-in-out infinite/);
   const kf = css.match(/@keyframes flota\{[\s\S]*?\}\}/)?.[0] || '';
   assert.match(kf, /translate:/); assert.match(kf, /rotate:/);
   // subtle: at most 3px of drift and a quarter degree
   for (const m of kf.matchAll(/translate:(-?[\d.]+)px (-?[\d.]+)px/g)) { assert.ok(Math.abs(+m[1]) <= 3 && Math.abs(+m[2]) <= 3, m[0]); }
   for (const m of kf.matchAll(/rotate:(-?[\d.]+)deg/g)) assert.ok(Math.abs(+m[1]) <= .25, m[0]);
   assert.match(css, /@media \(prefers-reduced-motion:reduce\)\{\.card\.encima\{animation:none\}\}html\.a11y-quieto \.card\.encima\{animation:none\}/);
+});
+test('L52: como en el sitio original, con el cursor encima una luz con estela recorre el borde de la tarjeta', () => {
+  assert.match(css, /@property --giro\{syntax:'<angle>';inherits:false;initial-value:0deg\}/);
+  assert.match(css, /@keyframes luz-borde\{from\{--giro:0deg\}to\{--giro:360deg\}\}/);
+  // the beam lives in the card's own 1px border (border-box layer) so it does not touch the flashlight pseudos
+  assert.match(css, /\.card\.encima:not\(#_\)\{border-color:transparent;background:linear-gradient\(180deg,var\(--relieve-filo\),transparent 38%\) padding-box,var\(--surface\) padding-box,linear-gradient\(var\(--bg\),var\(--bg\)\) padding-box,conic-gradient\(from var\(--giro\),var\(--line\) 0deg 260deg,var\(--a1,#2ed3dd\) 320deg,var\(--a2,#b78cff\) 350deg,var\(--line\) 360deg\) border-box;animation:flota 4\.5s ease-in-out infinite,luz-borde 4s linear infinite\}/);
+  // quieto / reduced motion: no moving light; high contrast: plain border
+  assert.match(css, /@media \(prefers-reduced-motion:reduce\)\{\.card\.encima\{animation:none\}\}html\.a11y-quieto \.card\.encima\{animation:none\}/);
+  assert.match(css, /html\.a11y-contraste \.card\.encima:not\(#_\)\{border-color:var\(--line\);background:var\(--surface\)\}/);
 });
