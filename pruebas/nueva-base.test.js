@@ -329,7 +329,10 @@ test('S21: ritmo entre secciones — número de contorno, línea degradada y pro
   assert.match(css, /html\.a11y-contraste \.section:before\{background:var\(--line\)\}/);
   // featured project: full width, two columns on wide screens
   assert.match(css, /@media\(min-width:900px\)\{\.project-grid>\.case:first-child\{grid-column:1\/-1;display:grid;grid-template-columns:minmax\(0,1fr\) minmax\(0,1\.3fr\)/);
-  for (const page of [html, en]) assert.match(page, /<div class="project-grid"><article class="case card">[\s\S]*?fleet-maintenance/);
+  // L56: the QR identifier card opens the projects section (first, wide)
+  const first = p => { const i = p.indexOf('<div class="project-grid">'); return p.slice(i, p.indexOf('</article>', i)); };
+  assert.match(first(html), /Identificador QR de unidades/); assert.match(first(en), /Fleet QR identifiers/);
+  for (const page of [html, en]) assert.match(page, /<div class="project-grid">[\s\S]*?fleet-maintenance/);
 });
 
 test('S22: los números de sección están llenos desde el inicio y un reflejo los cruza al revelarse', () => {
