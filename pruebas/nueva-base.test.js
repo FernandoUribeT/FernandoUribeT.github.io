@@ -42,11 +42,13 @@ test('L31: la bitácora es un log en vivo (tail -f) que se pausa fuera de pantal
   assert.ok(block, 'live log block');
   // lines keep cycling: the oldest leaves at the top, a copy enters at the bottom with the clock moved forward
   assert.match(block, /cloneNode\(true\)/); assert.match(block, /classList\.add\('sale'\)/); assert.match(block, /classList\.add\([^)]*'entra'\)/);
+  // L32: the new line is typed key by key, and the log height is locked so the card never grows mid-swap
+  assert.match(block, /escribe\(/); assert.match(block, /log\.style\.height=/);
   assert.match(block, /padStart\(2,'0'\)/);
   // pauses when hidden or off screen, stops for quieto / reduced motion
   assert.match(block, /document\.hidden/); assert.match(block, /getBoundingClientRect/); assert.match(block, /quiet\(\)/);
   assert.match(css, /\.log-line\.entra\{animation:entra/); assert.match(css, /\.log-line\.sale\{/);
-  assert.match(css, /\.log-line\.danger\.entra span\{animation:alerta/);
+  assert.match(css, /\.log-line\.danger\.alerta span\{animation:alerta/); assert.match(css, /\.log-line \.tecla:after\{/);
   assert.match(css, /\.terminal\.vivo \.term-head:after\{/);
   assert.match(css, /html\.a11y-quieto \.log-line\.entra/);
   // the six real lines stay in the HTML for no-JS and screen readers

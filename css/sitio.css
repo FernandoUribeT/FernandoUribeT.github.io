@@ -257,12 +257,14 @@ html.a11y-contraste .stack-term .stack-list dt{color:#ffe600}
 
 /* Live log (L31): the bitácora behaves like `tail -f`. Lines enter at the bottom, the oldest folds away at the top,
    the clock keeps moving; failures flash red as they arrive. Six real lines stay in the HTML. */
-.terminal.vivo .term-head:after{content:"● tail -f";margin-left:auto;color:#63dd8a;font:600 11px var(--mono);letter-spacing:.08em;animation:latido 2s ease-in-out infinite}@keyframes latido{50%{opacity:.45}}
+.terminal.vivo .term-head:after{content:"● tail -f";margin-left:auto;padding-left:12px;white-space:nowrap;flex:none;color:#63dd8a;font:600 11px var(--mono);letter-spacing:.08em;animation:latido 2s ease-in-out infinite}@keyframes latido{50%{opacity:.45}}
 .terminal.vivo .log{overflow:hidden;-webkit-mask:linear-gradient(to bottom,transparent,#000 22%);mask:linear-gradient(to bottom,transparent,#000 22%)}
-.log-line.entra{animation:entra .55s cubic-bezier(.22,.61,.36,1) both}@keyframes entra{from{opacity:0;transform:translateY(12px);filter:blur(3px)}}
+.terminal.vivo .log{flex:none}.terminal.vivo .log-line{min-height:1.8em}
+.log-line.entra{animation:entra .25s ease-out both}@keyframes entra{from{opacity:0}}
+.log-line .tecla:after{content:"";display:inline-block;width:.55em;height:1.05em;margin-left:2px;vertical-align:-.17em;background:var(--selected);animation:parpadeo 1s steps(2) infinite}
 .log-line.entra time{animation:tic .9s ease-out}@keyframes tic{from{color:var(--selected)}}
-.log-line.danger.entra span{animation:alerta 1.2s ease-out}@keyframes alerta{0%,30%{color:#fff;text-shadow:0 0 12px #ff5a4a}100%{text-shadow:none}}
+.log-line.danger.alerta span{animation:alerta 1.2s ease-out}@keyframes alerta{0%,30%{color:#fff;text-shadow:0 0 12px #ff5a4a}100%{text-shadow:none}}
 .log-line.sale{overflow:hidden;opacity:0;margin-bottom:0!important;transition:height .55s cubic-bezier(.22,.61,.36,1),opacity .35s,margin .55s}
-@media (prefers-reduced-motion:reduce){.log-line.entra,.log-line.entra time,.log-line.danger.entra span,.terminal.vivo .term-head:after{animation:none}}
-html.a11y-quieto .log-line.entra,html.a11y-quieto .log-line.entra time,html.a11y-quieto .log-line.danger.entra span,html.a11y-quieto .terminal.vivo .term-head:after{animation:none}
+@media (prefers-reduced-motion:reduce){.log-line.entra,.log-line.entra time,.log-line.danger.alerta span,.log-line .tecla:after,.terminal.vivo .term-head:after{animation:none}}
+html.a11y-quieto .log-line.entra,html.a11y-quieto .log-line.entra time,html.a11y-quieto .log-line.danger.alerta span,.log-line .tecla:after,html.a11y-quieto .terminal.vivo .term-head:after{animation:none}
 html.a11y-contraste .terminal.vivo .log{-webkit-mask:none;mask:none}
