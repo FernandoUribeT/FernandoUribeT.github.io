@@ -24,3 +24,13 @@ test('accessibility shortcut matches home', () => {
   assert.match(css, /\.a11y-fab\{[^}]*background:var\(--accent-grad\)[^}]*color:var\(--accent-text\)/);
   assert.match(css, /html\.a11y-contraste \.a11y-fab\{[^}]*background:#ffe600[^}]*color:#000/);
 });
+
+// User report (QR demo washed white when the music is turned on): the sound "dust" canvas must not inherit a demo's
+// generic `canvas{…}` rule (QR: white background; revisión: 130px tall cream box). It stays a transparent full-screen layer.
+test('demo-tema.css: the dust canvas resets inherited canvas styles to a transparent full-screen layer', () => {
+  const css = require('node:fs').readFileSync(require('node:path').join(__dirname, '..', 'demos/demo-tema.css'), 'utf8');
+  const reglas = [...css.matchAll(/(?:^|\})\s*\.polvo\{([^}]*)\}/g)].map((m) => m[1]).join(';');
+  for (const decl of ['background:transparent', 'border:0', 'border-radius:0', 'width:100vw', 'height:100vh', 'max-width:none']) {
+    assert.ok(reglas.includes(decl), `.polvo needs ${decl}`);
+  }
+});
