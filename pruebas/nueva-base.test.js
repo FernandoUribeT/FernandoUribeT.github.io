@@ -533,6 +533,15 @@ test('L40: modo claro «Amanecer» — fondo durazno→lila, acentos coral→vio
   // switch thumb: white glass with a soft coral glow instead of the heavy beige
   assert.match(block, /html\.a11y-claro \.thumb\{[^}]*background:linear-gradient\(145deg,#fff,#fff1ea\)[^}]*box-shadow:[^}]*rgb\(255 106 77\/\.25\)/);
 });
-test('L41: en modo claro las terminales oscuras usan líneas y linterna del modo oscuro (sin bordes blancos ni mancha café)', () => {
-  assert.match(css, /html\.a11y-claro \.terminal,html\.a11y-claro \.stack-term\{--line:rgba\(255,255,255,\.12\);--linterna-borde:rgb\(150 165 255\/\.9\);--linterna-halo:rgb\(120 140 255\/\.1\);--linterna-destello:rgb\(150 165 255\/\.6\)\}/);
+test('L42: en modo claro las terminales tienen el mismo fondo que las demás tarjetas, con texto y colores legibles', () => {
+  const block = css.slice(css.indexOf('/* Light terminals (L42)'));
+  assert.ok(block.length > 100, 'light terminals block');
+  assert.match(block, /html\.a11y-claro \.terminal,html\.a11y-claro \.stack-term\{background:var\(--surface\);color:#1d1520;--fg:#1d1520;--fg-dim:#584a55;--line:#f1e2dc;--selected:#c2410c/);
+  // deeper module colours for AA on white
+  for (const c of ['#1d4ed8', '#6d28d9', '#15803d', '#0e7490', '#b91c1c', '#b45309']) assert.ok(block.includes(c), c);
+  assert.match(block, /html\.a11y-claro \.log-line\.danger\.alerta span\{animation-name:alerta-claro\}/);
+  assert.match(block, /html\.a11y-claro \.terminal\.vivo \.term-head:after\{color:#15803d\}/);
+  // the dark-terminal overrides of L41 are gone
+  assert.doesNotMatch(css, /html\.a11y-claro \.terminal\{background:#10131a/);
+  assert.doesNotMatch(css, /html\.a11y-claro \.stack-term\{background:#10131a/);
 });
