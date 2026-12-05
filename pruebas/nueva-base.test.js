@@ -517,3 +517,19 @@ test('L39: los números de capítulo no se ven cenizos: color pleno, brillo arri
   assert.match(css, /\.chapter-number\{[^}]*filter:drop-shadow\(0 0 22px color-mix\(in srgb,var\(--tono\) 35%,transparent\)\)/);
   assert.match(css, /html\.a11y-contraste \.chapter-number\{[^}]*filter:none/);
 });
+test('L40: modo claro «Amanecer» — fondo durazno→lila, acentos coral→violeta, orbes visibles, números y selector con vida', () => {
+  const block = css.slice(css.indexOf('/* Light mode «Amanecer»'));
+  assert.ok(block.length > 100, 'Amanecer block');
+  assert.match(block, /html\.a11y-claro\{[^}]*--bg:#fff7f2;[^}]*--fg:#1d1520;[^}]*--line:#f1e2dc;[^}]*--accent-grad:linear-gradient\(110deg,#d4441f,#7c3aed\)/);
+  assert.match(block, /html\.a11y-claro body\{background:linear-gradient\(160deg,#fff7f2,#f6f1ff\) fixed\}/);
+  // orbs: peach and lilac, visible
+  assert.match(block, /html\.a11y-claro \.atmos i:nth-child\(1\)\{background:radial-gradient\(circle,#ffc2a8/);
+  assert.match(block, /html\.a11y-claro \.atmos i:nth-child\(2\)\{background:radial-gradient\(circle,#cdb8ff/);
+  // section numbers coral→violet, no longer ashy
+  assert.match(block, /html\.a11y-claro\{[^}]*--num-a:rgb\(255 106 77\/\.55\);--num-b:rgb\(139 92 246\/\.55\)/);
+  // headline accent and buttons
+  assert.match(block, /html\.a11y-claro h1 span\{background:linear-gradient\(110deg,#f2552f,#8b5cf6\)/);
+  assert.match(block, /html\.a11y-claro\{--a1:#d4441f;--a2:#7c3aed\}/);
+  // switch thumb: white glass with a soft coral glow instead of the heavy beige
+  assert.match(block, /html\.a11y-claro \.thumb\{[^}]*background:linear-gradient\(145deg,#fff,#fff1ea\)[^}]*box-shadow:[^}]*rgb\(255 106 77\/\.25\)/);
+});
