@@ -239,12 +239,9 @@ test('S12: las secciones se revelan aunque la recarga caiga a mitad de una secci
 test('S13: el índice cambia cuando el número siguiente llega a su sitio y el relleno termina justo ahí', () => {
   // L12: the rail switched while the previous number was still pinned and full. One shared line: the sticky
   // slot of the numbers (their CSS top + a quarter of their height); the fill reaches 100% exactly at that switch.
-  const linea = js.match(/function lineaCapitulo\(\)\{[^\n]*\}/)?.[0] || '';
-  assert.match(linea, /getComputedStyle\(n\)\.top/);
-  assert.match(linea, /offsetHeight\/4/);
-  assert.match(linea, /innerHeight\*0\.4/); // non-sticky (phone) fallback
+  // L45: the shared line (lineaCapitulo) is gone; the rail follows the fill start instead.
   const rail = js.match(/\/\* Chapter rail:[\s\S]*?\n\}\)\(\);/)?.[0] || '';
-  assert.match(rail, /getBoundingClientRect\(\)\.top<=?lineaCapitulo\(\)|const l=lineaCapitulo\(\)/);
+  // L45 supersedes the switch point: the rail now follows the fill start (see L45)
   assert.match(rail, /setAttribute\('aria-current','true'\)/);
   assert.match(rail, /removeAttribute\('aria-current'\)/);
   const fill = js.match(/\/\* Chapter numbers fill:[\s\S]*?\n\}\)\(\);/)?.[0] || '';
@@ -553,4 +550,12 @@ test('L44: en laptop en adelante el número del capítulo llega al 100% justo cu
   // the end point is where sticky stops: its sticky top + its own height + the chapter's bottom padding
   assert.match(block, /fin=top\+n\.offsetHeight\+pb/);
   assert.match(block, /p=\(vh\*0\.6-r\.top\)\/Math\.max\(r\.height\+vh\*0\.6-fin,1\)/);
+});
+test('L45: el índice de la izquierda cambia en cuanto el número del capítulo empieza a llenarse', () => {
+  const rail = js.match(/\/\* Chapter rail:[\s\S]*?\n\}\)\(\);/)?.[0] || '';
+  const fill = js.match(/\/\* Chapter numbers fill:[\s\S]*?\n\}\)\(\);/)?.[0] || '';
+  // same threshold as the fill start: the chapter top crossing 60% of the viewport
+  assert.match(rail, /getBoundingClientRect\(\)\.top<innerHeight\*0\.6/);
+  assert.match(fill, /vh\*0\.6-r\.top/);
+  assert.doesNotMatch(rail, /lineaCapitulo\(\)/);
 });

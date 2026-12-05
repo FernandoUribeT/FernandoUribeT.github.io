@@ -73,20 +73,17 @@
   new MutationObserver(update).observe(root,{attributes:true,attributeFilter:['class']});update();
 })();
 
-/* Shared chapter line: the sticky slot of the chapter numbers (CSS top + a quarter of the number). A chapter
-   becomes current once the previous number has been pushed fully under the nav. Phones,
-   where the numbers are not sticky, use 40% of the viewport. */
-function lineaCapitulo(){var n=document.querySelector('.chapter-number');if(!n)return innerHeight*0.4;var t=parseFloat(getComputedStyle(n).top);return getComputedStyle(n).position==='sticky'&&!isNaN(t)?t+n.offsetHeight/4:innerHeight*0.4;}
 
-/* Chapter rail: geometric, on the shared chapter line, so it switches exactly when a number finishes filling. */
+/* Chapter rail: geometric; switches as soon as a chapter's number starts filling (its top crosses 60% of the
+   viewport, the same threshold as the fill start). */
 (function(){
   const links=[...document.querySelectorAll('#casos .rail a')];
   const chapters=links.map(link=>document.querySelector(link.getAttribute('href')));
   if(chapters.length&&chapters.every(Boolean)){
     let pend=false;
     const marca=()=>{
-      pend=false;let k=0;const l=lineaCapitulo();
-      chapters.forEach((chapter,n)=>{if(chapter.getBoundingClientRect().top<=l)k=n;});
+      pend=false;let k=0;
+      chapters.forEach((chapter,n)=>{if(chapter.getBoundingClientRect().top<innerHeight*0.6)k=n;});
       links.forEach((link,n)=>{if(n===k)link.setAttribute('aria-current','true');else link.removeAttribute('aria-current');});
     };
     const pide=()=>{if(!pend){pend=true;requestAnimationFrame(marca);}};
