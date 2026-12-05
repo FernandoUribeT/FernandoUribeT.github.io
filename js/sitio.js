@@ -36,10 +36,41 @@
       const selected=item===button;
       item.setAttribute('aria-pressed',String(selected));
       const panel=document.getElementById(item.dataset.route);
-      if(panel)panel.hidden=!selected;
+      if(panel){const was=panel.hidden;panel.hidden=!selected;if(selected&&was)panel.dispatchEvent(new CustomEvent('ruta'));}
     });
     button.closest('.switch')?.classList.toggle('business',buttons.indexOf(button)===1);
   }));
+})();
+
+/* Hero chat streaming: each route panel holds a question and its answer as real text. When a panel is shown (on load
+   for the visible one, and on every switch) a short "thinking" shimmer runs, then the answer streams token by token.
+   Switching mid-answer cancels the old stream. Screen readers get the whole answer from an .sr-only copy;
+   quieto / reduced motion keep the full static answer. */
+(function(){
+  const R=document.documentElement, reduced=matchMedia('(prefers-reduced-motion: reduce)');
+  const quieto=()=>reduced.matches||R.classList.contains('a11y-quieto');
+  const espera=ms=>new Promise(r=>setTimeout(r,ms));
+  const trozos=t=>{const out=[];(t.match(/\S+\s*/g)||[]).forEach(w=>{if(w.trim().length>8&&Math.random()<.5){const m=Math.ceil(w.length/2);out.push(w.slice(0,m),w.slice(m));}else out.push(w);});return out;};
+  document.querySelectorAll('.hero .route > div').forEach(panel=>{
+    const resp=panel.querySelector('.resp'), pensando=panel.querySelector('.shimmer'); if(!resp||!pensando)return;
+    const texto=resp.textContent; let turno=0;
+    const sr=document.createElement('p');sr.className='sr-only';sr.textContent=texto;resp.after(sr);resp.setAttribute('aria-hidden','true');
+    const entero=()=>{pensando.hidden=true;resp.classList.remove('vivo-cursor');resp.textContent=texto;};
+    async function responde(){
+      const mio=++turno; if(quieto()){entero();return;}
+      resp.textContent='';resp.classList.remove('vivo-cursor');pensando.hidden=false;
+      await espera(900); if(mio!==turno)return;
+      pensando.hidden=true;resp.classList.add('vivo-cursor');
+      for(const t of trozos(texto)){
+        if(mio!==turno)return; if(quieto()){entero();return;}
+        const s=document.createElement('span');s.className='tok';s.textContent=t;resp.appendChild(s);
+        await espera(25+Math.random()*60);
+      }
+    }
+    panel.addEventListener('ruta',responde);
+    if('MutationObserver' in window)new MutationObserver(()=>{if(quieto()){turno++;entero();}}).observe(R,{attributes:true,attributeFilter:['class']});
+    if(!panel.hidden)responde();
+  });
 })();
 
 (function(){

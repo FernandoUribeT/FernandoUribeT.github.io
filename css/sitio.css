@@ -254,3 +254,18 @@ html.a11y-claro .stack-term{background:#10131a;color:#eef0f6;--fg:#eef0f6;--fg-d
 .stack-term.escribe .row:not(.sale),.stack-term.escribe .stack-fin:not(.sale){opacity:0;transform:translateY(6px)}
 html.a11y-contraste .stack-term .stack-list dt{color:#ffe600}
 @media(max-width:600px){.stack-term .stack-list .row{grid-template-columns:1fr;padding:8px 0}}
+
+/* Hero chat (L30, from demo-efectos #e4): each switch route is a question with a streamed answer. No card and no
+   "ask again" button: the switch asks. The answer is real text in the HTML; the script streams it token by token. */
+.hero .chat{display:grid;gap:14px;max-width:600px;margin:0 auto 22px;text-align:left;font-size:clamp(15px,1.15vw,17px)}
+.yo{justify-self:end;max-width:85%;margin:0;padding:9px 16px;border-radius:16px 16px 4px 16px;background:var(--tint);border:1px solid var(--line);color:var(--fg)}
+.ia{display:grid;grid-template-columns:22px minmax(0,1fr);gap:12px;align-items:start}
+.avatar{width:22px;height:22px;margin-top:.2em;border-radius:50%;background:conic-gradient(from 90deg,#4d9fff,#b78cff,#2ed3dd,#4d9fff);box-shadow:0 0 16px rgb(120 140 255/.5)}
+.ia-txt{min-width:0;min-height:4.9em}.hero .route .ia-txt p,.hero .route .yo{margin:0}.hero .route .ia-txt p{max-width:none}
+.shimmer{font-weight:500;background:linear-gradient(90deg,var(--fg-dim) 40%,var(--fg) 50%,var(--fg-dim) 60%) 0 0/300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shim 1.6s linear infinite}@keyframes shim{from{background-position:100% 0}to{background-position:0 0}}
+.hero .route .resp{line-height:1.6;color:var(--fg-dim)}
+.tok{animation:tok .5s cubic-bezier(.22,.61,.36,1) both}@keyframes tok{from{opacity:0;filter:blur(6px)}}
+.resp.vivo-cursor:after{content:"";display:inline-block;width:.5em;height:1.05em;margin-left:3px;vertical-align:-.17em;border-radius:2px;background:var(--selected);animation:parpadeo 1s steps(2) infinite}
+@media(min-width:1100px){.hero .chat{margin-left:0}}
+@media (prefers-reduced-motion:reduce){.tok,.shimmer,.resp.vivo-cursor:after{animation:none}}html.a11y-quieto .tok,html.a11y-quieto .shimmer,html.a11y-quieto .resp.vivo-cursor:after{animation:none}
+html.a11y-contraste .shimmer{background:none;color:var(--fg)}html.a11y-contraste .avatar{background:#ffe600;box-shadow:none}

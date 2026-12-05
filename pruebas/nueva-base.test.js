@@ -37,6 +37,25 @@ test('el selector líquido ofrece dos rutas con estados accesibles', () => {
   assert.match(html, /aria-pressed="false"[^>]*data-route=/);
   assert.match(html, /id="contratar"/); assert.match(html, /id="negocio"[^>]*hidden/);
 });
+test('L30: cada ruta del hero es una pregunta con respuesta en streaming (sin tarjeta ni botón propio)', () => {
+  const qa = {
+    es: [html, '¿Por qué debería contratarte?', '¿Qué puedes hacer por mi negocio?', 'Pensando…'],
+    en: [en, 'Why should I hire you?', 'What can you do for my business?', 'Thinking…'],
+  };
+  for (const [lang, [page, q1, q2, thinking]] of Object.entries(qa)) {
+    for (const [id, q] of [['contratar', q1], ['negocio', q2]]) {
+      const panel = page.match(new RegExp(`<div id="${id}"[^>]*>([\\s\\S]*?)<div class="actions">`))?.[1] || '';
+      assert.match(panel, new RegExp(`<div class="chat"><p class="yo">${q.replace('?', '\\?')}</p><div class="ia"><span class="avatar" aria-hidden="true"></span><div class="ia-txt"><p class="shimmer" aria-hidden="true" hidden>${thinking}</p><p class="resp">[^<]{40,}</p></div></div></div>`), `${lang} ${id}`);
+    }
+    assert.doesNotMatch(page, /chat-card|chat-re/, lang);
+  }
+  assert.match(css, /\.hero \.chat\{/); assert.match(css, /\.tok\{animation:tok/); assert.match(css, /\.resp\.vivo-cursor:after/);
+  assert.match(css, /@media \(prefers-reduced-motion:reduce\)\{\.tok,\.shimmer,\.resp\.vivo-cursor:after\{animation:none\}\}/);
+  assert.match(css, /html\.a11y-quieto \.tok/);
+  // streams the visible route once on load and again whenever the switch shows the other route
+  assert.match(js, /Hero chat streaming/); assert.match(js, /addEventListener\('ruta'/); assert.match(js, /dispatchEvent\(new CustomEvent\('ruta'/);
+  assert.match(js, /sr-only/);
+});
 test('la bitácora se identifica como ilustrativa y muestra las cuatro cifras', () => {
   assert.match(html, /bitácora ilustrativa/i);
   for (const n of ['169', '45', '71', '11', '9.46']) assert.ok(html.includes(n), n);
