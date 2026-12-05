@@ -43,6 +43,8 @@ textarea:focus,input:focus{outline:2px solid var(--accent);outline-offset:1px}
 .grupo{display:flex;gap:5px;flex-wrap:wrap}
 .grupo button{flex:1 1 auto;border:1px solid var(--line-2);background:var(--bg-2);color:var(--fg-faint);border-radius:7px;padding:7px 9px;font:600 11px/1 var(--mono);cursor:pointer;transition:border-color .18s var(--ease),background .18s var(--ease)}
 .grupo button:hover{border-color:var(--fg-faint)}
+.grupo button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 .grupo button[aria-pressed=true]{border-color:var(--accent);background:rgba(46,211,221,.15);color:var(--accent)}
 input[type=range]{width:100%;accent-color:var(--accent)}
 .mini{font-size:12.5px;color:var(--fg-faint);line-height:1.5}
@@ -125,7 +127,7 @@ html.a11y-quieto .fondo-vivo,html.a11y-quieto .luces{display:none}
     <h1>Fleet QR identifiers</h1>
     <p class="sub">Interactive demo · encoder written from scratch</p>
     <p class="intro">A recreation of the QR identifier system I standardised for trucks and trailers in a production transport platform. The QR on this page comes from no library: the whole encoder — byte mode, Reed&ndash;Solomon correction over GF(256), block interleaving, all eight masks and their penalty function — is written by hand in this file&rsquo;s JavaScript.</p>
-    <p class="hint"><b>Change the content, the correction level and the logo size.</b> The verdict on the right is not a simulation: it counts how many codewords the logo actually damages and compares them against each block&rsquo;s real correction budget.</p>
+    <p class="hint"><b>Change the content, scratch the QR, explore its construction or download the label.</b> The verdict on the right is not a simulation: it counts how many codewords the logo actually damages and compares them against each block&rsquo;s real correction budget.</p>
   </header>
 
   <div class="layout">
@@ -149,6 +151,14 @@ html.a11y-quieto .fondo-vivo,html.a11y-quieto .luces{display:none}
     </div>
 
     <div class="side">
+      <div class="panel cuerpo"><h2>Scratch and explore</h2>
+        <div class="grupo"><button id="scratch" type="button" aria-pressed="false">Scratch mode</button><button id="scratch-clear" type="button">Clear scratches</button><button id="scratch-random" type="button">Random scratch</button></div>
+        <p class="mini">Scratch rule: finder or separator damage is fatal; format damage is fatal when more than three modules in both copies are touched. Timing damage is tolerated.</p>
+        <p id="block-budget" aria-live="polite" class="mini"></p>
+        <div class="grupo"><button id="step-start" type="button">Build step by step</button><button id="step-prev" type="button">Previous</button><button id="step-next" type="button">Next</button><button id="step-exit" type="button">Exit steps</button></div>
+        <p id="step-description" aria-live="polite" class="mini"></p>
+        <div class="grupo"><button id="download-png" type="button">Download PNG</button><button id="download-svg" type="button">Download SVG</button></div>
+      </div>
       <div class="panel">
         <div class="pbar"><h2>Controls</h2></div>
         <div class="cuerpo">
@@ -237,7 +247,7 @@ TYPE:TRACTOR</textarea>
   <footer>Written from scratch in JavaScript, no libraries. In the real system these identifiers link a unit to its maintenance logbook, its inspections and its trip assignments, and they are printed on labels that go on the truck and on the trailer.</footer>
 </div>
 
-<script>
+<script data-logica-qr>
 (function(){
 "use strict";
 /* ---------- QR encoder from scratch ---------- */
@@ -372,6 +382,52 @@ function make(txt,ecl){
   for(var k=0;k<8;k++){var mm=apply(g,k),s=penalty(mm,g.n);if(best===null||s<best){best=s;bk=k;}}
   return {matrix:apply(g,bk),size:g.n,version:g.ver,ecl:ecl,mask:bk,own:g.own,res:g.res,enc:e};}
 
+
+function verdict(r, scratches, logo){
+  var seen={}, blocks=Array(r.enc.nb).fill(0), fatal=0, n=r.size;
+  var formats=[{},{}], finder=false;
+  if(logo===undefined){logo=scratches;scratches=[];}
+  function data(y,x){var cw=r.own[y][x];if(cw>=0&&!seen[cw]){seen[cw]=true;blocks[r.enc.owner[cw]]++;}}
+  logo.forEach(function(p){var y=p[0],x=p[1];if(y<0||x<0||y>=n||x>=n)return;if(r.res[y][x])fatal++;else data(y,x);});
+  scratches.forEach(function(p){
+    var y=p[0],x=p[1];if(y<0||x<0||y>=n||x>=n)return;
+    if(!r.res[y][x]){data(y,x);return;}
+    if((y<8&&x<8)||(y<8&&x>=n-8)||(y>=n-8&&x<8)){finder=true;return;}
+    if((y===8&&x<9&&x!==6)||(x===8&&y<8&&y!==6))formats[0][y+','+x]=true;
+    if((x===8&&y>=n-8)||(y===8&&x>=n-7))formats[1][y+','+x]=true;
+  });
+  if(finder||(Object.keys(formats[0]).length>3&&Object.keys(formats[1]).length>3))fatal++;
+  var budget=Math.floor(r.enc.ec/2), worst=Math.max.apply(null,blocks);
+  return {scans:!fatal&&worst<=budget,blocks:blocks,budget:budget,worst:worst,fatal:fatal,count:Object.keys(seen).length};
+}
+function stages(r){
+  var g=build(r.enc), n=r.size, result=[];
+  function info(y,x){return (y===8&&(x<9||x>=n-8))||(x===8&&(y<9||y>=n-8))||
+    (r.version>=7&&((y<6&&x>=n-11&&x<n-8)||(x<6&&y>=n-11&&y<n-8)));}
+  for(var s=0;s<5;s++){
+    var m=[];for(var y=0;y<n;y++){var row=[];for(var x=0;x<n;x++){
+      var cw=g.own[y][x], val=0;
+      if(s===4)val=r.matrix[y][x];
+      else if(g.res[y][x])val=info(y,x)?(s>=1?r.matrix[y][x]:0):g.m[y][x];
+      else if(cw>=0&&((cw<r.enc.datos&&s>=2)||(cw>=r.enc.datos&&s>=3)))val=g.m[y][x];
+      row.push(val);
+    }m.push(row);}result.push(m);
+  }return result;
+}
+function svg(r,L,px){
+  var n=r.size,side=n+8,d='';
+  for(var y=0;y<n;y++)for(var x=0;x<n;x++)if(r.matrix[y][x])d+='M'+(x+4)+' '+(y+4)+'h1v1h-1z';
+  var out='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+side+' '+side+'" shape-rendering="crispEdges"><rect width="'+side+'" height="'+side+'" fill="#fff"/><path fill="#12161e" d="'+d+'"/>';
+  if(L>0){var a=4+Math.floor((n-L)/2),rad=Math.max(3/px,L*.14),m=L*.2,w=L-2*m,c=a+m;
+    out+='<rect x="'+a+'" y="'+a+'" width="'+L+'" height="'+L+'" rx="'+rad+'" fill="#fff"/>';
+    out+='<rect x="'+c+'" y="'+(c+w*.22)+'" width="'+(w*.56)+'" height="'+(w*.42)+'" fill="#12161e"/>';
+    out+='<polygon points="'+(c+w*.6)+','+(c+w*.34)+' '+(c+w*.84)+','+(c+w*.34)+' '+(c+w)+','+(c+w*.5)+' '+(c+w)+','+(c+w*.64)+' '+(c+w*.6)+','+(c+w*.64)+'" fill="#12161e"/>';
+    out+='<circle cx="'+(c+w*.17)+'" cy="'+(c+w*.7)+'" r="'+(w*.1)+'" fill="#f0b429"/><circle cx="'+(c+w*.78)+'" cy="'+(c+w*.7)+'" r="'+(w*.1)+'" fill="#f0b429"/>';
+  }return out+'</svg>';
+}
+globalThis.QRLogic={make:make,verdict:verdict,stages:stages,svg:svg};
+if(typeof document==='undefined')return;
+
 /* ---------- State and rendering ---------- */
 var S={carga:'texto',ecl:'H',logo:24,res:10,mime:'ok'};
 var $=function(s){return document.querySelector(s);};
@@ -408,6 +464,14 @@ function dibujaLogo(g,px,q,n,L){
   g.beginPath(); g.arc(cx+w*0.78,cy+w*0.70,rr,0,6.284); g.fill();
 }
 
+function drawLabel(g,r,L,px){
+  var n=r.size,q=4,lado=(n+2*q)*px;
+  g.fillStyle='#ffffff';g.fillRect(0,0,lado,lado);
+  g.fillStyle='#12161e';
+  for(var y=0;y<n;y++)for(var x=0;x<n;x++)if(r.matrix[y][x])g.fillRect((x+q)*px,(y+q)*px,px,px);
+  if(L>0)dibujaLogo(g,px,q,n,L);
+}
+
 function pinta(){
   var txt=contenido(), q=4;
   var r=make(txt,S.ecl);
@@ -426,39 +490,40 @@ function pinta(){
   var lado=(n+2*q)*px;
   cv.width=lado; cv.height=lado;
   cv.style.width=Math.min(360,lado)+'px';
-  ctx.fillStyle='#ffffff'; ctx.fillRect(0,0,lado,lado);
-  ctx.fillStyle='#12161e';
-  for(var y=0;y<n;y++)for(var xx=0;xx<n;xx++)
-    if(r.matrix[y][xx])ctx.fillRect((xx+q)*px,(y+q)*px,px,px);
-  if(L>0)dibujaLogo(ctx,px,q,n,L);
+  drawLabel(ctx,r,L,px);
 
   /* real damage: the canvas is read back and only modules that truly changed colour count.
      A white module under a white part of the logo damages nothing. */
-  var tocadas={}, funcion=0, mods=0, cambiados=0;
+  var logoModules=[], mods=0, cambiados=0;
   if(L>0){
-    var ini=Math.floor((n-L)/2), fin=ini+L-1;
-    var org=(q+ini)*px, ancho=L*px;
+    var ini=Math.floor((n-L)/2),fin=ini+L-1,org=(q+ini)*px,ancho=L*px;
     var dat=ctx.getImageData(org,org,ancho,ancho).data;
     for(var rr=ini;rr<=fin;rr++)for(var cc=ini;cc<=fin;cc++){
-      mods++;
-      var sx=(cc-ini)*px+(px>>1), sy=(rr-ini)*px+(px>>1);
-      var o4=((sy*ancho)+sx)*4;
-      var osc=(dat[o4]*0.299+dat[o4+1]*0.587+dat[o4+2]*0.114)<128?1:0;
-      if(osc===r.matrix[rr][cc])continue;
-      cambiados++;
-      if(r.res[rr][cc]){funcion++;continue;}
-      var o=r.own[rr][cc];
-      if(o>=0)tocadas[o]=true;
+      mods++;var sx=(cc-ini)*px+(px>>1),sy=(rr-ini)*px+(px>>1),o4=(sy*ancho+sx)*4;
+      var osc=(dat[o4]*.299+dat[o4+1]*.587+dat[o4+2]*.114)<128?1:0;
+      if(osc!==r.matrix[rr][cc]){cambiados++;logoModules.push([rr,cc]);}
     }
   }
-  var porBloque=[],b;
-  for(b=0;b<r.enc.nb;b++)porBloque.push(0);
-  var ncw=0;
-  for(var k in tocadas){if(tocadas.hasOwnProperty(k)){porBloque[r.enc.owner[k]]++;ncw++;}}
-  var presupuesto=Math.floor(r.enc.ec/2), peor=0;
-  for(b=0;b<porBloque.length;b++)if(porBloque[b]>peor)peor=porBloque[b];
-  var uso=presupuesto>0?peor/presupuesto:0;
-  var lee = peor<=presupuesto && funcion===0;
+
+  var key=txt+'\u0000'+S.ecl+'\u0000'+r.version;
+  if(key!==lastKey){strokes=[];lastKey=key;}
+  current={r:r,L:L};
+  var scratchModules=[];
+  ctx.save();ctx.strokeStyle='#111';ctx.lineWidth=Math.max(px*1.6,4);ctx.lineCap='round';
+  strokes.forEach(function(line){
+    var ax=line[0].x*lado,ay=line[0].y*lado,bx=line[1].x*lado,by=line[1].y*lado;
+    ctx.beginPath();ctx.moveTo(ax,ay);ctx.lineTo(bx,by);ctx.stroke();
+    var dx=bx-ax,dy=by-ay,den=dx*dx+dy*dy;
+    for(var sy=0;sy<n;sy++)for(var sx=0;sx<n;sx++){
+      var mx=(sx+q+.5)*px,my=(sy+q+.5)*px,t=den?Math.max(0,Math.min(1,((mx-ax)*dx+(my-ay)*dy)/den)):0;
+      if(Math.hypot(mx-(ax+t*dx),my-(ay+t*dy))<=ctx.lineWidth/2)scratchModules.push([sy,sx]);
+    }
+  });ctx.restore();
+
+  var damage=verdict(r,scratchModules,logoModules);
+  var porBloque=damage.blocks, presupuesto=damage.budget, peor=damage.worst, funcion=damage.fatal, ncw=damage.count;
+  var uso=presupuesto>0?peor/presupuesto:0, lee=damage.scans;
+  $('#block-budget').textContent=porBloque.map(function(v,i){return 'Block '+(i+1)+': '+v+'/'+presupuesto;}).join(' · ');
 
   cv.setAttribute('aria-label','QR code version '+r.version+', correction level '+S.ecl+
     ', content: '+txt.replace(/\n/g,', ')+(lee?'. Readable.':'. Unreadable because of the logo damage.'));
@@ -483,6 +548,7 @@ function pinta(){
     cl='si'; et='Scans with margin to spare';
     tx='The logo consumes '+peor+' of the '+presupuesto+' correctable codewords in the busiest block. Plenty of redundancy is left for real-world wear.';
   }
+  if(strokes.length){cl=lee?(uso>.75?'casi':'si'):'no';et=lee?'Scans with scratches':'Does not scan';tx=funcion?'A function module is damaged (conservative rule).':'The busiest block has '+peor+'/'+presupuesto+' damaged codewords.';}
   v.className='veredicto '+cl; ba.className='barra '+cl;
   $('#v-et').textContent=et; $('#v-txt').textContent=tx;
   ba.firstChild.style.width=Math.min(100,Math.round(uso*100))+'%';
@@ -517,6 +583,15 @@ function pinta(){
     ? 'At this resolution each module\u2019s edges land between pixels. On screen it hides; printed, the scanner has to guess.'
     : 'Each module lands on a whole block of pixels. The edges come out clean in print.';
 
+  if(step>=0){
+    var stage=stages(r)[step],g=build(r.enc);
+    ctx.fillStyle='#fff';ctx.fillRect(0,0,lado,lado);
+    for(var yy=0;yy<n;yy++)for(var xxx=0;xxx<n;xxx++)if(stage[yy][xxx]){
+      var cw=g.own[yy][xxx];ctx.fillStyle=step<4&&cw>=0?(cw<r.enc.datos?'#075a9c':'#7020a0'):'#12161e';ctx.fillRect((xxx+q)*px,(yy+q)*px,px,px);
+    }
+    $('#step-description').textContent=(step+1)+'/5 — '+["Fixed patterns","Format and version information","Data codewords (blue)","Error correction codewords (violet)","Mask"][step]+(step===4?' '+r.mask+' · penalty '+penalty(r.matrix,n):'');
+  }else $('#step-description').textContent='';
+
   /* mime */
   var ok=logoOk();
   $('#t-mime').innerHTML=
@@ -547,6 +622,24 @@ function grupo(attr,key,fn){
       pinta();});
   })(bs[i]);
 }
+var strokes=[],drawing=false,scratchMode=false,step=-1,frame=0,lastKey='',current=null;
+function point(e){var b=cv.getBoundingClientRect();return {x:(e.clientX-b.left)/b.width,y:(e.clientY-b.top)/b.height};}
+function schedule(){if(!frame)frame=requestAnimationFrame(function(){frame=0;pinta();});}
+cv.addEventListener('pointerdown',function(e){if(!scratchMode||step>=0||!current)return;e.preventDefault();drawing=true;cv.setPointerCapture(e.pointerId);var p=point(e);strokes.push([p,p]);schedule();});
+cv.addEventListener('pointermove',function(e){if(!drawing)return;var p=point(e),last=strokes[strokes.length-1][1];strokes.push([last,p]);schedule();});
+cv.addEventListener('pointerup',function(){drawing=false;});
+cv.addEventListener('pointercancel',function(){drawing=false;});
+$('#scratch').addEventListener('click',function(){scratchMode=!scratchMode;this.setAttribute('aria-pressed',String(scratchMode));cv.style.touchAction=scratchMode?'none':'';});
+$('#scratch-clear').addEventListener('click',function(){strokes=[];pinta();});
+$('#scratch-random').addEventListener('click',function(){var x=.2+Math.random()*.6,y=.2+Math.random()*.6;strokes.push([{x:x,y:y},{x:Math.min(.95,x+.15),y:Math.min(.95,y+.08)}]);pinta();});
+$('#step-start').addEventListener('click',function(){step=0;pinta();});
+$('#step-prev').addEventListener('click',function(){if(step>0){step--;pinta();}});
+$('#step-next').addEventListener('click',function(){if(step>=0&&step<4){step++;pinta();}});
+$('#step-exit').addEventListener('click',function(){step=-1;pinta();});
+function download(blob,ext){if(!blob)return;var a=document.createElement('a'),url=URL.createObjectURL(blob),slug=contenido().toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,60)||'qr';a.href=url;a.download='label-'+slug+'.'+ext;a.click();setTimeout(function(){URL.revokeObjectURL(url);},1000);}
+$('#download-png').addEventListener('click',function(){if(!current)return;var clean=document.createElement('canvas'),side=(current.r.size+8)*S.res;clean.width=clean.height=side;drawLabel(clean.getContext('2d'),current.r,current.L,S.res);clean.toBlob(function(b){download(b,'png');},'image/png');});
+$('#download-svg').addEventListener('click',function(){if(current)download(new Blob([svg(current.r,current.L,S.res)],{type:'image/svg+xml'}),'svg');});
+
 grupo('data-carga','carga');
 grupo('data-ecl','ecl');
 grupo('data-mime','mime');
