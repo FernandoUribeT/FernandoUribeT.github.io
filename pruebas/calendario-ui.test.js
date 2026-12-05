@@ -215,5 +215,8 @@ test('English and Spanish retain localized navigation and event labels', () => {
   assert.match(pages.en, /Trip scheduling calendar/);
   assert.match(pages.en, /Port appointment/);
   assert.match(pages.en, /Drag/);
-  assert.match(pages.en, /<a href="\/en\/">← Portfolio<\/a>/);
+  assert.match(pages.es, /<a class="brand" href="\/">FUT<i aria-hidden="true"><\/i><\/a>/);
+  assert.match(pages.en, /<a class="brand" href="\/en\/">FUT<i aria-hidden="true"><\/i><\/a>/);
+  assert.match(pages.es, /class="lang demo-language" href="\/demos\/calendar\/"/);
+  assert.match(pages.en, /class="lang demo-language" href="\/demos\/calendario\/"/);
 });

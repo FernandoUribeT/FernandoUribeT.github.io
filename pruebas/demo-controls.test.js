@@ -255,7 +255,7 @@ test('all standalone demos expose one fixed accessibility trigger and localized 
     assert.match(controlsStyles, /\.a11y-fab,\.wa-fab\{position:fixed/);
     assert.match(controlsStyles, /\.demo-a11y-panel\{[^}]*position:fixed/);
     assert.match(controlsStyles, /\.wa-fab\{[^}]*position:fixed/);
-    assert.match(controlsStyles, /\.a11y-fab(?:,\.a11y-fab:hover,\.a11y-fab:focus-visible,\.a11y-fab\[aria-expanded="true"\])\{color:#1a1204\}/);
+    assert.match(controlsStyles, /\.a11y-fab\{[^}]*color:var\(--accent-text\)\}/);
   }
 });
 
