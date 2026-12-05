@@ -37,17 +37,16 @@ test('el selector líquido ofrece dos rutas con estados accesibles', () => {
   assert.match(html, /aria-pressed="false"[^>]*data-route=/);
   assert.match(html, /id="contratar"/); assert.match(html, /id="negocio"[^>]*hidden/);
 });
-test('L30: cada ruta del hero es una pregunta con respuesta en streaming (sin tarjeta ni botón propio, tras los botones)', () => {
+test('L30: cada ruta del hero es una pregunta con respuesta en streaming (sin tarjeta ni botón propio)', () => {
   const qa = {
     es: [html, '¿Por qué debería contratarte?', '¿Qué puedes hacer por mi negocio?', 'Pensando…'],
     en: [en, 'Why should I hire you?', 'What can you do for my business?', 'Thinking…'],
   };
   for (const [lang, [page, q1, q2, thinking]] of Object.entries(qa)) {
     for (const [id, q] of [['contratar', q1], ['negocio', q2]]) {
-      const panel = page.slice(page.indexOf(`<div id="${id}"`), page.indexOf(`<div id="${id}"`) + 2500);
+      const panel = page.match(new RegExp(`<div id="${id}"[^>]*>([\\s\\S]*?)<div class="actions">`))?.[1] || '';
       assert.match(panel, new RegExp(`<div class="chat"><p class="yo">${q.replace('?', '\\?')}</p><div class="ia"><span class="avatar" aria-hidden="true"></span><div class="ia-txt"><p class="shimmer" aria-hidden="true" hidden>${thinking}</p><p class="resp">[^<]{40,}</p></div></div></div>`), `${lang} ${id}`);
     }
-    assert.match(page, /<div id="contratar"[^>]*><div class="actions">[\s\S]*?<div class="chat">/, lang);
     assert.doesNotMatch(page, /chat-card|chat-re/, lang);
   }
   assert.match(css, /\.hero \.chat\{/); assert.match(css, /\.tok\{animation:tok/); assert.match(css, /\.resp\.vivo-cursor:after/);
