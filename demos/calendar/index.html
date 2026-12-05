@@ -202,14 +202,13 @@ html.a11y-quieto *,html.a11y-quieto *::before,html.a11y-quieto *::after{animatio
 
     <div class="panel" id="reglas">
       <div class="pbar demo-section-title"><span class="sec-num" aria-hidden="true">02</span><h2>Rules this demo enforces</h2></div>
-      <div class="rules"><ul>
-        <li>A trip <b>cannot be moved to a past date</b>; the attempt is rejected and the event stays on its original day.</li>
-        <li>Dragging uses <code>Pointer Events</code> and works with a mouse or touch. Movement greater than 4 pixels counts as a drag.</li>
-        <li>The target day highlights green or red <b>before</b> you release; valid events move directly to that day.</li>
-        <li>A click without movement opens a read-only information card with the event’s essential details.</li>
-        <li>Event colors are configured by type in the right panel; client, unit, and driver filters combine.</li>
-        <li>Create trips with the form; conflicts are marked, the unit view shows a week, and .ics exports filtered trips. All data is synthetic, and selected colors are stored locally in this browser.</li>
-      </ul></div>
+      <div class="como">
+        <article class="paso-como"><div class="paso-texto"><h3>Protected dates</h3><p>A trip <b>cannot be moved to a past date</b>; the attempt is rejected and the event stays on its original day. Dragging uses <code>Pointer Events</code> and works with a mouse or touch. Movement greater than 4 pixels counts as a drag.</p></div><figure class="paso-clip"><video data-clip="/video/como/calendar/1" poster="/video/como/calendar/1.webp" muted loop playsinline preload="none" aria-label="A trip returns to its day when dragged to a past date"></video></figure></article>
+        <article class="paso-como"><div class="paso-texto"><h3>Visible destination</h3><p>The target day highlights green or red <b>before</b> you release; valid events move directly to that day.</p></div><figure class="paso-clip"><video data-clip="/video/como/calendar/2" poster="/video/como/calendar/2.webp" muted loop playsinline preload="none" aria-label="The destination highlights before a trip is dropped"></video></figure></article>
+        <article class="paso-como"><div class="paso-texto"><h3>Event details</h3><p>A click without movement opens a read-only information card with the event’s essential details.</p></div><figure class="paso-clip"><video data-clip="/video/como/calendar/3" poster="/video/como/calendar/3.webp" muted loop playsinline preload="none" aria-label="A click opens the event information card"></video></figure></article>
+        <article class="paso-como"><div class="paso-texto"><h3>Filters and colors</h3><p>Event colors are configured by type in the right panel; client, unit, and driver filters combine.</p></div><figure class="paso-clip"><video data-clip="/video/como/calendar/4" poster="/video/como/calendar/4.webp" muted loop playsinline preload="none" aria-label="Filtering by unit and changing an event type color"></video></figure></article>
+        <article class="paso-como"><div class="paso-texto"><h3>Trips and export</h3><p>Create trips with the form; conflicts are marked, the unit view shows a week, and .ics exports filtered trips. All data is synthetic, and selected colors are stored locally in this browser.</p></div><figure class="paso-clip"><video data-clip="/video/como/calendar/5" poster="/video/como/calendar/5.webp" muted loop playsinline preload="none" aria-label="Creating a trip with a conflict, viewing by unit and exporting"></video></figure></article>
+      </div>
     </div>
     </div>
 
