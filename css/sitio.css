@@ -342,3 +342,4 @@ html.a11y-contraste .card.encima:not(#_){border-color:var(--line);background:var
 .sonido-btn svg{width:20px;height:20px}.sonido-btn .onda{opacity:.25;transition:opacity .3s}
 .sonido-btn[aria-pressed=true]{color:var(--selected);border-color:var(--selected)}.sonido-btn[aria-pressed=true] .onda{opacity:1}
 .sonido-btn:hover{color:var(--fg)}
+.sec-num:before{padding:.1em .15em .2em .05em;margin:0 -.15em 0 -.05em}

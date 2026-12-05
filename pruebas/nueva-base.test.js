@@ -653,3 +653,6 @@ test('L64: el fondo es la pista del usuario («Warm Sustained Tone») como loop 
   assert.match(sonido, /VOL_FONDO=0\.025;/); // L67: 10% of the original 0.25
   assert.match(sonido, /fondoGain\.gain\.linearRampToValueAtTime\(VOL_FONDO,t\+3\)/);
 });
+test('L69: el relleno del número de sección cubre todo el dígito (también la parte que sobresale de su caja)', () => {
+  assert.match(css, /\.sec-num:before\{padding:\.1em \.15em \.2em \.05em;margin:0 -\.15em 0 -\.05em\}/);
+});
