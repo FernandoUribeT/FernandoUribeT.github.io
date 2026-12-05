@@ -100,6 +100,27 @@ html.a11y-quieto *,html.a11y-quieto *::before,html.a11y-quieto *::after{animatio
 @keyframes orbe1{from{transform:translate3d(-6vw,-2vh,0) scale(.92)}to{transform:translate3d(10vw,5vh,0) scale(1.12)}}@keyframes orbe2{from{transform:translate3d(6vw,4vh,0) scale(1.08)}to{transform:translate3d(-9vw,-6vh,0) scale(.9)}}@keyframes orbe3{from{transform:translate3d(8vw,3vh,0) scale(1)}to{transform:translate3d(-11vw,-5vh,0) scale(1.18)}}
 html.a11y-quieto .fondo-vivo,html.a11y-quieto .luces{display:none}
 </style>
+<style>
+.extra{margin-top:20px}.extra-body{padding:16px}.extra label{display:block;margin:10px 0 4px}.extra input[type=text]{width:100%;max-width:100%;padding:8px;background:var(--card);color:var(--fg);border:1px solid var(--line-2);border-radius:6px}.extra button{margin-top:10px}.extra :focus-visible{outline:3px solid var(--accent);outline-offset:3px}.extra p,.extra li{color:var(--fg-dim)}.extra ul{padding-left:20px}.extra [aria-live]{color:var(--warn);min-height:1.6em}.hoja-imprimible{display:none}
+@page { size: A4; margin: 15mm }
+@media print{
+nav,.atmos,.fondo-vivo,.luces,.wa-fab,.a11y-fab,.demo-a11y-panel,body>.wrap,button{display:none!important}
+body{background:#fff!important;color:#000!important;padding:0}
+.hoja-imprimible{display:block!important;color:#000;background:#fff;font:10pt/1.3 sans-serif}
+.hoja-imprimible *{color:#000!important;-webkit-text-fill-color:#000!important;box-shadow:none!important}
+.hoja-imprimible [hidden]{display:none!important}
+.hoja-imprimible h1{font-size:20pt;margin-bottom:8px}
+.hoja-imprimible .datos{display:flex;gap:16px;justify-content:space-between;border-bottom:2px solid #000;padding-bottom:8px;margin-bottom:10px}
+.hoja-imprimible table{width:100%;border-collapse:collapse;margin:10px 0}
+.hoja-imprimible th,.hoja-imprimible td{border:1px solid #888;padding:3px 8px;text-align:left}
+.hoja-imprimible .falla{font-weight:bold}
+.hoja-imprimible .firmas{display:flex;gap:28px;flex-wrap:wrap;margin-top:12px}
+.hoja-imprimible figure{margin:0;break-inside:avoid}
+.hoja-imprimible img{display:block;width:240px;height:90px;object-fit:contain;background:#f5f5f5!important;border:1px solid #aaa}
+.hoja-imprimible figcaption{border-top:1px solid #000;margin-top:4px;padding-top:3px}
+.hoja-imprimible li{break-inside:avoid}
+}
+</style>
 <link rel="stylesheet" href="/demos/demo-tema.css">
 <script src="/demos/demo-tema.js" defer></script>
 </head>
@@ -120,6 +141,7 @@ html.a11y-quieto .fondo-vivo,html.a11y-quieto .luces{display:none}
     <p class="sub">Demo interactivo · módulo del que soy autor único</p>
     <p class="intro">Recreación del módulo de revisión vehicular que desarrollé para un sistema de transporte en producción. El operador revisa la unidad punto por punto, firma, y si aparece una falla crítica la unidad se bloquea sola: no depende de que alguien se acuerde de reportarla.</p>
     <div class="hint"><b>Marca fallas</b> en los puntos del checklist. Los marcados como <b>CRÍTICO</b> bloquean la unidad de inmediato. Firma en el recuadro e intenta cerrar la revisión.</div>
+    <p class="intro">Ante una falla crítica, cierra la revisión firmada, registra las reparaciones y solicita autorización. El historial se guarda en este navegador.</p>
     <div class="estado" id="estado">
       <span class="luz"></span>
       <div><span class="et" id="est-t">Sin revisar</span><span id="est-d">Unidad 03BD5B · Económico TF13 — la revisión no ha comenzado.</span></div>
@@ -147,6 +169,8 @@ html.a11y-quieto .fondo-vivo,html.a11y-quieto .luces{display:none}
     </div>
   </div>
 
+<section class="panel extra" id="liberacion" hidden><div class="pbar"><h2>Autorización de supervisor</h2></div><div class="extra-body"><p>Registra la reparación y una nota breve para cada falla crítica.</p><div id="reparaciones"></div><label for="supervisor">Nombre del supervisor</label><input id="supervisor" type="text" maxlength="100"><p id="firma-supervisor-ayuda">Firma del supervisor: se requiere ratón, pantalla táctil u otro puntero.</p><canvas id="firma-supervisor" width="560" height="260" tabindex="0" aria-label="Firma del supervisor: se requiere ratón, pantalla táctil u otro puntero." aria-describedby="firma-supervisor-ayuda"></canvas><button class="mini" type="button" id="borrar-supervisor">Borrar firma</button><button class="cerrar" type="button" id="autorizar">Autorizar liberación</button><p id="aviso-liberacion" aria-live="polite"></p></div></section>
+<section class="panel extra"><div class="pbar"><h2>Historial</h2></div><div class="extra-body"><ul id="historial"></ul><button class="mini" type="button" id="borrar-historial">Borrar historial</button><button class="mini" type="button" id="imprimir">Imprimir hoja</button><p id="aviso-historial" aria-live="polite"></p></div></section>
   <div class="panel notas" id="notas">
     <div class="pbar"><h2>Decisiones de diseño</h2></div>
     <ul>
@@ -159,6 +183,31 @@ html.a11y-quieto .fondo-vivo,html.a11y-quieto .luces{display:none}
   <footer>Escrito desde cero en JavaScript, sin librerías. En el sistema real la firma y las fotografías se embeben en el PDF de la revisión, y el bloqueo se refleja en la disponibilidad de la unidad para asignar viajes.</footer>
 </div>
 
+<section class="hoja-imprimible" aria-label="Hoja de revisión">
+  <h1>Hoja de revisión</h1><div class="datos"><p id="hoja-unidad"></p><p id="hoja-fecha"></p><p><b id="hoja-estado"></b></p></div>
+  <table><thead><tr><th scope="col">Punto</th><th scope="col">Resultado</th></tr></thead><tbody id="hoja-lista"></tbody></table>
+  <div id="hoja-reparaciones" hidden><h2>Notas de reparación</h2><ul id="hoja-notas"></ul></div>
+  <div class="firmas"><figure><img id="hoja-firma" alt="Firma del operador"><figcaption>Firma del operador</figcaption></figure>
+  <figure id="hoja-supervisor" hidden><p id="hoja-supervisor-nombre"></p><img id="hoja-firma-supervisor" alt="Firma del supervisor"><figcaption>Firma del supervisor</figcaption></figure></div>
+</section>
+<script data-logica-revision>
+var revisionLogic=(function(){
+  var messages={es:['Registra la reparación de cada falla crítica.','Escribe el nombre del supervisor.','Falta la firma del supervisor.'],en:['Record a repair for every critical fault.','Enter the supervisor name.','Supervisor signature is required.']};
+  function canRelease(s,lang){
+    var m=messages[lang]||messages.en, reason='';
+    if(!s.blocked || !Array.isArray(s.repairs) || !s.repairs.length || s.repairs.some(function(r){return !r.repaired || typeof r.note!=='string' || !r.note.trim();})) reason=m[0];
+    else if(typeof s.supervisor!=='string'||!s.supervisor.trim())reason=m[1];
+    else if(!s.signed)reason=m[2];
+    return {allowed:!reason,message:reason,blocked:!!reason};
+  }
+  function buildRecord(s){return {date:s.date,result:s.result,failedItems:s.failedItems.slice(),operatorSigned:s.operatorSigned,supervisor:s.supervisor};}
+  function valid(r){return r && typeof r==='object' && typeof r.date==='string' && !isNaN(Date.parse(r.date)) && ['pass','blocked','released'].indexOf(r.result)!==-1 && Array.isArray(r.failedItems) && r.failedItems.every(function(i){return Number.isInteger(i)&&i>=1&&i<=15;}) && typeof r.operatorSigned==='boolean' && typeof r.supervisor==='string';}
+  function parseHistory(raw){try{var a=JSON.parse(raw);if(!Array.isArray(a)||!a.every(valid))return [];return a.sort(function(a,b){return Date.parse(b.date)-Date.parse(a.date);}).slice(0,20).map(buildRecord);}catch(e){return [];}}
+  function canClose(s){return !!(s.complete&&s.signed);}
+  function inspectionResult(items,critical){return critical.some(function(id){return items[id-1]===0;})?'blocked':'pass';}
+  return {canRelease:canRelease,buildRecord:buildRecord,parseHistory:parseHistory,canClose:canClose,inspectionResult:inspectionResult};
+})();
+</script>
 <script>
 (function(){
   var SEC=[
@@ -206,13 +255,15 @@ html.a11y-quieto .fondo-vivo,html.a11y-quieto .luces{display:none}
       document.getElementById('est-t').textContent='Revisión en curso';
       document.getElementById('est-d').textContent='Unidad 03BD5B · Económico TF13 — faltan '+(TOTAL-n)+' puntos por revisar.';
     }
-    var listo=(n===TOTAL)&&firmado&&cr.length===0;
+    actualizaReparaciones();
+    var listo=revisionLogic.canClose({complete:n===TOTAL,signed:firmado})&&!cerrado;
     var btn=document.getElementById('cerrar'); btn.disabled=!listo;
-    btn.textContent = cr.length? 'No se puede cerrar: unidad bloqueada' : (n<TOTAL? 'Faltan '+(TOTAL-n)+' puntos' : (!firmado? 'Falta la firma' : 'Cerrar revisión'));
+    btn.textContent = n<TOTAL? 'Faltan '+(TOTAL-n)+' puntos' : (!firmado? 'Falta la firma' : (cr.length ? 'Cerrar como bloqueada' : 'Cerrar revisión'));
   }
   document.getElementById('lista').addEventListener('click',function(ev){
     var b=ev.target.closest('button[data-id]'); if(!b)return;
     var i=b.dataset.id, v=+b.dataset.v, antes=criticasFallando().length;
+    if(cerrado || (est[i]===0 && b.closest('.it').querySelector('.crit')))return;
     est[i]=v; pinta();
     var nom=b.closest('.it').querySelector('.lbl').childNodes[0].textContent.trim();
     var esCrit=!!b.closest('.it').querySelector('.crit');
@@ -220,6 +271,63 @@ html.a11y-quieto .fondo-vivo,html.a11y-quieto .luces{display:none}
     else if(v===1&&esCrit&&antes>0&&criticasFallando().length===0) say('ok','Unidad liberada','Se corrigió el último punto crítico. La unidad vuelve a estar disponible.');
     else if(v===0) say('warn','Falla leve','<b>'+nom+'</b> queda registrada como falla leve. No bloquea la unidad, pero sí aparece en el reporte.');
   });
+
+
+  var tr={"title":"Autorización de supervisor","repair":"Registra la reparación y una nota breve para cada falla crítica.","name":"Nombre del supervisor","sign":"Firma del supervisor: se requiere ratón, pantalla táctil u otro puntero.","clear":"Borrar firma","authorize":"Autorizar liberación","hist":"Historial","del":"Borrar historial","print":"Imprimir hoja","sheet":"Hoja de revisión","hint":"Ante una falla crítica, cierra la revisión firmada, registra las reparaciones y solicita autorización. El historial se guarda en este navegador.","repairCheck":"Reparado","note":"Nota de reparación","released":"Liberada tras reparación","author":"Autorizada por ","needClose":"Cierra la revisión completa y firmada antes de autorizar.","empty":"No hay revisiones guardadas.","pass":"Bien","blocked":"Bloqueada","failed":"Fallas","signed":"Firma del operador","supervisor":"Supervisor","pending":"Sin revisar","fail":"Falla","unit":"Unidad 03BD5B · Económico TF13","saved":"Revisión guardada.","storage":"No se pudo guardar el historial en este navegador."}, idioma="es", key='demo-revision-historial', cerrado=false, liberado=false, supervisorFirmado=false, fechaCierre='', registroFecha='';
+  var $=function(id){return document.getElementById(id);};
+  var sv=$('firma-supervisor'), sg=sv.getContext('2d'), dibujando=false;
+  sg.lineWidth=3;sg.lineCap='round';sg.lineJoin='round';sg.strokeStyle='#16181d';
+  function svPos(e){var r=sv.getBoundingClientRect();return [(e.clientX-r.left)*sv.width/r.width,(e.clientY-r.top)*sv.height/r.height];}
+  sv.addEventListener('pointerdown',function(e){e.preventDefault();dibujando=true;var p=svPos(e);sg.beginPath();sg.moveTo(p[0],p[1]);try{sv.setPointerCapture(e.pointerId);}catch(_){}});
+  sv.addEventListener('pointermove',function(e){if(!dibujando)return;var p=svPos(e);sg.lineTo(p[0],p[1]);sg.stroke();supervisorFirmado=true;});
+  sv.addEventListener('pointerup',function(){dibujando=false;});
+  sv.addEventListener('pointercancel',function(){dibujando=false;});
+  $('borrar-supervisor').onclick=function(){sg.clearRect(0,0,sv.width,sv.height);supervisorFirmado=false;};
+  function criticalItems(){var a=[];SEC.forEach(function(s){s.items.forEach(function(it){if(it[1]&&est[it[2]]===0)a.push(it);});});return a;}
+  function actualizaReparaciones(){
+    var items=criticalItems(), root=$('reparaciones'), ids=items.map(function(it){return it[2];}).join(',');
+    $('liberacion').hidden=!items.length||liberado;
+    if(root.dataset.ids===ids)return;
+    root.dataset.ids=ids;root.replaceChildren();
+    items.forEach(function(it){
+      var div=document.createElement('div'), label=document.createElement('label'), check=document.createElement('input'), noteLabel=document.createElement('label'), input=document.createElement('input');
+      check.type='checkbox';check.dataset.repair=it[2];label.append(check,document.createTextNode(' '+tr.repairCheck+': '+it[0]));
+      input.type='text';input.maxLength=200;input.id='nota-'+it[2];input.dataset.note=it[2];noteLabel.htmlFor=input.id;noteLabel.textContent=tr.note+': '+it[0];
+      div.append(label,noteLabel,input);root.appendChild(div);
+    });
+  }
+  function leer(){try{return revisionLogic.parseHistory(localStorage.getItem(key)||'[]');}catch(_){return [];}}
+  function mostrar(){var root=$('historial');root.replaceChildren();var a=leer();if(!a.length){var li=document.createElement('li');li.textContent=tr.empty;root.appendChild(li);return;}
+    a.forEach(function(r){var li=document.createElement('li'), names=[];SEC.forEach(function(s){s.items.forEach(function(it){if(r.failedItems.indexOf(it[2])>=0)names.push(it[0]);});});
+      li.textContent=new Date(r.date).toLocaleString('es-MX')+' — '+(r.result==='released'?tr.released:r.result==='blocked'?tr.blocked:tr.pass)+' — '+tr.failed+': '+(names.join(', ')||'—')+' — '+tr.signed+': '+(r.operatorSigned?'✓':'—')+(r.supervisor?' — '+tr.supervisor+': '+r.supervisor:'');root.appendChild(li);});}
+  function guardar(result){
+    var ids=[];SEC.forEach(function(s){s.items.forEach(function(it){if(est[it[2]]===0)ids.push(it[2]);});});
+    var r=revisionLogic.buildRecord({date:registroFecha,result:result,failedItems:ids,operatorSigned:firmado,supervisor:result==='released' ? $('supervisor').value.trim() : ''});
+    var a=leer().filter(function(x){return x.date!==registroFecha;});a.unshift(r);
+    var saved=true;
+    try{localStorage.setItem(key,JSON.stringify(a.slice(0,20)));$('aviso-historial').textContent=tr.saved;}catch(_){saved=false;$('aviso-historial').textContent=tr.storage;}
+    mostrar();return saved;
+  }
+  $('borrar-historial').onclick=function(){try{localStorage.removeItem(key);$('aviso-historial').textContent='';}catch(_){$('aviso-historial').textContent=tr.storage;}mostrar();};
+  $('autorizar').onclick=function(){
+    if(!cerrado){$('aviso-liberacion').textContent=tr.needClose;return;}
+    var repairs=criticalItems().map(function(it){return {id:it[2],repaired:!!document.querySelector('[data-repair="'+it[2]+'"]').checked,note:$('nota-'+it[2]).value};});
+    var result=revisionLogic.canRelease({blocked:!liberado,repairs:repairs,supervisor:$('supervisor').value,signed:supervisorFirmado},idioma);
+    $('aviso-liberacion').textContent=result.message;
+    if(!result.allowed)return;
+    liberado=true;$('liberacion').hidden=true;$('estado').classList.remove('bloq');$('estado').classList.add('libre');$('est-t').textContent=tr.released;$('est-d').textContent=tr.author+$('supervisor').value.trim();
+    var line=document.createElement('div');line.className='li ok';line.textContent=tr.released+' — '+tr.author+$('supervisor').value.trim();log.appendChild(line);guardar('released');
+  };
+  $('imprimir').onclick=function(){
+    $('hoja-unidad').textContent=tr.unit;$('hoja-fecha').textContent=new Date(fechaCierre||Date.now()).toLocaleString('es-MX');$('hoja-estado').textContent=$('est-t').textContent;
+    var list=$('hoja-lista');list.replaceChildren();SEC.forEach(function(s){s.items.forEach(function(it){var row=document.createElement('tr'), name=document.createElement('td'), result=document.createElement('td');name.textContent=it[0];result.textContent=est[it[2]]===null?tr.pending:est[it[2]]===0?"FALLA":tr.pass;if(est[it[2]]===0)result.className='falla';row.append(name,result);list.appendChild(row);});});
+    var notes=$('hoja-notas');notes.replaceChildren();$('hoja-reparaciones').hidden=!liberado;
+    if(liberado)criticalItems().forEach(function(it){var li=document.createElement('li');li.textContent=it[0]+': '+$('nota-'+it[2]).value.trim();notes.appendChild(li);});
+    $('hoja-firma').hidden=!firmado;if(firmado)$('hoja-firma').src=cv.toDataURL();
+    $('hoja-supervisor').hidden=!liberado;if(liberado){$('hoja-supervisor-nombre').textContent=tr.supervisor+': '+$('supervisor').value.trim();$('hoja-firma-supervisor').src=sv.toDataURL();}
+    window.print();
+  };
+  mostrar();
 
   // firma
   var cv=document.getElementById('firma'), ctx=cv.getContext('2d'), dib=false;
@@ -234,7 +342,18 @@ html.a11y-quieto .fondo-vivo,html.a11y-quieto .luces{display:none}
     document.getElementById('f-est').textContent='Sin firmar'; pinta();
     say('warn','Firma borrada','Sin firma la revisión no se puede cerrar.');};
   document.getElementById('cerrar').onclick=function(){
-    say('ok','Revisión cerrada','Los '+TOTAL+' puntos quedaron revisados, sin fallas críticas y con firma. La unidad queda disponible para asignar viajes.');};
+    if(!revisionLogic.canClose({complete:revisados()===TOTAL,signed:firmado})||cerrado)return;
+    cerrado=true;fechaCierre=registroFecha=new Date().toISOString();
+    document.querySelectorAll('.opts button').forEach(function(b){b.disabled=true;});
+    $('f-borrar').disabled=true;cv.style.pointerEvents='none';$('cerrar').disabled=true;
+    if(criticasFallando().length){
+      if(guardar('blocked')) say('no','Cerrada como bloqueada','Revisión guardada en el historial. La unidad sigue bloqueada y no puede asignarse a viajes.');
+      else say('no','Cerrada como bloqueada',tr.storage+' La unidad sigue bloqueada y no puede asignarse a viajes.');
+    }else{
+      guardar('pass');
+      say('ok','Revisión cerrada','Los '+TOTAL+' puntos quedaron revisados, sin fallas críticas y con firma. La unidad queda disponible para asignar viajes.');
+    }
+  };
   pinta();
 })();
 </script>
