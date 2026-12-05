@@ -125,6 +125,25 @@ h1{font-size:clamp(24px,4.4vw,34px);letter-spacing:-.02em;line-height:1.15}
 .limpiar:hover{border-color:var(--accent);color:var(--accent)}
 .vacio{grid-column:1/-1;padding:40px 20px;text-align:center;color:var(--fg-faint);font-size:14px;font-style:italic}
 
+
+.actions{display:flex;flex-wrap:wrap;gap:8px;padding:12px 16px;border-bottom:1px solid var(--line)}
+.actions button,.new-form button{background:var(--card);border:1px solid var(--line-2);border-radius:8px;color:var(--fg);padding:8px 10px;cursor:pointer}
+.actions button[aria-pressed="true"]{border-color:var(--accent);color:var(--accent)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.ev.conflict{outline:2px dashed var(--fg);outline-offset:-3px}
+.grid[hidden],.dow[hidden],.timeline-scroll[hidden]{display:none!important}
+.timeline-scroll{overflow-x:auto;max-width:100%}.timeline{min-width:560px;display:grid;grid-template-columns:70px repeat(7,minmax(0,1fr))}
+@media(min-width:900px){.timeline{min-width:0}}
+.timeline>div{padding:6px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);min-width:0}
+.timeline .timeline-header{white-space:nowrap;text-align:center;font:600 10.5px/1.4 var(--mono);letter-spacing:.04em;color:var(--fg-faint)}
+.timeline .today{background:color-mix(in srgb,var(--accent) 9%,var(--card))}
+.timeline .timeline-header.today{color:var(--accent)}
+.timeline .ev{cursor:pointer}
+.new-form{display:grid;gap:8px;max-height:80vh;overflow:auto}.new-form label{display:block;color:var(--fg-dim)}
+.new-form select,.new-form input{width:100%;padding:7px;background:var(--card);color:var(--fg);border:1px solid var(--line-2);border-radius:6px}
+.new-form .error{display:block;color:var(--no);font-size:13px}.status{padding:0 16px;color:var(--fg-dim)}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+
 footer{border-top:1px solid var(--line);margin-top:40px;padding-top:24px;color:var(--fg-faint);font-size:13.5px}
 
 /* Preferencias de accesibilidad heredadas del portafolio. Las demos comparten
@@ -170,7 +189,7 @@ html.a11y-quieto .fondo-vivo,html.a11y-quieto .luces{display:none}
     <h1>Trip scheduling calendar</h1>
     <p class="sub">Interactive demo · vanilla JavaScript, no libraries</p>
     <p class="intro">A recreation of the scheduling module I built for a transportation system in production. The original is private client code, so I wrote this one from scratch, with made-up data, so it can actually be used.</p>
-    <div class="hint"><b>Drag</b> an event to another day to reschedule it; a click without movement opens its details. The target day highlights before you drop.</div>
+    <div class="hint"><b>Drag</b> an event to another day to reschedule it; a click without movement opens its details. Create trips, check conflicts, switch to the unit view, or export filtered trips.</div>
   </header>
 
   <div class="layout">
@@ -184,8 +203,15 @@ html.a11y-quieto .fondo-vivo,html.a11y-quieto .luces{display:none}
           <button id="next" aria-label="Next month">›</button>
         </div>
       </div>
+      <div class="actions">
+<button type="button" id="nuevo-viaje">New trip</button>
+<button type="button" id="exportar">Export .ics</button>
+<button type="button" id="vista-mes" aria-pressed="true">Month</button>
+<button type="button" id="vista-unidad" aria-pressed="false">By unit</button>
+</div><p class="status" id="estado-calendario" aria-live="polite"></p>
       <div class="dow"><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span></div>
       <div class="grid" id="grid"></div>
+      <div class="timeline-scroll" id="timeline-scroll" hidden><div class="timeline" id="timeline"></div></div>
     </div>
 
     <div class="panel" id="reglas">
@@ -196,7 +222,7 @@ html.a11y-quieto .fondo-vivo,html.a11y-quieto .luces{display:none}
         <li>The target day highlights green or red <b>before</b> you release; valid events move directly to that day.</li>
         <li>A click without movement opens a read-only information card with the event’s essential details.</li>
         <li>Event colors are configured by type in the right panel; client, unit, and driver filters combine.</li>
-        <li>All data is synthetic, and selected colors are stored locally in this browser.</li>
+        <li>Create trips with the form; conflicts are marked, the unit view shows a week, and .ics exports filtered trips. All data is synthetic, and selected colors are stored locally in this browser.</li>
       </ul></div>
     </div>
     </div>
@@ -228,6 +254,12 @@ html.a11y-quieto .fondo-vivo,html.a11y-quieto .luces{display:none}
     </div>
   </div>
 
+  <div class="info-overlay" id="nuevo-dialogo" role="dialog" aria-modal="true" aria-labelledby="nuevo-titulo" tabindex="-1" hidden><section class="info-card panel"><div class="info-head"><h2 id="nuevo-titulo">New trip</h2><button type="button" id="nuevo-cerrar" aria-label="Close">×</button></div><form class="new-form" id="nuevo-form" novalidate><div><label for="nuevo-tipo">Type</label><select id="nuevo-tipo" aria-describedby="error-tipo"></select><span class="error" id="error-tipo"></span></div>
+<div><label for="nuevo-fecha">Date</label><input id="nuevo-fecha" type="date" aria-describedby="error-fecha"><span class="error" id="error-fecha"></span></div>
+<div><label for="nuevo-hora">Time</label><input id="nuevo-hora" type="time" aria-describedby="error-hora"><span class="error" id="error-hora"></span></div>
+<div><label for="nuevo-cliente">Client</label><select id="nuevo-cliente" aria-describedby="error-cliente"></select><span class="error" id="error-cliente"></span></div>
+<div><label for="nuevo-unidad">Unit</label><select id="nuevo-unidad" aria-describedby="error-unidad"></select><span class="error" id="error-unidad"></span></div>
+<div><label for="nuevo-operador">Driver</label><select id="nuevo-operador" aria-describedby="error-operador"></select><span class="error" id="error-operador"></span></div><button type="submit">Save trip</button></form></section></div>
   <div class="info-overlay" id="event-info" role="dialog" aria-modal="true" aria-labelledby="event-info-title" tabindex="-1" hidden>
     <section class="info-card">
       <div class="info-head"><h2 id="event-info-title">Event details</h2><button type="button" id="event-info-close" aria-label="Close event details">×</button></div>
@@ -245,6 +277,39 @@ html.a11y-quieto .fondo-vivo,html.a11y-quieto .luces{display:none}
   </footer>
 </div>
 
+<script data-logica-calendario>
+var MENSAJE_REQUERIDO="This field is required.", MENSAJE_FECHA="The date cannot be before today.";
+function fechaClave(s){var p=s.split('-');return +p[0]+'-'+(+p[1])+'-'+(+p[2]);}
+function choques(eventos){
+  var r=[]; eventos.forEach(function(a,i){eventos.slice(i+1).forEach(function(b){
+    if(fechaClave(a.k)!==fechaClave(b.k))return;
+    ['unidad','operador'].forEach(function(m){var campo=m==='unidad'?'uni':'ope';if(a[campo]&&a[campo]===b[campo])r.push({a:a,b:b,motivo:m});});
+  });});return r;
+}
+function validaViaje(v,hoy){
+  var e={};['t','fecha','hora','cli','uni','ope'].forEach(function(c){if(!v[c]||!String(v[c]).trim())e[c]=MENSAJE_REQUERIDO;});
+  if(v.fecha&&!e.fecha){var p=v.fecha.split('-').map(Number),d=new Date(p[0],p[1]-1,p[2]);if(p.length!==3||d.getFullYear()!==p[0]||d.getMonth()!==p[1]-1||d.getDate()!==p[2]||d<new Date(hoy.split('-')[0],+hoy.split('-')[1]-1,+hoy.split('-')[2]))e.fecha=MENSAJE_FECHA;}
+  return e;
+}
+function agrupaSemana(fecha,eventos,unidades){
+  var p=fecha.split('-').map(Number),inicio=new Date(p[0],p[1]-1,p[2]);inicio.setDate(inicio.getDate()-(inicio.getDay()+6)%7);
+  var dias=Array.from({length:7},function(_,i){var d=new Date(inicio);d.setDate(d.getDate()+i);return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();});
+  return {dias:dias,filas:unidades.map(function(u){return {unidad:u,celdas:dias.map(function(d){return eventos.filter(function(e){return e.uni===u&&fechaClave(e.k)===d;});})};})};
+}
+function cabecerasSemana(fecha,hoy){
+  var nombres=["MON","TUE","WED","THU","FRI","SAT","SUN"];
+  return agrupaSemana(fecha,[],[]).dias.map(function(d,i){return {texto:nombres[i]+' '+d.split('-')[2],actual:fechaClave(d)===fechaClave(hoy)};});
+}
+function aIcs(eventos,ahora){
+  function escape(s){return String(s||'').replace(/\\/g,'\\\\').replace(/\r\n|\r|\n/g,'\\n').replace(/;/g,'\\;').replace(/,/g,'\\,');}
+  function fold(s){var lines=[],line='',bytes=0;for(var c of s){var n=encodeURIComponent(c).replace(/%[A-F\d]{2}/gi,'x').length;if(bytes+n>75){lines.push(line);line=' ';bytes=1;}line+=c;bytes+=n;}lines.push(line);return lines.join('\r\n');}
+  function pad(n){return String(n).padStart(2,'0');}
+  var stamp=ahora.toISOString().replace(/[-:]/g,'').replace(/\.\d{3}/,'');
+  var lines=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Portfolio//Trip calendar//EN'];
+  eventos.forEach(function(e){var p=e.k.split('-'),time=(e.hora||(e.txt.match(/^\d\d:\d\d/)||['00:00'])[0]).replace(':','');lines.push('BEGIN:VEVENT','UID:'+escape(e.id)+'@trips.example','DTSTAMP:'+stamp,'DTSTART:'+p[0]+pad(p[1])+pad(p[2])+'T'+time+'00','SUMMARY:'+escape(e.txt),'DESCRIPTION:'+escape(e.cli+' · '+e.uni+' · '+e.ope),'END:VEVENT');});
+  lines.push('END:VCALENDAR');return lines.map(fold).join('\r\n')+'\r\n';
+}
+</script>
 <script>
 (function(){
   var MES=['January','February','March','April','May','June','July','August','September','October','November','December'];
@@ -255,15 +320,15 @@ html.a11y-quieto .fondo-vivo,html.a11y-quieto .luces{display:none}
   function key(d){return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();}
   function mk(off,t,txt,cli,uni,ope){var d=new Date(hoy);d.setDate(d.getDate()+off);return{id:++uid,k:key(d),t:t,txt:txt,cli:cli,uni:uni,ope:ope};}
   var evs=[
-    mk(1,'cp','08:00 Port · TF13','Naviera del Pacífico','TF13','A. Rodríguez'),
-    mk(1,'sal','12:50 Manzanillo','Naviera del Pacífico','TF13','A. Rodríguez'),
-    mk(3,'ent','09:15 Guadalajara','Comercial Atlas','T05','M. Sánchez'),
-    mk(4,'desp','06:00 Empty · T05','Comercial Atlas','T05','M. Sánchez'),
-    mk(6,'cp','11:00 Terminal 2','Logística Rivera','T18','J. Herrera'),
-    mk(8,'sal','14:30 Colima','Logística Rivera','T18','J. Herrera'),
-    mk(-2,'ent','10:05 Zapopan','Comercial Atlas','T22','A. Rodríguez'),
-    mk(9,'ent','16:40 Amacueca','Naviera del Pacífico','T22','J. Herrera'),
-    mk(11,'desp','07:20 Empty · T18','Logística Rivera','T18','M. Sánchez')];
+    mk(1,'cp','08:00 Port · TF13','Pacific Shipping','TF13','A. Rodríguez'),
+    mk(1,'sal','12:50 Manzanillo','Pacific Shipping','TF13','A. Rodríguez'),
+    mk(3,'ent','09:15 Guadalajara','Atlas Trading','T05','M. Sánchez'),
+    mk(4,'desp','06:00 Empty · T05','Atlas Trading','T05','M. Sánchez'),
+    mk(6,'cp','11:00 Terminal 2','Rivera Logistics','T18','J. Herrera'),
+    mk(8,'sal','14:30 Colima','Rivera Logistics','T18','J. Herrera'),
+    mk(-2,'ent','10:05 Zapopan','Atlas Trading','T22','A. Rodríguez'),
+    mk(9,'ent','16:40 Amacueca','Pacific Shipping','T22','J. Herrera'),
+    mk(11,'desp','07:20 Empty · T18','Rivera Logistics','T18','M. Sánchez')];
   var filtro={cli:'',uni:'',ope:''};
   function pasa(e){return (!filtro.cli||e.cli===filtro.cli)&&(!filtro.uni||e.uni===filtro.uni)&&(!filtro.ope||e.ope===filtro.ope);}
   function visibles(){return evs.filter(pasa);}
@@ -289,10 +354,11 @@ html.a11y-quieto .fondo-vivo,html.a11y-quieto .luces{display:none}
   function say(kind,title,msg){
     var e=log.querySelector('.empty'); if(e){e.remove();}
     var d=document.createElement('div'); d.className='li '+kind;
-    d.innerHTML='<b>'+title+'</b>'+msg; log.appendChild(d);
+    var heading=document.createElement('b');heading.textContent=title;d.appendChild(heading);d.appendChild(document.createTextNode(msg.replace(/<[^>]*>/g,'')));log.appendChild(d);
     while(log.children.length>7){log.removeChild(log.firstChild);}
   }
   function render(){
+    if(vista==='unidad'){pintaSemana();return;}
     document.getElementById('mes').textContent=MES[cur.getMonth()]+' '+cur.getFullYear();
     grid.innerHTML='';
     var first=new Date(cur.getFullYear(),cur.getMonth(),1);
@@ -307,7 +373,8 @@ html.a11y-quieto .fondo-vivo,html.a11y-quieto .luces{display:none}
       evs.filter(function(x){return x.k===cell.dataset.k&&pasa(x);}).forEach(function(x){
         var b=document.createElement('button'); b.type='button'; b.className='ev'; b.dataset.t=x.t; b.dataset.id=x.id;
         var cc=colorEvento(x); b.style.background=cc; b.style.color=textoSobre(cc);
-        b.textContent=x.txt; b.title=TIPO[x.t]+' · '+x.cli+' · '+x.uni+' · '+x.ope; cell.appendChild(b);
+        var conflict=conflictosDe(x); if(conflict.length)b.classList.add('conflict');
+        b.textContent=(conflict.length?'⚠ ':'')+x.txt; if(conflict.length)b.setAttribute('aria-label',"Conflict: "+x.txt); b.title=TIPO[x.t]+' · '+x.cli+' · '+x.uni+' · '+x.ope+(conflict.length?' · '+conflict.map(function(c){return explica(c,x);}).join(' '):''); cell.appendChild(b);
       });
       grid.appendChild(cell);
     }
@@ -334,18 +401,15 @@ html.a11y-quieto .fondo-vivo,html.a11y-quieto .luces{display:none}
     infoColorReset.disabled=!Object.prototype.hasOwnProperty.call(col.evento,ev.id);
   }
   function aplicaColorEvento(ev){
-    var button=grid.querySelector('.ev[data-id="'+ev.id+'"]'); if(!button)return;
-    var color=colorEvento(ev); button.style.background=color; button.style.color=textoSobre(color);
+    var color=colorEvento(ev);
+    [grid,document.getElementById('timeline')].forEach(function(container){container.querySelectorAll('.ev[data-id="'+ev.id+'"]').forEach(function(button){button.style.background=color;button.style.color=textoSobre(color);});});
   }
   function showEventInfo(ev,trigger){
     infoEventId=ev.id;
     infoReturnFocus=trigger;
-    infoFields.innerHTML='<div><dt>'+INFO_LABELS.type+'</dt><dd>'+escapeHtml(TIPO[ev.t])+'</dd></div>'+
-      '<div><dt>'+INFO_LABELS.date+'</dt><dd>'+escapeHtml(infoDate(ev.k))+'</dd></div>'+
-      '<div><dt>'+INFO_LABELS.detail+'</dt><dd>'+escapeHtml(ev.txt)+'</dd></div>'+
-      '<div><dt>'+INFO_LABELS.client+'</dt><dd>'+escapeHtml(ev.cli)+'</dd></div>'+
-      '<div><dt>'+INFO_LABELS.unit+'</dt><dd>'+escapeHtml(ev.uni)+'</dd></div>'+
-      '<div><dt>'+INFO_LABELS.driver+'</dt><dd>'+escapeHtml(ev.ope)+'</dd></div>';
+    infoFields.textContent='';
+    [[INFO_LABELS.type,TIPO[ev.t]],[INFO_LABELS.date,infoDate(ev.k)],[INFO_LABELS.detail,ev.txt],[INFO_LABELS.client,ev.cli],[INFO_LABELS.unit,ev.uni],[INFO_LABELS.driver,ev.ope]].forEach(function(pair){var row=document.createElement('div'),dt=document.createElement('dt'),dd=document.createElement('dd');dt.textContent=pair[0];dd.textContent=pair[1];row.appendChild(dt);row.appendChild(dd);infoFields.appendChild(row);});
+    conflictosDe(ev).forEach(function(c){var row=document.createElement('div'),dt=document.createElement('dt'),dd=document.createElement('dd');dt.textContent="Conflict";dd.textContent=explica(c,ev);row.appendChild(dt);row.appendChild(dd);infoFields.appendChild(row);});
     document.getElementById('event-color-label').textContent=INFO_COLOR_TITLE;
     pintaInfoColor(ev);
     infoDialog.hidden=false;
@@ -423,6 +487,7 @@ html.a11y-quieto .fondo-vivo,html.a11y-quieto .luces{display:none}
         say('ok','No change','You dropped it on the same day.');
       }else{
         ev.k=cell.dataset.k;
+        anunciaChoques(ev);
         say('ok','Moved','<b style="display:inline;text-transform:none;font-size:13px;color:var(--fg)">'+ev.txt+'</b> rescheduled to '+fmt(cell.dataset.k)+'.');
         render();
       }
@@ -491,7 +556,7 @@ html.a11y-quieto .fondo-vivo,html.a11y-quieto .luces{display:none}
         var v=visibles().length;
         if(!act.length){ say('ok','Filters cleared','Showing all '+evs.length+' events.'); }
         else if(v===0){ say('no','No results','No event matches '+act.join(' + ')+'. The filters combine, they do not add up.'); }
-        else { say('ok','Filter applied','<b style="display:inline;text-transform:none;font-size:13px;color:var(--fg)">'+v+' de '+evs.length+'</b> events match '+act.join(' + ')+'.'); }
+        else { say('ok','Filter applied','<b style="display:inline;text-transform:none;font-size:13px;color:var(--fg)">'+v+' of '+evs.length+'</b> events match '+act.join(' + ')+'.'); }
       });
     });
   }
@@ -507,9 +572,61 @@ html.a11y-quieto .fondo-vivo,html.a11y-quieto .luces{display:none}
   };
   llenaSelects(); actualizaCuenta();
   pintaLeyenda();
-  document.getElementById('prev').onclick=function(){cur.setMonth(cur.getMonth()-1);render();};
-  document.getElementById('next').onclick=function(){cur.setMonth(cur.getMonth()+1);render();};
-  document.getElementById('hoy').onclick=function(){cur=new Date(hoy.getFullYear(),hoy.getMonth(),1);render();};
+
+  var vista='mes', fechaSemana=new Date(hoy), dialogo=document.getElementById('nuevo-dialogo');
+  var formulario=document.getElementById('nuevo-form'), disparador=document.getElementById('nuevo-viaje');
+  var mapaCampos={t:'tipo',fecha:'fecha',hora:'hora',cli:'cliente',uni:'unidad',ope:'operador'};
+  function explica(c,ev){
+    var otro=c.a===ev?c.b:c.a, valor=c.motivo==='unidad'?ev.uni:ev.ope;
+    return "Conflict: "+(c.motivo==='unidad'?"unit ":"driver ")+valor+" already has “"+TIPO[otro.t]+' · '+otro.cli+'” '+"on "+fmt(ev.k)+'.';
+  }
+  function conflictosDe(ev){return choques(evs).filter(function(c){return c.a===ev||c.b===ev;});}
+  function anunciaChoques(ev){var c=conflictosDe(ev);if(c.length)document.getElementById('estado-calendario').textContent=c.map(function(x){return explica(x,ev);}).join(' ');}
+  function eventoBoton(x){
+    var b=document.createElement('button');b.type='button';b.className='ev';b.dataset.t=x.t;b.dataset.id=x.id;
+    var cc=colorEvento(x);b.style.background=cc;b.style.color=textoSobre(cc);
+    var conflict=conflictosDe(x);if(conflict.length)b.classList.add('conflict');
+    b.textContent=(conflict.length?'⚠ ':'')+x.txt; if(conflict.length)b.setAttribute('aria-label',"Conflict: "+x.txt);
+    b.title=TIPO[x.t]+' · '+x.cli+' · '+x.uni+' · '+x.ope+(conflict.length?' · '+conflict.map(function(c){return explica(c,x);}).join(' '):'');
+    return b;
+  }
+  function pintaSemana(){
+    var tabla=document.getElementById('timeline');tabla.textContent='';
+    var agrupado=agrupaSemana(key(fechaSemana),visibles(),unicos('uni'));
+    function celda(texto,clase){var d=document.createElement('div');d.textContent=texto;if(clase)d.className=clase;tabla.appendChild(d);return d;}
+    celda("Unit");
+    cabecerasSemana(key(fechaSemana),key(hoy)).forEach(function(h){var header=celda(h.texto,'timeline-header'+(h.actual?' today':''));if(h.actual)header.setAttribute('aria-current','date');});
+    agrupado.filas.forEach(function(f){celda(f.unidad);f.celdas.forEach(function(eventos,i){var c=celda('',agrupado.dias[i]===key(hoy)?'today':'');eventos.forEach(function(ev){c.appendChild(eventoBoton(ev));});});});
+    document.getElementById('mes').textContent=fmt(agrupado.dias[0])+' – '+fmt(agrupado.dias[6]);
+  }
+  document.getElementById('timeline').addEventListener('click',function(e){var b=e.target.closest('.ev');if(!b)return;var ev=evs.filter(function(x){return x.id===+b.dataset.id;})[0];if(ev)showEventInfo(ev,b);});
+  function cambiaVista(v){vista=v;document.getElementById('prev').setAttribute('aria-label',v==='mes'?"Previous month":"Previous week");document.getElementById('next').setAttribute('aria-label',v==='mes'?"Next month":"Next week");document.getElementById('vista-mes').setAttribute('aria-pressed',String(v==='mes'));document.getElementById('vista-unidad').setAttribute('aria-pressed',String(v==='unidad'));document.querySelector('.dow').hidden=v!=='mes';grid.hidden=v!=='mes';document.getElementById('timeline-scroll').hidden=v==='mes';render();}
+  document.getElementById('vista-mes').onclick=function(){cambiaVista('mes');};
+  document.getElementById('vista-unidad').onclick=function(){cambiaVista('unidad');};
+  document.getElementById('prev').onclick=function(){if(vista==='mes'){cur.setMonth(cur.getMonth()-1);fechaSemana=new Date(cur);}else fechaSemana.setDate(fechaSemana.getDate()-7);render();};
+  document.getElementById('next').onclick=function(){if(vista==='mes'){cur.setMonth(cur.getMonth()+1);fechaSemana=new Date(cur);}else fechaSemana.setDate(fechaSemana.getDate()+7);render();};
+  document.getElementById('hoy').onclick=function(){cur=new Date(hoy.getFullYear(),hoy.getMonth(),1);fechaSemana=new Date(hoy);render();};
+  function opciones(id,items){var s=document.getElementById('nuevo-'+id);s.textContent='';var opt=document.createElement('option');opt.value='';opt.textContent="Select an option";s.appendChild(opt);items.forEach(function(x){var o=document.createElement('option');o.value=x[0];o.textContent=x[1];s.appendChild(o);});}
+  disparador.onclick=function(){
+    formulario.reset();Object.keys(mapaCampos).forEach(function(k){var id=mapaCampos[k];document.getElementById('error-'+id).textContent='';document.getElementById('nuevo-'+id).removeAttribute('aria-invalid');});
+    opciones('tipo',Object.keys(TIPO).map(function(k){return [k,TIPO[k]];}));
+    [['cliente','cli'],['unidad','uni'],['operador','ope']].forEach(function(x){opciones(x[0],unicos(x[1]).map(function(v){return [v,v];}));});
+    dialogo.hidden=false;document.getElementById('nuevo-tipo').focus();
+  };
+  function cierraNuevo(){dialogo.hidden=true;disparador.focus();}
+  document.getElementById('nuevo-cerrar').onclick=cierraNuevo;
+  dialogo.addEventListener('click',function(e){if(e.target===dialogo)cierraNuevo();});
+  dialogo.addEventListener('keydown',function(e){if(e.key==='Escape'){e.preventDefault();cierraNuevo();return;}if(e.key!=='Tab')return;var controls=dialogo.querySelectorAll('button,select,input');var first=controls[0],last=controls[controls.length-1];if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus();}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus();}});
+  formulario.addEventListener('submit',function(e){
+    e.preventDefault();var datos={};Object.keys(mapaCampos).forEach(function(k){datos[k]=document.getElementById('nuevo-'+mapaCampos[k]).value;});
+    var errores=validaViaje(datos,key(hoy));
+    Object.keys(mapaCampos).forEach(function(k){var id=mapaCampos[k],input=document.getElementById('nuevo-'+id);document.getElementById('error-'+id).textContent=errores[k]||'';if(errores[k])input.setAttribute('aria-invalid','true');else input.removeAttribute('aria-invalid');});
+    if(Object.keys(errores).length){document.getElementById('nuevo-'+mapaCampos[Object.keys(errores)[0]]).focus();return;}
+    var nuevo={id:++uid,k:fechaClave(datos.fecha),hora:datos.hora,t:datos.t,txt:datos.hora+' '+TIPO[datos.t]+' · '+datos.cli,cli:datos.cli,uni:datos.uni,ope:datos.ope};
+    evs.push(nuevo);var p=datos.fecha.split('-').map(Number);cur=new Date(p[0],p[1]-1,1);fechaSemana=new Date(p[0],p[1]-1,p[2]);cierraNuevo();render();actualizaCuenta();document.getElementById('estado-calendario').textContent="Trip created.";anunciaChoques(nuevo);
+  });
+  document.getElementById('exportar').onclick=function(){var blob=new Blob([aIcs(visibles(),new Date())],{type:'text/calendar;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download="trips-calendar.ics";document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(url);},1000);document.getElementById('estado-calendario').textContent="Calendar download started.";};
+
   render();
 })();
 </script>
