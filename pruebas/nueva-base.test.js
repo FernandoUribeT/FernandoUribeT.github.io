@@ -322,7 +322,7 @@ test('S21: ritmo entre secciones — número de contorno, línea degradada y pro
   assert.match(css, /body\{counter-reset:seccion\}\.section\{counter-increment:seccion;position:relative\}/);
   // giant outline index, hidden from assistive tech
   assert.match(css, /\.sec-num:before\{content:counter\(seccion,decimal-leading-zero\) \/ "";[^}]*-webkit-text-stroke:1px/);
-  assert.match(css, /\.sec-num\{position:absolute;right:0;bottom:-\.12em;z-index:-1;[^}]*pointer-events:none\}/);
+  assert.match(css, /\.sec-num\{position:absolute;right:0;bottom:0;z-index:-1;[^}]*pointer-events:none\}/);
   for (const page of [html, en]) assert.equal((page.match(/<div class="section-head"><span class="sec-num" aria-hidden="true"><\/span>/g) || []).length, 7);
   // gradient divider on top of each section
   assert.match(css, /\.section:before\{content:"";position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient\(90deg,transparent,#4d9fff 30%,#b78cff 70%,transparent\)/);
@@ -591,4 +591,7 @@ test('L52/L54: con el cursor encima una luz de tamaño fijo recorre el borde de 
   assert.match(block, /\{'--bx':w\+'px','--by':'0px',offset:w\/per\}/);
   assert.match(block, /c\.animate\(kf,\{duration:per\/VEL_LUZ\*1000,iterations:Infinity\}\)/);
   assert.match(block, /_vuelta\.cancel\(\)/);
+});
+test('L55: el número de sección no baja de su cabecera, así las tarjetas no le tapan la base en pantallas anchas', () => {
+  assert.match(css, /\.sec-num\{position:absolute;right:0;bottom:0;/);
 });
