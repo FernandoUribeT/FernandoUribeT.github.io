@@ -524,8 +524,9 @@ test('L40: modo claro «Amanecer» — fondo durazno→lila, acentos coral→vio
   assert.match(block, /html\.a11y-claro\{[^}]*--bg:#fff7f2;[^}]*--fg:#1d1520;[^}]*--line:#f1e2dc;[^}]*--accent-grad:linear-gradient\(110deg,#d4441f,#7c3aed\)/);
   assert.match(block, /html\.a11y-claro body\{background:linear-gradient\(160deg,#fff7f2,#f6f1ff\) fixed\}/);
   // orbs: peach and lilac, visible
-  assert.match(block, /html\.a11y-claro \.atmos i:nth-child\(1\)\{background:radial-gradient\(circle,#ffc2a8/);
-  assert.match(block, /html\.a11y-claro \.atmos i:nth-child\(2\)\{background:radial-gradient\(circle,#cdb8ff/);
+  // S7 (demos-nueva-base): the light-mode orbs became saturated coral/violet so the light is as visible as in dark.
+  assert.match(block, /html\.a11y-claro \.atmos i:nth-child\(1\)\{background:radial-gradient\(circle,#ff8a65/);
+  assert.match(block, /html\.a11y-claro \.atmos i:nth-child\(2\)\{background:radial-gradient\(circle,#a78bfa/);
   // section numbers coral→violet, no longer ashy
   assert.match(block, /html\.a11y-claro\{[^}]*--num-a:rgb\(255 106 77\/\.55\);--num-b:rgb\(139 92 246\/\.55\)/);
   // headline accent and buttons
