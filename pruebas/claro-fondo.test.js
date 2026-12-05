@@ -20,7 +20,7 @@ test('home claro: the grid is drawn in a visible tinted colour, not 4.5% black',
   const css = leer('css/sitio.css');
   const grid = ultima(css, 'html.a11y-claro .scene:after');
   assert.doesNotMatch(grid, /linear-gradient\(#000 1px/);
-  assert.ok(opacidad(grid) >= 0.08, `claro grid opacity ${opacidad(grid)}`);
+  assert.ok(opacidad(grid) >= 0.16, `claro grid opacity ${opacidad(grid)}`);
 });
 
 test('home claro: the light (orbs) is as present as in dark mode, with saturated coral/violet', () => {
@@ -44,9 +44,9 @@ for (const d of ['calendario', 'calendar', 'expedientes', 'records', 'revision',
   test(`${d} claro: the live grid draws in visible coral/violet, not the old faint gold`, () => {
     const html = leer(`demos/${d}/index.html`);
     assert.doesNotMatch(html, /194,148,20|rgba\(70,58,32,\.13\)/);
-    assert.match(html, /\{base:'rgba\(150,70,90,\.22\)', vivoC:'232,90,60', punto:'rgba\(124,58,237,\.45\)', linea:'124,58,237'\}/);
+    assert.match(html, /\{base:'rgba\(150,70,90,\.45\)', vivoC:'232,90,60', punto:'rgba\(124,58,237,\.45\)', linea:'124,58,237'\}/);
   });
 }
 test('demo-tema.css claro: the live grid layer is a bit stronger on the light background', () => {
-  assert.ok(opacidad(ultima(leer('demos/demo-tema.css'), 'html.a11y-claro .fondo-vivo')) >= 0.6);
+  assert.ok(opacidad(ultima(leer('demos/demo-tema.css'), 'html.a11y-claro .fondo-vivo')) >= 0.85);
 });
