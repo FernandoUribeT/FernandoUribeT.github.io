@@ -37,6 +37,21 @@ test('el selector líquido ofrece dos rutas con estados accesibles', () => {
   assert.match(html, /aria-pressed="false"[^>]*data-route=/);
   assert.match(html, /id="contratar"/); assert.match(html, /id="negocio"[^>]*hidden/);
 });
+test('L31: la bitácora es un log en vivo (tail -f) que se pausa fuera de pantalla y respeta movimiento reducido', () => {
+  const block = js.match(/\/\* Live log:[\s\S]*?\n\}\)\(\);/)?.[0] || '';
+  assert.ok(block, 'live log block');
+  // lines keep cycling: the oldest leaves at the top, a copy enters at the bottom with the clock moved forward
+  assert.match(block, /cloneNode\(true\)/); assert.match(block, /classList\.add\('sale'\)/); assert.match(block, /classList\.add\([^)]*'entra'\)/);
+  assert.match(block, /padStart\(2,'0'\)/);
+  // pauses when hidden or off screen, stops for quieto / reduced motion
+  assert.match(block, /document\.hidden/); assert.match(block, /getBoundingClientRect/); assert.match(block, /quiet\(\)/);
+  assert.match(css, /\.log-line\.entra\{animation:entra/); assert.match(css, /\.log-line\.sale\{/);
+  assert.match(css, /\.log-line\.danger\.entra span\{animation:alerta/);
+  assert.match(css, /\.terminal\.vivo \.term-head:after\{/);
+  assert.match(css, /html\.a11y-quieto \.log-line\.entra/);
+  // the six real lines stay in the HTML for no-JS and screen readers
+  for (const page of [html, en]) assert.equal((page.match(/class="log-line/g) || []).length, 6);
+});
 test('la bitácora se identifica como ilustrativa y muestra las cuatro cifras', () => {
   assert.match(html, /bitácora ilustrativa/i);
   for (const n of ['169', '45', '71', '11', '9.46']) assert.ok(html.includes(n), n);

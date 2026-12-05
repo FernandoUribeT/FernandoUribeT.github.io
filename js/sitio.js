@@ -438,3 +438,32 @@ function lineaCapitulo(){var n=document.querySelector('.chapter-number');if(!n)r
   if('MutationObserver' in window)new MutationObserver(function(){if(quieto())todo();}).observe(R,{attributes:true,attributeFilter:['class']});
   pide();
 })();
+
+/* Live log: the bitácora acts like `tail -f`. Every ~2.4s the oldest line folds away at the top and a copy of it
+   enters at the bottom with the clock moved forward. Pauses while the tab is hidden or the terminal is off screen;
+   quieto / reduced motion stop it and leave the six static lines. */
+(function(){
+  const term=document.querySelector('.terminal'), log=term&&term.querySelector('.log'); if(!log)return;
+  const R=document.documentElement, reduced=matchMedia('(prefers-reduced-motion: reduce)');
+  const quiet=()=>reduced.matches||R.classList.contains('a11y-quieto');
+  const lines=()=>[...log.querySelectorAll('.log-line:not(.sale)')];
+  const last=lines().at(-1)?.querySelector('time')?.textContent||'11:30';
+  let min=(+last.slice(0,2))*60+(+last.slice(3,5));
+  const hhmm=m=>{m=((m%1440)+1440)%1440;return String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');};
+  function tick(){
+    if(quiet()){term.classList.remove('vivo');return;}
+    const r=term.getBoundingClientRect();
+    if(document.hidden||r.bottom<0||r.top>innerHeight)return;
+    const ls=lines(); if(ls.length<2||ls.some(l=>!l.classList.contains('show')))return;
+    term.classList.add('vivo');
+    const old=ls[0], nueva=old.cloneNode(true);
+    min+=3+Math.floor(Math.random()*23);
+    const t=nueva.querySelector('time'); if(t)t.textContent=hhmm(min);
+    nueva.classList.remove('entra'); nueva.classList.add('show','entra');
+    old.style.height=old.offsetHeight+'px'; void old.offsetHeight;
+    old.classList.add('sale'); old.style.height='0px';
+    setTimeout(()=>old.remove(),600);
+    log.appendChild(nueva);
+  }
+  setInterval(tick,2400);
+})();
