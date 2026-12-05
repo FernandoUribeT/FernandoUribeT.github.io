@@ -480,3 +480,13 @@ test('S30: Stack es una terminal que se escribe, con la misma lista real de 6 ca
   assert.match(block, /getBoundingClientRect\(\)/);
   for (const gate of ['a11y-quieto', 'prefers-reduced-motion: reduce']) assert.ok(block.includes(gate), gate);
 });
+test('L34: al pasar el cursor, el relleno de todos los botones brilla (destello que cruza + halo suave), sin exagerar', () => {
+  assert.match(css, /\.btn\{[^}]*position:relative;overflow:hidden;isolation:isolate/);
+  assert.match(css, /\.btn:before\{content:"";position:absolute;[^}]*z-index:-1;[^}]*linear-gradient\(105deg,transparent[^}]*translateX\(-120%\)/);
+  assert.match(css, /\.btn:hover:before,\.btn:focus-visible:before\{transform:translateX\(120%\)/);
+  // soft glow in each button's own colour
+  assert.match(css, /\.btn\.primary:hover\{[^}]*box-shadow:/); assert.match(css, /\.btn\.wa:hover\{[^}]*box-shadow:[^}]*#25d366/);
+  // off-switches
+  assert.match(css, /@media \(prefers-reduced-motion:reduce\)\{\.btn:before\{transition:none;display:none\}\}/);
+  assert.match(css, /html\.a11y-quieto \.btn:before,html\.a11y-contraste \.btn:before\{display:none\}/);
+});
