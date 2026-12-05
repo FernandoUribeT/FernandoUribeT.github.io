@@ -81,3 +81,15 @@ test('demo-tema.js: with reduced motion or quieto the clip never plays (the post
     assert.equal(r.video.jugando, false);
   }
 });
+
+test('demo-tema.js: turning quieto on while a clip plays unloads it so the still poster shows again', () => {
+  const clases = [];
+  const r = ejecuta({ clases });
+  r.entra();
+  assert.equal(r.video.jugando, true);
+  clases.push('a11y-quieto');
+  r.entra(); // the player re-evaluates the visible clip (class change / re-entry)
+  assert.equal(r.video.jugando, false);
+  assert.equal(r.fuentes.length, 0);
+  assert.equal(r.video.attrs.poster, '/video/como/qr/1.webp');
+});

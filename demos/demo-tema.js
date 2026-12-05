@@ -84,7 +84,8 @@
     ['webm','mp4'].forEach(function(ext){var s=document.createElement('source');s.setAttribute('src',b+'.'+ext);s.setAttribute('type','video/'+ext);v.appendChild(s);});
     v.load();
   }
-  function juega(v){ v.setAttribute('poster',base(v)+'.webp'); if(quieto()){v.pause();return;} carga(v); var p=v.play(); if(p&&p.catch)p.catch(function(){}); }
+  function suelta(v){ if(!v._base)return; v.pause(); [].slice.call(v.querySelectorAll('source')).forEach(function(s){v.removeChild(s);}); v._base=null; v.load(); }
+  function juega(v){ v.setAttribute('poster',base(v)+'.webp'); if(quieto()){suelta(v);return;} carga(v); var p=v.play(); if(p&&p.catch)p.catch(function(){}); }
   clips.forEach(function(v){v.muted=true;v.loop=true;v.playsInline=true;v.setAttribute('muted','');v.setAttribute('playsinline','');});
   if(!('IntersectionObserver' in window))return; /* without it the posters stay, which is fine */
   var io=new IntersectionObserver(function(es){es.forEach(function(e){var v=e.target;v._visible=e.isIntersecting;if(e.isIntersecting)juega(v);else v.pause();});},{rootMargin:'120px'});
