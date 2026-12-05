@@ -213,7 +213,7 @@ test('S11: los números de capítulo se llenan con el degradado según el avance
   assert.match(css, /\.chapter\{[^}]*--tono:#4d9fff;--tono2:#b78cff\}/);
   assert.match(css, /\.chapter\.c2\{--tono:#3ba55d;--tono2:#2ed3dd\}/);
   assert.match(css, /\.chapter\.c3\{--tono:#ff6f5e;--tono2:#ffb057\}/);
-  assert.match(css, /\.chapter-number\{[^}]*background-image:linear-gradient\(to top,var\(--tono\),var\(--tono2\)\)[^}]*background-size:100% calc\(\.09em \+ var\(--p,0\)\*\(100% - \.18em\)\)[^}]*background-position:bottom[^}]*-webkit-background-clip:text[^}]*background-clip:text/);
+  assert.match(css, /\.chapter-number\{[^}]*background-image:linear-gradient\(to top,var\(--tono\),var\(--tono2\)\)[^}]*background-size:100% calc\(\.09em \+ var\(--p,0\)\*\(100% - \.09em\)\)[^}]*background-position:bottom[^}]*-webkit-background-clip:text[^}]*background-clip:text/);
   const fill = js.match(/\/\* Chapter numbers fill:[\s\S]*?\n\}\)\(\);/)?.[0] || '';
   assert.match(fill, /\.chapter-number/);
   assert.match(fill, /setProperty\('--p'/);
@@ -239,9 +239,8 @@ test('S12: las secciones se revelan aunque la recarga caiga a mitad de una secci
 test('S13: el índice cambia cuando el número siguiente llega a su sitio y el relleno termina justo ahí', () => {
   // L12: the rail switched while the previous number was still pinned and full. One shared line: the sticky
   // slot of the numbers (their CSS top + a quarter of their height); the fill reaches 100% exactly at that switch.
-  // L45: the shared line (lineaCapitulo) is gone; the rail follows the fill start instead.
+  // L49: the shared line (lineaCapitulo) is gone; rail and fill are independent.
   const rail = js.match(/\/\* Chapter rail:[\s\S]*?\n\}\)\(\);/)?.[0] || '';
-  // L45 supersedes the switch point: the rail now follows the fill start (see L45)
   assert.match(rail, /setAttribute\('aria-current','true'\)/);
   assert.match(rail, /removeAttribute\('aria-current'\)/);
   const fill = js.match(/\/\* Chapter numbers fill:[\s\S]*?\n\}\)\(\);/)?.[0] || '';
@@ -553,24 +552,19 @@ test('L44: en laptop en adelante el número del capítulo llega al 100% justo cu
   assert.match(shared, /fin=finCapitulo\(n\)/);
   assert.match(block, /avanceCapitulo\(n\)/);
 });
-test('L45: el índice de la izquierda cambia en cuanto el número del capítulo empieza a llenarse', () => {
-  const rail = js.match(/\/\* Chapter rail:[\s\S]*?\n\}\)\(\);/)?.[0] || '';
+test('L49: relleno y lista son independientes — el número llega al 100% al topar; pausa; luego el siguiente; la lista cambia al topar', () => {
   const fill = js.match(/\/\* Chapter numbers fill:[\s\S]*?\n\}\)\(\);/)?.[0] || '';
-  // same threshold as the fill start: the chapter top crossing 60% of the viewport
-  // L47: the switch waits until the fill is visible (10%), from the same shared progress as the fill
-  assert.match(rail, /avanceCapitulo\(num\)>=0\.1/);
-  assert.match(fill, /var p=avanceCapitulo\(n\)/);
-  assert.match(js, /function avanceCapitulo\(n\)\{[\s\S]*?inicio=innerHeight\*0\.6/);
-  assert.doesNotMatch(rail, /lineaCapitulo\(\)/);
-});
-test('L46: el relleno del número recorre solo la altura de los dígitos, así se ve desde que el índice cambia', () => {
-  assert.match(css, /\.chapter-number\{[^}]*background-size:100% calc\(\.09em \+ var\(--p,0\)\*\(100% - \.18em\)\)/);
-  assert.doesNotMatch(css, /background-size:100% calc\(var\(--p,0\)\*100%\)/);
-});
-test('L48: un número empieza a llenarse solo cuando el anterior ya llegó al 100% (no se llenan al mismo tiempo)', () => {
+  const rail = js.match(/\/\* Chapter rail:[\s\S]*?\n\}\)\(\);/)?.[0] || '';
   const shared = js.match(/function avanceCapitulo\(n\)\{[\s\S]*?\n\}/)?.[0] || '';
-  // the start of chapter N is the point where chapter N-1 topped out (its bottom at its own end line) plus the gap between them
-  assert.match(shared, /previousElementSibling|indexOf\(n\)/);
-  assert.match(shared, /inicio=/);
+  // fill: only its own chapter; starts PAUSA px before its own end line, ends exactly at the top-out
+  assert.match(js, /var PAUSA_CAPITULO=80;/);
+  assert.match(shared, /inicio=fin-PAUSA_CAPITULO/);
   assert.match(shared, /\(inicio-r\.top\)\/Math\.max\(r\.height\+inicio-fin,1\)/);
+  assert.doesNotMatch(shared, /indexOf\(n\)|todos\[i-1\]|innerHeight/);
+  assert.match(fill, /avanceCapitulo\(n\)/);
+  // rail: no fill progress at all; switches when the previous number is pushed above its sticky slot (it topped)
+  assert.doesNotMatch(rail, /avanceCapitulo|--p/);
+  assert.match(rail, /getComputedStyle\(prev\)\.top/);
+  // at 100% the fill covers the whole number (no unfilled arc on top)
+  assert.match(css, /\.chapter-number\{[^}]*background-size:100% calc\(\.09em \+ var\(--p,0\)\*\(100% - \.09em\)\)/);
 });

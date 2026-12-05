@@ -74,21 +74,21 @@
 })();
 
 
-/* Shared chapter progress: 1 exactly when the chapter's sticky number tops out (the chapter's bottom reaches the
-   number's bottom). The first chapter starts when it crosses 60% of the viewport; every later chapter starts exactly
-   when the previous number reached 100%, so two numbers never fill at the same time. Used by the fill and the rail. */
+/* Chapter number fill progress, from its own chapter only: 1 exactly when the sticky number tops out (the chapter's
+   bottom reaches the number's bottom, its "invisible floor"); it starts PAUSA_CAPITULO px of scroll after that line
+   is reached by the previous chapter, so the next number never starts the instant the previous one is full. */
+var PAUSA_CAPITULO=80;
 function finCapitulo(n){
   var top=parseFloat(getComputedStyle(n).top)||0, pb=parseFloat(getComputedStyle(n.parentElement).paddingBottom)||0;
   return top+n.offsetHeight+pb;
 }
 function avanceCapitulo(n){
-  var todos=[].slice.call(document.querySelectorAll('.chapter-number')), i=todos.indexOf(n);
-  var r=n.parentElement.getBoundingClientRect(), fin=finCapitulo(n), inicio=innerHeight*0.6;
-  if(i>0){var prev=todos[i-1], rp=prev.parentElement.getBoundingClientRect();inicio=finCapitulo(prev)+(r.top-rp.bottom);}
+  var r=n.parentElement.getBoundingClientRect(), fin=finCapitulo(n), inicio=fin-PAUSA_CAPITULO;
   return (inicio-r.top)/Math.max(r.height+inicio-fin,1);
 }
 
-/* Chapter rail: switches once a chapter's number is visibly filling (10% of its digits), from the same progress. */
+/* Chapter rail: independent of the fill; a chapter becomes current when the previous chapter's number tops out,
+   i.e. is pushed above its sticky slot. Without sticky numbers (phones) it falls back to 40% of the viewport. */
 (function(){
   const links=[...document.querySelectorAll('#casos .rail a')];
   const chapters=links.map(link=>document.querySelector(link.getAttribute('href')));
@@ -96,7 +96,12 @@ function avanceCapitulo(n){
     let pend=false;
     const marca=()=>{
       pend=false;let k=0;
-      chapters.forEach((chapter,n)=>{const num=chapter.querySelector('.chapter-number');if(num?avanceCapitulo(num)>=0.1:chapter.getBoundingClientRect().top<innerHeight*0.6)k=n;});
+      chapters.forEach((chapter,n)=>{
+        if(n===0)return;
+        const prev=chapters[n-1].querySelector('.chapter-number'), cs=prev&&getComputedStyle(prev);
+        const topo=prev&&cs.position==='sticky'?prev.getBoundingClientRect().top<parseFloat(getComputedStyle(prev).top)-0.5:chapter.getBoundingClientRect().top<innerHeight*0.4;
+        if(topo)k=n;
+      });
       links.forEach((link,n)=>{if(n===k)link.setAttribute('aria-current','true');else link.removeAttribute('aria-current');});
     };
     const pide=()=>{if(!pend){pend=true;requestAnimationFrame(marca);}};
