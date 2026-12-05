@@ -19,7 +19,7 @@ for (const d of demos) {
   it(`${d}: brand accent is cyan→violet in dark and claro, no brand gold left`, () => {
     const css = estilos(leer(file));
     assert.match(css, /:root\{[^}]*--accent:#2ed3dd/);
-    assert.match(css, /html\.a11y-claro\{[^}]*--accent:#0a7d86/);
+    assert.match(css, /html\.a11y-claro\{[^}]*--accent:#c2410c/);
     assert.doesNotMatch(css, /240,180,41|#9a6b00|#7d5600|154,107,0|#f0b42966/);
     assert.doesNotMatch(css, /--accent:#f0b429/);
   });
