@@ -74,8 +74,16 @@
 })();
 
 
-/* Chapter rail: geometric; switches as soon as a chapter's number starts filling (its top crosses 60% of the
-   viewport, the same threshold as the fill start). */
+/* Shared chapter progress: 0 when the chapter crosses 60% of the viewport, 1 exactly when its sticky number tops out
+   (the chapter's bottom reaches the number's bottom). Used by the number fill and by the rail, so they never drift. */
+function avanceCapitulo(n){
+  var vh=innerHeight, r=n.parentElement.getBoundingClientRect();
+  var top=parseFloat(getComputedStyle(n).top)||0, pb=parseFloat(getComputedStyle(n.parentElement).paddingBottom)||0;
+  var fin=top+n.offsetHeight+pb;
+  return (vh*0.6-r.top)/Math.max(r.height+vh*0.6-fin,1);
+}
+
+/* Chapter rail: switches once a chapter's number is visibly filling (10% of its digits), from the same progress. */
 (function(){
   const links=[...document.querySelectorAll('#casos .rail a')];
   const chapters=links.map(link=>document.querySelector(link.getAttribute('href')));
@@ -83,7 +91,7 @@
     let pend=false;
     const marca=()=>{
       pend=false;let k=0;
-      chapters.forEach((chapter,n)=>{if(chapter.getBoundingClientRect().top<innerHeight*0.6)k=n;});
+      chapters.forEach((chapter,n)=>{const num=chapter.querySelector('.chapter-number');if(num?avanceCapitulo(num)>=0.1:chapter.getBoundingClientRect().top<innerHeight*0.6)k=n;});
       links.forEach((link,n)=>{if(n===k)link.setAttribute('aria-current','true');else link.removeAttribute('aria-current');});
     };
     const pide=()=>{if(!pend){pend=true;requestAnimationFrame(marca);}};
@@ -158,10 +166,7 @@
     nums.forEach(function(n){
       /* starts when the chapter crosses 60% of the viewport, reaches 100% exactly when the sticky number tops out
          (the chapter's bottom reaches the number's bottom and it stops moving) */
-      var r=n.parentElement.getBoundingClientRect();
-      var top=parseFloat(getComputedStyle(n).top)||0, pb=parseFloat(getComputedStyle(n.parentElement).paddingBottom)||0;
-      var fin=top+n.offsetHeight+pb;
-      var p=(vh*0.6-r.top)/Math.max(r.height+vh*0.6-fin,1);
+      var p=avanceCapitulo(n);
       n.style.setProperty('--p',Math.min(1,Math.max(0,p)).toFixed(3));
     });
   }
