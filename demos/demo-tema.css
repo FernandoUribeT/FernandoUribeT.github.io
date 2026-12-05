@@ -91,3 +91,4 @@ html.a11y-contraste .polvo{display:none}
 /* Width like the home (S6): full width with the home margins, no 1080-1120px cap, so nothing feels cramped. */
 :root{--pad:clamp(20px,5vw,80px)}
 .wrap{max-width:none;padding-inline:var(--pad)}
+html.a11y-claro .fondo-vivo{opacity:.65}
