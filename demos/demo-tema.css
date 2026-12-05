@@ -1,0 +1,51 @@
+/* Shared theme for the eight demo pages (demos-nueva-base S2): the home's type, background, orbs, card relief and
+   cursor flashlight, loaded after each page's inline styles so ES and EN cannot drift. Demo logic and layout untouched. */
+@font-face{font-family:'Space Grotesk';src:url('/fuentes/space-grotesk.woff2') format('woff2');font-display:swap}
+:root{--bg:#04060a;--card:rgb(18 22 30/.82);--display:'Space Grotesk',system-ui,-apple-system,'Segoe UI',sans-serif;
+--linterna-alcance:420px;--linterna-borde:rgb(150 165 255/.9);--linterna-halo:rgb(120 140 255/.1);--linterna-destello:rgb(225 232 255/.6);
+--relieve-filo:rgb(255 255 255/.055);--relieve-sombra:0 1px 1px rgb(0 0 0/.45),0 22px 44px -22px rgb(0 0 0/.8)}
+html.a11y-claro{--bg:#fff7f2;--bg-2:#fff1ea;--card:rgb(255 255 255/.86);--line:#f1e2dc;--line-2:#e3cfc7;--fg:#1d1520;--fg-dim:#584a55;--fg-faint:#6e5f69;
+--linterna-borde:rgb(240 90 60/.6);--linterna-halo:rgb(255 106 77/.08);--linterna-destello:rgb(139 92 246/.5);
+--relieve-filo:rgb(255 255 255/.9);--relieve-sombra:0 1px 2px rgb(30 25 10/.08),0 22px 40px -24px rgb(30 25 10/.22)}
+html.a11y-contraste{--card:#000}
+body{background:var(--bg)}
+nav{background:color-mix(in srgb,var(--bg) 78%,transparent)}
+
+/* Type: headings in Space Grotesk, the title filled with the brand gradient. */
+h1,h2{font-family:var(--display)}
+h1{letter-spacing:-.035em;background:linear-gradient(110deg,#4d9fff,#b78cff 55%,#2ed3dd);-webkit-background-clip:text;background-clip:text;color:transparent;padding-bottom:.06em}
+html.a11y-claro h1{background-image:linear-gradient(110deg,#d4441f,#7c3aed)}
+html.a11y-contraste h1{background:none;color:var(--fg)}
+
+/* Atmosphere: blurred orbs drifting slowly + grain, like the home. */
+.atmos{position:fixed;inset:0;z-index:-3;overflow:hidden;pointer-events:none}
+.atmos i{position:absolute;width:46vmax;height:46vmax;border-radius:50%;filter:blur(110px);opacity:.2;will-change:transform;animation:deriva 46s ease-in-out infinite alternate}
+.atmos i:nth-child(1){left:-12vmax;top:-16vmax;background:radial-gradient(circle,#4d9fff 0,transparent 68%)}
+.atmos i:nth-child(2){right:-16vmax;top:30vh;background:radial-gradient(circle,#b78cff 0,transparent 68%);opacity:.17;animation-duration:58s;animation-direction:alternate-reverse}
+.atmos i:nth-child(3){left:20vw;bottom:-26vmax;width:38vmax;height:38vmax;background:radial-gradient(circle,#2ed3dd 0,transparent 68%);opacity:.1;animation-duration:64s}
+.atmos:after{content:"";position:absolute;inset:0;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");background-size:220px;opacity:.05}
+@keyframes deriva{0%{transform:translate3d(0,0,0) scale(1)}50%{transform:translate3d(6vw,4vh,0) scale(1.12)}100%{transform:translate3d(-4vw,8vh,0) scale(.94)}}
+@media (prefers-reduced-motion:reduce){.atmos i{animation:none}}
+html.a11y-quieto .atmos i{animation:none}
+html.a11y-contraste .atmos{display:none}
+html.a11y-claro .atmos{opacity:.75}html.a11y-claro .atmos:after{opacity:.035}
+html.a11y-claro .atmos i:nth-child(1){background:radial-gradient(circle,#ffc2a8 0,transparent 68%)}
+html.a11y-claro .atmos i:nth-child(2){background:radial-gradient(circle,#cdb8ff 0,transparent 68%);opacity:.45}
+html.a11y-claro .atmos i:nth-child(3){background:radial-gradient(circle,#ffd9c7 0,transparent 68%);opacity:.35}
+
+/* Card relief: light top edge, soft shadow, slight lift while the cursor is on it. */
+.panel,.estado,.info-card{background:linear-gradient(180deg,var(--relieve-filo),transparent 38%),var(--card);box-shadow:inset 0 1px 0 var(--relieve-filo),var(--relieve-sombra)}
+.panel{position:relative;isolation:isolate;transform:translateY(var(--alza,0px));transition:transform .5s cubic-bezier(.22,.61,.36,1)}
+.panel.encima{--alza:-2px}
+html.a11y-contraste .panel,html.a11y-contraste .estado,html.a11y-contraste .info-card{background:#000;box-shadow:none}
+
+/* Cursor flashlight (set by demo-tema.js): soft glow inside + short bright ring with slow glints on the edge. */
+.panel:before{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;background:radial-gradient(var(--linterna-alcance) circle at var(--mx,-500px) var(--my,-500px),var(--linterna-halo),transparent 45%);pointer-events:none}
+@property --ang{syntax:'<angle>';inherits:false;initial-value:0deg}
+.panel:after{content:"";position:absolute;inset:0;z-index:2;border:1px solid transparent;border-radius:inherit;background:conic-gradient(from var(--ang) at var(--mx,-500px) var(--my,-500px),transparent 0 9%,var(--linterna-destello) 11%,transparent 13% 42%,var(--linterna-destello) 44%,transparent 46% 74%,var(--linterna-destello) 76%,transparent 78%) border-box,radial-gradient(110px circle at var(--mx,-500px) var(--my,-500px),var(--linterna-borde),transparent 60%) border-box;mask:radial-gradient(130px circle at var(--mx,-500px) var(--my,-500px),#000,transparent 70%),linear-gradient(#000 0 0) padding-box,linear-gradient(#000 0 0);mask-composite:intersect,exclude;pointer-events:none}
+.panel.luz:after{animation:destellos 16s linear infinite}@keyframes destellos{to{--ang:360deg}}
+@media (pointer:coarse),(prefers-reduced-motion:reduce){.panel:before,.panel:after{display:none}.panel{transition:none}}
+html.a11y-quieto .panel:before,html.a11y-quieto .panel:after,html.a11y-contraste .panel:before,html.a11y-contraste .panel:after{display:none}
+
+/* Tinted boxes follow the theme accent in claro (they are cyan in dark). */
+html.a11y-claro .hint{background:rgb(194 65 12/.06);border-color:rgb(194 65 12/.22)}

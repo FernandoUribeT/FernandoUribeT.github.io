@@ -39,3 +39,40 @@ it('demo-controls.css carries no brand gold', () => {
 it('calendar event colours stay as content (salida keeps its amber)', () => {
   for (const d of ['calendario', 'calendar']) assert.match(leer(`demos/${d}/index.html`), /--sal:#f0b429/);
 });
+
+// S2: one shared theme sheet + script, loaded after each page's own styles.
+for (const d of demos) {
+  const file = `demos/${d}/index.html`;
+
+  it(`${d}: links the shared theme after its inline styles and the flashlight script deferred`, () => {
+    const html = leer(file);
+    const iStyle = html.lastIndexOf('</style>');
+    const iTema = html.indexOf('<link rel="stylesheet" href="/demos/demo-tema.css">');
+    assert.ok(iTema > iStyle && iStyle > -1, 'demo-tema.css must come after the inline <style>');
+    assert.match(html, /<script src="\/demos\/demo-tema\.js" defer><\/script>/);
+  });
+
+  it(`${d}: has the decorative orb layer hidden from assistive tech`, () => {
+    assert.match(leer(file), /<div class="luces" aria-hidden="true"><i><\/i><i><\/i><i><\/i><\/div><div class="atmos" aria-hidden="true"><i><\/i><i><\/i><i><\/i><\/div>/);
+  });
+}
+
+it('demo-tema.css: home type, background, orbs off in contraste and still in quieto/reduced motion, claro «Amanecer»', () => {
+  const css = leer('demos/demo-tema.css');
+  assert.match(css, /@font-face\{font-family:'Space Grotesk';src:url\('\/fuentes\/space-grotesk\.woff2'\)/);
+  assert.match(css, /:root\{[^}]*--bg:#04060a/);
+  assert.match(css, /html\.a11y-claro\{[^}]*--bg:#fff7f2/);
+  assert.match(css, /html\.a11y-contraste \.atmos\{display:none\}/);
+  assert.match(css, /prefers-reduced-motion:reduce\)\{[^}]*\.atmos i\{animation:none\}/);
+  assert.match(css, /html\.a11y-quieto \.atmos i\{animation:none\}/);
+  assert.match(css, /\.panel\.luz:after/);
+});
+
+it('demo-tema.js: flashlight only for fine pointers, off with reduced motion, quieto and contraste', () => {
+  const js = leer('demos/demo-tema.js');
+  assert.match(js, /\(pointer:fine\)/);
+  assert.match(js, /prefers-reduced-motion:reduce/);
+  assert.match(js, /a11y-quieto/);
+  assert.match(js, /a11y-contraste/);
+  assert.match(js, /--mx/);
+});
