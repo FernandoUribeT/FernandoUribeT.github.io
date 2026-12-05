@@ -11,7 +11,7 @@
   var btn=document.getElementById('sonidoBtn'); if(!btn)return;
   var R=document.documentElement, en=R.lang==='en';
   var TXT=en?{on:'Turn sound on',off:'Turn sound off',espera:'Sound paused: click to resume'}:{on:'Activar sonido',off:'Desactivar sonido',espera:'Sonido en pausa: haz clic para reanudar'};
-  var VOL_TONO=0.004, VOL_FONDO=0.025; /* L65: tones at 10% of 0.04; L67: background at 10% of 0.25 */
+  var VOL_TONO=0.00428, VOL_FONDO=0.025; /* L65+L73: tones at 10% of 0.04, then +7%; L67: background at 10% of 0.25 */
   var PENTA=[261.63,293.66,329.63,392,440,523.25]; /* C major pentatonic, C4 to C5 (L68: higher notes were shrill) */
   var ctx=null, master=null, salida=null, activo=false, ultimo=0;
   var fondoBuf=null, fondoSrc=null, fondoGain=null, cargando=false, nivel=null;

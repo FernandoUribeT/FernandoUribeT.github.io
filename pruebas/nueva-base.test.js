@@ -635,7 +635,7 @@ test('L63: una sección ya revelada no recorta el borde, la luz ni la sombra de 
   assert.match(css, /\.revela:not\(\.visible\)\{clip-path:inset\(0 50%\);opacity:0\}/);
 });
 test('L65: los tonos al pasar el mouse suenan al 10% del volumen anterior', () => {
-  assert.match(file('js/sonido.js'), /var VOL_TONO=0\.004,/);
+  assert.match(file('js/sonido.js'), /var VOL_TONO=0\.00428,/); // L73: +7% over 0.004
 });
 test('L64: el fondo es la pista del usuario («Warm Sustained Tone») como loop sin cortes, descargado solo al activar el sonido', () => {
   const sonido = file('js/sonido.js');
