@@ -533,3 +533,6 @@ test('L40: modo claro «Amanecer» — fondo durazno→lila, acentos coral→vio
   // switch thumb: white glass with a soft coral glow instead of the heavy beige
   assert.match(block, /html\.a11y-claro \.thumb\{[^}]*background:linear-gradient\(145deg,#fff,#fff1ea\)[^}]*box-shadow:[^}]*rgb\(255 106 77\/\.25\)/);
 });
+test('L41: en modo claro las terminales oscuras usan líneas y linterna del modo oscuro (sin bordes blancos ni mancha café)', () => {
+  assert.match(css, /html\.a11y-claro \.terminal,html\.a11y-claro \.stack-term\{--line:rgba\(255,255,255,\.12\);--linterna-borde:rgb\(150 165 255\/\.9\);--linterna-halo:rgb\(120 140 255\/\.1\);--linterna-destello:rgb\(150 165 255\/\.6\)\}/);
+});
