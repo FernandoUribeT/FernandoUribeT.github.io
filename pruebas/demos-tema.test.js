@@ -24,11 +24,6 @@ for (const d of demos) {
     assert.doesNotMatch(css, /--accent:#f0b429/);
   });
 
-  it(`${d}: live background draws in cyan, not gold`, () => {
-    const html = leer(file);
-    assert.match(html, /vivoC:'46,211,221'/);
-    assert.doesNotMatch(html, /vivoC:'240,180,41'|linea:'240,180,41'/);
-  });
 }
 
 it('demo-controls.css carries no brand gold', () => {
@@ -53,7 +48,7 @@ for (const d of demos) {
   });
 
   it(`${d}: has the decorative orb layer hidden from assistive tech`, () => {
-    assert.match(leer(file), /<div class="luces" aria-hidden="true"><i><\/i><i><\/i><i><\/i><\/div><div class="atmos" aria-hidden="true"><i><\/i><i><\/i><i><\/i><\/div>/);
+    assert.match(leer(file), /<body[^>]*>\s*<div class="atmos" aria-hidden="true"><i><\/i><i><\/i><i><\/i><\/div>/);
   });
 }
 

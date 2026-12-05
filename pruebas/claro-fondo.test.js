@@ -39,14 +39,3 @@ test('demos claro: the light (orbs) matches the home — saturated coral/violet 
   assert.ok(opacidad(orbe1) >= 0.3, `orb 1 opacity ${opacidad(orbe1)}`);
   assert.match(ultima(css, 'html.a11y-claro .atmos i:nth-child(2)'), /#a78bfa/);
 });
-
-for (const d of ['calendario', 'calendar', 'expedientes', 'records', 'revision', 'inspection', 'qr', 'qr-en']) {
-  test(`${d} claro: the live grid draws in visible coral/violet, not the old faint gold`, () => {
-    const html = leer(`demos/${d}/index.html`);
-    assert.doesNotMatch(html, /194,148,20|rgba\(70,58,32,\.13\)/);
-    assert.match(html, /\{base:'rgba\(150,70,90,\.45\)', vivoC:'232,90,60', punto:'rgba\(124,58,237,\.45\)', linea:'124,58,237'\}/);
-  });
-}
-test('demo-tema.css claro: the live grid layer is a bit stronger on the light background', () => {
-  assert.ok(opacidad(ultima(leer('demos/demo-tema.css'), 'html.a11y-claro .fondo-vivo')) >= 0.85);
-});

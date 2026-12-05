@@ -91,4 +91,8 @@ html.a11y-contraste .polvo{display:none}
 /* Width like the home (S6): full width with the home margins, no 1080-1120px cap, so nothing feels cramped. */
 :root{--pad:clamp(20px,5vw,80px)}
 .wrap{max-width:none;padding-inline:var(--pad)}
-html.a11y-claro .fondo-vivo{opacity:.85}
+
+
+/* Line grid of the home (S8): 56px lines faded from the top, replacing the old dot canvas from /servicios/facturacion/. */
+.atmos:before{content:"";position:absolute;inset:0;background-image:linear-gradient(#fff 1px,transparent 1px),linear-gradient(90deg,#fff 1px,transparent 1px);background-size:56px 56px;opacity:.045;mask-image:radial-gradient(ellipse at 50% 15%,#000,transparent 65%)}
+html.a11y-claro .atmos:before{background-image:linear-gradient(rgb(150 70 90) 1px,transparent 1px),linear-gradient(90deg,rgb(150 70 90) 1px,transparent 1px);opacity:.18}
