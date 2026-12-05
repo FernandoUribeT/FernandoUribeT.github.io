@@ -598,3 +598,7 @@ test('L52/L54: con el cursor encima una luz de tamaño fijo recorre el borde de 
 test('L55: el número de sección no baja de su cabecera, así las tarjetas no le tapan la base en pantallas anchas', () => {
   assert.match(css, /\.sec-num\{position:absolute;right:0;bottom:0;/);
 });
+test('L57: cuando el primer proyecto lleva captura, la captura va sola a la izquierda y el título con todo su texto a la derecha', () => {
+  const rule = '@media(min-width:900px){.project-grid>.case:first-child:has(>.shot){grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}.project-grid>.case:first-child:has(>.shot)>*{grid-column:2;grid-row:auto}.project-grid>.case:first-child:has(>.shot)>.shot{grid-column:1;grid-row:1/span 6;align-self:center;margin:0}.project-grid>.case:first-child:has(>.shot)>.prob{margin-top:18px}}';
+  assert.ok(css.includes(rule));
+});
