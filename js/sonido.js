@@ -110,9 +110,27 @@
   function mide(){
     if(!lienzo)return; dpr=Math.min(devicePixelRatio||1,2);
     lienzo.width=innerWidth*dpr; lienzo.height=innerHeight*dpr;
-    var n=Math.round(Math.min(70,innerWidth*innerHeight/22000)); motas=[];
-    for(var i=0;i<n;i++)motas.push({x:Math.random()*innerWidth,y:Math.random()*innerHeight,v:6+Math.random()*14,s:10+Math.random()*5,
-      f:Math.random()*Math.PI*2,a:.05+Math.random()*.12,d:Math.random()<.5?'0':'1',c:Math.random()<.5?0:1});
+    reparte(Math.round(Math.min(70,innerWidth*innerHeight/22000)));
+  }
+  /* L71: pure randomness clumps. Start on a jittered grid (one particle per cell) and keep speeds close. */
+  function reparte(n){
+    var cols=Math.max(1,Math.round(Math.sqrt(n*innerWidth/innerHeight))), filas=Math.ceil(n/cols);
+    var cw=innerWidth/cols, ch=innerHeight/filas; motas=[];
+    for(var i=0;i<n;i++){
+      var cx=i%cols, cy=Math.floor(i/cols);
+      motas.push({x:(cx+.15+Math.random()*.7)*cw,y:(cy+.15+Math.random()*.7)*ch,v:9+Math.random()*4,s:10+Math.random()*5,
+        f:Math.random()*Math.PI*2,a:.05+Math.random()*.12,d:Math.random()<.5?'0':'1',c:Math.random()<.5?0:1});
+    }
+  }
+  /* respawn at the bottom where there is most room: best of 10 candidates, by distance to the nearest neighbour */
+  function lejos(yo){
+    var mejor=Math.random()*innerWidth, dist=-1;
+    for(var k=0;k<10;k++){
+      var x=Math.random()*innerWidth, y=innerHeight+20, m=1e9;
+      for(var i=0;i<motas.length;i++){var q=motas[i]; if(q===yo)continue; var dx=q.x-x, dy=q.y-y, d=dx*dx+dy*dy; if(d<m)m=d;}
+      if(m>dist){dist=m;mejor=x;}
+    }
+    return mejor;
   }
   function volumen(){
     if(!nivel)return 0; var buf=new Uint8Array(nivel.fftSize); nivel.getByteTimeDomainData(buf);
@@ -126,7 +144,7 @@
     var claro=R.classList.contains('a11y-claro'), col=claro?['216,74,40','124,58,237']:['46,211,221','183,140,255'];
     g2.setTransform(dpr,0,0,dpr,0,0); g2.clearRect(0,0,innerWidth,innerHeight); g2.textAlign='center';
     for(var i=0;i<motas.length;i++){
-      var p=motas[i]; p.y-=p.v*dt; p.f+=dt*.6; if(p.y<-20){p.y=innerHeight+20;p.x=Math.random()*innerWidth;}
+      var p=motas[i]; p.y-=p.v*dt; p.f+=dt*.6; if(p.y<-20){p.y=innerHeight+20;p.x=lejos(p);}
       if(Math.random()<.002)p.d=p.d==='0'?'1':'0';
       g2.font='500 '+p.s+'px ui-monospace,monospace';
       g2.fillStyle='rgba('+col[p.c]+','+Math.min(p.a*(1+brillo*2.5),.55).toFixed(3)+')';

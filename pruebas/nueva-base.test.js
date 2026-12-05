@@ -670,3 +670,10 @@ test('L70: con el sonido encendido, polvo de luz hecho de 0 y 1 flota en el fond
   assert.match(css, /html\.a11y-contraste \.polvo\{display:none\}/);
   assert.match(sonido, /cancelAnimationFrame/);
 });
+test('L71: el polvo de 0 y 1 se reparte parejo (cuadrícula con variación y reaparición lejos de las vecinas), sin racimos', () => {
+  const sonido = file('js/sonido.js');
+  assert.match(sonido, /function reparte\(/);          // jittered grid: one particle per cell
+  assert.match(sonido, /function lejos\(/);            // respawn at the best of several candidate x positions
+  assert.match(sonido, /for\(var k=0;k<10;k\+\+\)/);
+  assert.match(sonido, /v:9\+Math\.random\(\)\*4/);    // similar speeds, so they do not catch up and bunch
+});
