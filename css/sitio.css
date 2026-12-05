@@ -290,3 +290,7 @@ html.a11y-contraste .btn.primary:hover,html.a11y-contraste .btn.primary:focus-vi
 html.a11y-contraste .btn:before{display:none}
 .btn.primary,.btn.wa{transition:filter .2s,box-shadow .3s,translate .35s cubic-bezier(.22,.61,.36,1)}
 .btn.wa:before{background:radial-gradient(closest-side at 50% 50%,rgb(120 255 160/.35),rgb(80 240 130/.1) 50%,transparent 75%)}
+/* Chapter numbers (L39): full colour instead of the ashy .8 opacity, a lit top in its own lighter tone and a soft
+   glow of its own colour. */
+.chapter-number{opacity:1;background-image:linear-gradient(to top,var(--tono),var(--tono2) 70%,color-mix(in oklab,var(--tono2),#fff 25%));filter:drop-shadow(0 0 22px color-mix(in srgb,var(--tono) 35%,transparent))}
+html.a11y-contraste .chapter-number{background-image:linear-gradient(#ffe600,#ffe600);filter:none}

@@ -512,3 +512,8 @@ test('L37: el icono de los botones de WhatsApp no reutiliza la clase del botón 
 test('L38: en WhatsApp la luz viva es verde (simula iluminación), no blanca', () => {
   assert.match(css, /\.btn\.wa:before\{background:radial-gradient\(closest-side at 50% 50%,rgb\(120 255 160\/\.35\)/);
 });
+test('L39: los números de capítulo no se ven cenizos: color pleno, brillo arriba y halo de su propio tono', () => {
+  assert.match(css, /\.chapter-number\{[^}]*opacity:1;[^}]*background-image:linear-gradient\(to top,var\(--tono\),var\(--tono2\) 70%,color-mix\(in oklab,var\(--tono2\),#fff 25%\)\)/);
+  assert.match(css, /\.chapter-number\{[^}]*filter:drop-shadow\(0 0 22px color-mix\(in srgb,var\(--tono\) 35%,transparent\)\)/);
+  assert.match(css, /html\.a11y-contraste \.chapter-number\{[^}]*filter:none/);
+});
