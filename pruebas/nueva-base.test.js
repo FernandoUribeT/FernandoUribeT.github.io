@@ -616,7 +616,12 @@ test('L59: sonido opcional — fondo ambiental sintetizado y tonos al pasar el m
   assert.match(sonido, /new \(window\.AudioContext\|\|window\.webkitAudioContext\)\(\)/);
   assert.doesNotMatch(sonido, /\.(mp3|ogg|wav|m4a)\b/);
   // ambient drone: low detuned oscillators through a slowly moving low-pass, quiet master
-  assert.match(sonido, /var FONDO=\[55,82\.41,110\]/); assert.match(sonido, /type='lowpass'/); assert.match(sonido, /VOL_FONDO=0\.0\d/);
+  // L61: warm, not scary — a soft C major 9 pad in the middle register (no deep drone, no beating detune), breathing slowly
+  assert.match(sonido, /var FONDO=\[130\.81,196,246\.94,293\.66,329\.63\]/); assert.match(sonido, /type='lowpass'/); assert.match(sonido, /VOL_FONDO=0\.0\d/);
+  assert.doesNotMatch(sonido, /\b55,|82\.41/);
+  assert.match(sonido, /respira/);
+  // major pentatonic of the same chord for the hover tones
+  assert.match(sonido, /var PENTA=\[523\.25,587\.33,659\.25,783\.99,880,1046\.5,1174\.66,1318\.51\]/);
   // hover tones: one pentatonic note per element, so they differ but always fit together
   assert.match(sonido, /var PENTA=\[/); assert.match(sonido, /\.card,\.btn\.primary,\.btn\.wa/);
   assert.match(sonido, /pointerType!=='mouse'/);

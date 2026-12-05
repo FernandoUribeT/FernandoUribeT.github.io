@@ -1,8 +1,9 @@
 /* Optional sound (L59). Off by default; the visitor turns it on with the speaker button (remembered in localStorage).
    Everything is synthesized with Web Audio, so there are no audio files to download:
-   - a quiet ambient drone (low detuned oscillators through a slowly moving low-pass), and
+   - a warm ambient pad (a soft C major 9 chord in the middle register, each voice breathing slowly in volume,
+     through a gently moving low-pass; no deep drone and no beating detune, which sounded like a horror score), and
    - a short bell-like tone when the mouse enters a card or a main button; each element keeps its own note from a
-     pentatonic scale, so the tones differ but always fit together.
+     major pentatonic scale of the same chord, so the tones differ but always fit together.
    Browsers only allow audio after a gesture, so a remembered "on" waits for the first click or key press.
    The quiet mode (a11y-quieto) silences it; a hidden tab pauses it. */
 (function(){
@@ -10,8 +11,8 @@
   var btn=document.getElementById('sonidoBtn'); if(!btn)return;
   var R=document.documentElement, en=R.lang==='en';
   var TXT=en?{on:'Turn sound on',off:'Turn sound off'}:{on:'Activar sonido',off:'Desactivar sonido'};
-  var FONDO=[55,82.41,110], VOL_FONDO=0.05, VOL_TONO=0.045;
-  var PENTA=[440,523.25,587.33,659.25,783.99,880,1046.5,1174.66]; /* A minor pentatonic, A4 to D6 */
+  var FONDO=[130.81,196,246.94,293.66,329.63], VOL_FONDO=0.035, VOL_TONO=0.04; /* C3 G3 B3 D4 E4 */
+  var PENTA=[523.25,587.33,659.25,783.99,880,1046.5,1174.66,1318.51]; /* C major pentatonic, C5 to E6 */
   var ctx=null, master=null, fondo=null, activo=false, ultimo=0;
   try{activo=localStorage.getItem('fut-sonido')==='1';}catch(_){}
   function quieto(){return R.classList.contains('a11y-quieto');}
@@ -29,16 +30,18 @@
   }
   function creaFondo(){
     if(fondo)return;
-    var filtro=ctx.createBiquadFilter(); filtro.type='lowpass'; filtro.frequency.value=520; filtro.Q.value=0.7;
-    var lfo=ctx.createOscillator(), lfoGain=ctx.createGain(); lfo.frequency.value=0.05; lfoGain.gain.value=260;
+    var filtro=ctx.createBiquadFilter(); filtro.type='lowpass'; filtro.frequency.value=1400; filtro.Q.value=0.5;
+    var lfo=ctx.createOscillator(), lfoGain=ctx.createGain(); lfo.frequency.value=0.07; lfoGain.gain.value=300;
     lfo.connect(lfoGain); lfoGain.connect(filtro.frequency); lfo.start();
     var g=ctx.createGain(); g.gain.value=VOL_FONDO; filtro.connect(g); g.connect(master);
     var oscs=[lfo];
     FONDO.forEach(function(f,i){
-      [-4,4].forEach(function(cents){
-        var o=ctx.createOscillator(); o.type=i===2?'triangle':'sine'; o.frequency.value=f; o.detune.value=cents+i*2;
-        var og=ctx.createGain(); og.gain.value=i===0?0.5:0.3; o.connect(og); og.connect(filtro); o.start(); oscs.push(o);
-      });
+      /* each voice breathes on its own slow cycle (respira), so the chord shimmers instead of humming */
+      var o=ctx.createOscillator(); o.type=i%2?'triangle':'sine'; o.frequency.value=f;
+      var voz=ctx.createGain(); voz.gain.value=0.22;
+      var respira=ctx.createOscillator(), hondo=ctx.createGain(); respira.frequency.value=0.04+i*0.013; hondo.gain.value=0.12;
+      respira.connect(hondo); hondo.connect(voz.gain);
+      o.connect(voz); voz.connect(filtro); o.start(); respira.start(); oscs.push(o,respira);
     });
     fondo={oscs:oscs,gain:g};
   }
