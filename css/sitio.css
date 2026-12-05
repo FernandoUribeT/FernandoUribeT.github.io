@@ -278,7 +278,7 @@ html.a11y-contraste .terminal.vivo .log{-webkit-mask:none;mask:none}
 .btn:hover:before,.btn:focus-visible:before{opacity:1;animation-play-state:running}
 @keyframes vida{0%{transform:translate(-22%,-8%) scale(.9)}35%{transform:translate(12%,6%) scale(1.05)}70%{transform:translate(-6%,10%) scale(.95)}100%{transform:translate(20%,-6%) scale(1)}}
 .btn.primary:hover,.btn.primary:focus-visible{background:linear-gradient(110deg,var(--a1,#2ed3dd),var(--a2,#b78cff),var(--a1,#2ed3dd)) 0 50%/200% 100%;animation:fluye 4.5s linear infinite}
-.btn.wa:hover,.btn.wa:focus-visible{background:linear-gradient(110deg,#25d366,#6ee49c,#25d366) 0 50%/200% 100%;animation:fluye 4.5s linear infinite}@keyframes fluye{to{background-position:200% 50%}}
+.btn.wa:hover,.btn.wa:focus-visible{background:linear-gradient(110deg,#25d366,#47f58e,#25d366) 0 50%/200% 100%;animation:fluye 4.5s linear infinite}@keyframes fluye{to{background-position:200% 50%}}
 html.a11y-claro{--a1:#0a7d86;--a2:#6d3fc4}
 @media (prefers-reduced-motion:reduce){.btn:before,.btn.primary:hover,.btn.primary:focus-visible,.btn.wa:hover,.btn.wa:focus-visible{animation:none}}
 html.a11y-quieto .btn:before,html.a11y-quieto .btn.primary:hover,html.a11y-quieto .btn.primary:focus-visible,html.a11y-quieto .btn.wa:hover,html.a11y-quieto .btn.wa:focus-visible{animation:none}
@@ -289,3 +289,4 @@ html.a11y-contraste .btn.primary:hover,html.a11y-contraste .btn.primary:focus-vi
 .btn.wa:hover{box-shadow:0 0 22px rgb(37 211 102 / .4),0 0 0 1px #25d366}
 html.a11y-contraste .btn:before{display:none}
 .btn.primary,.btn.wa{transition:filter .2s,box-shadow .3s,translate .35s cubic-bezier(.22,.61,.36,1)}
+.btn.wa:before{background:radial-gradient(closest-side at 50% 50%,rgb(120 255 160/.35),rgb(80 240 130/.1) 50%,transparent 75%)}
