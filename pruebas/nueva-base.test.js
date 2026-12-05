@@ -632,3 +632,6 @@ test('L63: una sección ya revelada no recorta el borde, la luz ni la sombra de 
   assert.doesNotMatch(css, /\.revela\{clip-path:inset\(0\);/);
   assert.match(css, /\.revela:not\(\.visible\)\{clip-path:inset\(0 50%\);opacity:0\}/);
 });
+test('L65: los tonos al pasar el mouse suenan al 10% del volumen anterior', () => {
+  assert.match(file('js/sonido.js'), /var VOL_TONO=0\.004;/);
+});
