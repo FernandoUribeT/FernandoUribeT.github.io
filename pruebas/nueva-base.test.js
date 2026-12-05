@@ -492,14 +492,20 @@ test('L34/L35: al pasar el cursor, el relleno de todos los botones brilla de for
 });
 test('L36: al pasar el cursor la luz del botón tiene vida: deriva lenta dentro del relleno y el degradado de sus dos colores fluye', () => {
   // a soft light blob drifts slowly inside every button while hovered
-  assert.match(css, /\.btn:before\{[^}]*inset:-60%[^}]*animation:vida 7s ease-in-out infinite alternate paused/);
+  assert.match(css, /\.btn:before\{[^}]*inset:-60%[^}]*animation:vida 6\.3s ease-in-out infinite alternate paused/);
   assert.match(css, /\.btn:hover:before,\.btn:focus-visible:before\{opacity:1;animation-play-state:running\}/);
   assert.match(css, /@keyframes vida\{[^@]*transform:translate/);
   // the primary fill flows between its own two colours (same pair, light mode keeps its pair)
-  assert.match(css, /\.btn\.primary:hover,\.btn\.primary:focus-visible\{background:linear-gradient\(110deg,var\(--a1,#2ed3dd\),var\(--a2,#b78cff\),var\(--a1,#2ed3dd\)\) 0 50%\/200% 100%;animation:fluye 5s linear infinite\}/);
+  assert.match(css, /\.btn\.primary:hover,\.btn\.primary:focus-visible\{background:linear-gradient\(110deg,var\(--a1,#2ed3dd\),var\(--a2,#b78cff\),var\(--a1,#2ed3dd\)\) 0 50%\/200% 100%;animation:fluye 4\.5s linear infinite\}/);
+  // L37: 10% faster, and the single-colour green buttons flow in a wave to a whitish green and back
+  assert.match(css, /\.btn\.wa:hover,\.btn\.wa:focus-visible\{background:linear-gradient\(110deg,#25d366,#b4f2cb,#25d366\) 0 50%\/200% 100%;animation:fluye 4\.5s linear infinite\}/);
   assert.match(css, /html\.a11y-claro\{--a1:#0a7d86;--a2:#6d3fc4\}/);
   // off-switches: steady light, no movement
-  assert.match(css, /@media \(prefers-reduced-motion:reduce\)\{\.btn:before,\.btn\.primary:hover,\.btn\.primary:focus-visible\{animation:none\}\}/);
-  assert.match(css, /html\.a11y-quieto \.btn:before,html\.a11y-quieto \.btn\.primary:hover,html\.a11y-quieto \.btn\.primary:focus-visible\{animation:none\}/);
+  assert.match(css, /@media \(prefers-reduced-motion:reduce\)\{\.btn:before,\.btn\.primary:hover,\.btn\.primary:focus-visible,\.btn\.wa:hover,\.btn\.wa:focus-visible\{animation:none\}\}/);
+  assert.match(css, /html\.a11y-quieto \.btn:before,html\.a11y-quieto \.btn\.primary:hover,html\.a11y-quieto \.btn\.primary:focus-visible,html\.a11y-quieto \.btn\.wa:hover,html\.a11y-quieto \.btn\.wa:focus-visible\{animation:none\}/);
+  assert.match(css, /html\.a11y-contraste \.btn\.wa:hover,html\.a11y-contraste \.btn\.wa:focus-visible\{background:#25d366;animation:none\}/);
   assert.match(css, /html\.a11y-contraste \.btn\.primary:hover,html\.a11y-contraste \.btn\.primary:focus-visible\{background:var\(--accent-grad\);animation:none\}/);
+});
+test('L37: el icono de los botones de WhatsApp no reutiliza la clase del botón flotante (no se encima al texto)', () => {
+  for (const page of [html, en]) assert.doesNotMatch(page, /<svg class="wa-fab"/);
 });
