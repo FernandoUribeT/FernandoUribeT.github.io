@@ -39,3 +39,19 @@ test('demos claro: the light (orbs) matches the home — saturated coral/violet 
   assert.ok(opacidad(orbe1) >= 0.3, `orb 1 opacity ${opacidad(orbe1)}`);
   assert.match(ultima(css, 'html.a11y-claro .atmos i:nth-child(2)'), /#a78bfa/);
 });
+
+// User: "agrega la aimacion de las cuadriculsd tambien en la principal" — the grid glints of the demos also run on the
+// home hero grid (.scene), aligned to its 56px lines, off with reduced motion / quieto / contraste and off-screen.
+for (const pagina of ['index.html', 'en/index.html']) {
+  test(`${pagina}: the hero grid has the glint canvas, hidden from assistive tech`, () => {
+    assert.match(leer(pagina), /<div class="scene"><canvas class="rejilla-viva" aria-hidden="true"><\/canvas>/);
+  });
+}
+test('home css/js: glint canvas fills the hero with the grid mask; driver gated like the demos and paused off-screen', () => {
+  const css = leer('css/sitio.css'), js = leer('js/sitio.js');
+  assert.match(css, /\.scene \.rejilla-viva\{[^}]*position:absolute[^}]*inset:0[^}]*mask-image:radial-gradient\(ellipse at 50% 15%/);
+  assert.match(css, /html\.a11y-contraste \.scene \.rejilla-viva\{display:none\}/);
+  const bloque = js.slice(js.indexOf('.scene .rejilla-viva'));
+  assert.ok(bloque.length > 50, 'driver present');
+  for (const s of ['prefers-reduced-motion', 'a11y-quieto', 'a11y-contraste', 'IntersectionObserver', 'requestAnimationFrame']) assert.ok(bloque.includes(s), s);
+});

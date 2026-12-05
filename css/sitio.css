@@ -351,3 +351,7 @@ html.a11y-contraste .polvo{display:none}
 @media (prefers-reduced-motion:reduce){.sonido-btn.espera{animation:none}}
 @media(max-width:600px){.bento{grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:auto;gap:12px}.bento .terminal,.bento .stack{grid-column:1/-1}.bento .stat,.bento .small{grid-column:auto;padding:18px;gap:10px;justify-content:flex-start}.bento .stat .num,.bento .small .num{font-size:clamp(30px,9vw,44px)}.bento .stat p{font-size:14px;line-height:1.4}}
 @media(max-width:600px){.sec-num{position:static;display:block;font-size:60px;margin:0 0 12px;text-align:right}}
+
+/* Grid glints on the hero grid (same effect as the demos): drawn inside .scene so they stay on its 56px lines. */
+.scene .rejilla-viva{position:absolute;inset:0;z-index:-1;width:100%;height:100%;pointer-events:none;mask-image:radial-gradient(ellipse at 50% 15%,#000,transparent 65%);-webkit-mask-image:radial-gradient(ellipse at 50% 15%,#000,transparent 65%)}
+html.a11y-contraste .scene .rejilla-viva{display:none}

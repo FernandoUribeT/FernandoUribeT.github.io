@@ -522,3 +522,36 @@ function avanceCapitulo(n){
   }
   (async function bucle(){await inicio();for(;;){await espera(1400);await tick();}})();
 })();
+
+/* Grid glints on the hero grid (.scene .rejilla-viva), the same effect as the demos: short lights travel along the 56px
+   lines. Off with prefers-reduced-motion, a11y-quieto and a11y-contraste, and paused while the hero is off-screen. */
+(function(){
+  var canvas=document.querySelector('.scene .rejilla-viva'); if(!canvas||!canvas.getContext)return;
+  var ctx=canvas.getContext('2d'); if(!ctx)return;
+  var root=document.documentElement, reduced=matchMedia('(prefers-reduced-motion: reduce)'), frame=0, w=0, h=0, visible=true;
+  var glints=Array.from({length:7},function(_,i){return {vertical:i%2===0,line:i*7+2,offset:i*137,speed:12+i*2,phase:i*.85};});
+  function off(){return !visible||document.hidden||reduced.matches||root.classList.contains('a11y-quieto')||root.classList.contains('a11y-contraste');}
+  function size(){var r=canvas.getBoundingClientRect(),dpr=window.devicePixelRatio||1;w=r.width;h=r.height;canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);}
+  function draw(ms){
+    frame=0; if(off())return;
+    ctx.clearRect(0,0,w,h);
+    var light=root.classList.contains('a11y-claro');
+    glints.forEach(function(g,i){
+      var along=g.vertical?h:w, across=g.vertical?w:h;
+      var pos=(g.offset+ms/1000*g.speed)%(along+100)-50, fixed=(g.line%Math.max(1,Math.ceil(across/56)))*56;
+      var alpha=.25+.65*(.5+.5*Math.sin(ms/1500+g.phase));
+      var color=light?(i%2?'124,58,237':'194,65,12'):(i%2?'183,140,255':'46,211,221');
+      var x=g.vertical?fixed:pos, y=g.vertical?pos:fixed, x2=g.vertical?x:x+48, y2=g.vertical?y+48:y;
+      var grad=ctx.createLinearGradient(x,y,x2,y2);
+      grad.addColorStop(0,'rgba('+color+',0)');grad.addColorStop(.5,'rgba('+color+','+alpha+')');grad.addColorStop(1,'rgba('+color+',0)');
+      ctx.strokeStyle=grad;ctx.lineWidth=2;ctx.shadowColor='rgba('+color+','+alpha+')';ctx.shadowBlur=12;
+      ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x2,y2);ctx.stroke();
+    });
+    ctx.shadowBlur=0; frame=requestAnimationFrame(draw);
+  }
+  function sync(){ if(off()){if(frame)cancelAnimationFrame(frame);frame=0;ctx.clearRect(0,0,w,h);} else if(!frame){size();frame=requestAnimationFrame(draw);} }
+  if('IntersectionObserver' in window)new IntersectionObserver(function(es){visible=es[0].isIntersecting;sync();}).observe(canvas);
+  addEventListener('resize',function(){if(!off())size();},{passive:true});
+  document.addEventListener('visibilitychange',sync); if(reduced.addEventListener)reduced.addEventListener('change',sync);
+  new MutationObserver(sync).observe(root,{attributes:true,attributeFilter:['class']}); sync();
+})();
