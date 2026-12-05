@@ -656,3 +656,17 @@ test('L64: el fondo es la pista del usuario («Warm Sustained Tone») como loop 
 test('L69: el relleno del número de sección cubre todo el dígito (también la parte que sobresale de su caja)', () => {
   assert.match(css, /\.sec-num:before\{padding:\.1em \.15em \.2em \.05em;margin:0 -\.15em 0 -\.05em\}/);
 });
+test('L70: con el sonido encendido, polvo de luz hecho de 0 y 1 flota en el fondo y brilla con el volumen real', () => {
+  const sonido = file('js/sonido.js');
+  // a canvas behind the content, above the orbs, never interactive
+  assert.match(sonido, /className='polvo'/); assert.match(sonido, /setAttribute\('aria-hidden','true'\)/);
+  assert.match(css, /\.polvo\{position:fixed;inset:0;z-index:-2;pointer-events:none;opacity:0;transition:opacity 2s ease\}\.polvo\.on\{opacity:1\}/);
+  // binary digits, drifting up, sometimes flipping
+  assert.match(sonido, /fillText\(p\.d,/); assert.match(sonido, /p\.d=p\.d==='0'\?'1':'0'/);
+  // reacts to the real output level through an analyser
+  assert.match(sonido, /createAnalyser\(\)/); assert.match(sonido, /getByteTimeDomainData/);
+  // only while sound is on; off for reduced motion, quiet mode and high contrast
+  assert.match(sonido, /prefers-reduced-motion: reduce/);
+  assert.match(css, /html\.a11y-contraste \.polvo\{display:none\}/);
+  assert.match(sonido, /cancelAnimationFrame/);
+});
