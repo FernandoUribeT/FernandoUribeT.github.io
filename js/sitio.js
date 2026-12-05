@@ -74,13 +74,18 @@
 })();
 
 
-/* Shared chapter progress: 0 when the chapter crosses 60% of the viewport, 1 exactly when its sticky number tops out
-   (the chapter's bottom reaches the number's bottom). Used by the number fill and by the rail, so they never drift. */
-function avanceCapitulo(n){
-  var vh=innerHeight, r=n.parentElement.getBoundingClientRect();
+/* Shared chapter progress: 1 exactly when the chapter's sticky number tops out (the chapter's bottom reaches the
+   number's bottom). The first chapter starts when it crosses 60% of the viewport; every later chapter starts exactly
+   when the previous number reached 100%, so two numbers never fill at the same time. Used by the fill and the rail. */
+function finCapitulo(n){
   var top=parseFloat(getComputedStyle(n).top)||0, pb=parseFloat(getComputedStyle(n.parentElement).paddingBottom)||0;
-  var fin=top+n.offsetHeight+pb;
-  return (vh*0.6-r.top)/Math.max(r.height+vh*0.6-fin,1);
+  return top+n.offsetHeight+pb;
+}
+function avanceCapitulo(n){
+  var todos=[].slice.call(document.querySelectorAll('.chapter-number')), i=todos.indexOf(n);
+  var r=n.parentElement.getBoundingClientRect(), fin=finCapitulo(n), inicio=innerHeight*0.6;
+  if(i>0){var prev=todos[i-1], rp=prev.parentElement.getBoundingClientRect();inicio=finCapitulo(prev)+(r.top-rp.bottom);}
+  return (inicio-r.top)/Math.max(r.height+inicio-fin,1);
 }
 
 /* Chapter rail: switches once a chapter's number is visibly filling (10% of its digits), from the same progress. */

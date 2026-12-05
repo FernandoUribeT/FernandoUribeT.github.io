@@ -549,8 +549,8 @@ test('L44: en laptop en adelante el número del capítulo llega al 100% justo cu
   const block = js.match(/\/\* Chapter numbers fill:[\s\S]*?\n\}\)\(\);/)?.[0] || '';
   // the end point is where sticky stops: its sticky top + its own height + the chapter's bottom padding
   const shared = js.match(/function avanceCapitulo\(n\)\{[\s\S]*?\n\}/)?.[0] || '';
-  assert.match(shared, /fin=top\+n\.offsetHeight\+pb/);
-  assert.match(shared, /\(vh\*0\.6-r\.top\)\/Math\.max\(r\.height\+vh\*0\.6-fin,1\)/);
+  assert.match(js, /function finCapitulo\(n\)\{[^}]*return top\+n\.offsetHeight\+pb;/);
+  assert.match(shared, /fin=finCapitulo\(n\)/);
   assert.match(block, /avanceCapitulo\(n\)/);
 });
 test('L45: el índice de la izquierda cambia en cuanto el número del capítulo empieza a llenarse', () => {
@@ -560,10 +560,17 @@ test('L45: el índice de la izquierda cambia en cuanto el número del capítulo 
   // L47: the switch waits until the fill is visible (10%), from the same shared progress as the fill
   assert.match(rail, /avanceCapitulo\(num\)>=0\.1/);
   assert.match(fill, /var p=avanceCapitulo\(n\)/);
-  assert.match(js, /function avanceCapitulo\(n\)\{[\s\S]*?vh\*0\.6-r\.top/);
+  assert.match(js, /function avanceCapitulo\(n\)\{[\s\S]*?inicio=innerHeight\*0\.6/);
   assert.doesNotMatch(rail, /lineaCapitulo\(\)/);
 });
 test('L46: el relleno del número recorre solo la altura de los dígitos, así se ve desde que el índice cambia', () => {
   assert.match(css, /\.chapter-number\{[^}]*background-size:100% calc\(\.09em \+ var\(--p,0\)\*\(100% - \.18em\)\)/);
   assert.doesNotMatch(css, /background-size:100% calc\(var\(--p,0\)\*100%\)/);
+});
+test('L48: un número empieza a llenarse solo cuando el anterior ya llegó al 100% (no se llenan al mismo tiempo)', () => {
+  const shared = js.match(/function avanceCapitulo\(n\)\{[\s\S]*?\n\}/)?.[0] || '';
+  // the start of chapter N is the point where chapter N-1 topped out (its bottom at its own end line) plus the gap between them
+  assert.match(shared, /previousElementSibling|indexOf\(n\)/);
+  assert.match(shared, /inicio=/);
+  assert.match(shared, /\(inicio-r\.top\)\/Math\.max\(r\.height\+inicio-fin,1\)/);
 });
