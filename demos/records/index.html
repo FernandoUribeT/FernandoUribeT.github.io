@@ -138,12 +138,12 @@ html.a11y-quieto *,html.a11y-quieto *::before,html.a11y-quieto *::after{animatio
 <section class="panel comparison"><div class="table-scroll" tabindex="0"><table><caption>Naive versus hardened validation — proof of address must be no more than three months old</caption><thead><tr><th scope="col">Document</th><th scope="col">Naive</th><th scope="col">Hardened</th><th scope="col">Comparison</th></tr></thead><tbody id="comparison-body"></tbody></table></div></section>
   <div class="panel notas" id="notas">
     <div class="pbar demo-section-title"><span class="sec-num" aria-hidden="true">02</span><h2>What building this taught me</h2></div>
-    <ul>
-      <li><b>A document containing a field does not make it that document.</b> A birth certificate has the CURP printed on it, and the naive classifier took it for a CURP document. Classification goes by <b>the document’s own markers</b>, not by the fields that appear inside.</li>
-      <li><b>A valid document may not be yours.</b> A genuine ID belonging to someone else passes any format check. That is why <b>cross-validation</b> compares the extracted data against the taxpayer record before accepting.</li>
-      <li><b>Validity dates matter as much as content.</b> A two-year-old proof of address is a correct document and a useless one at the same time.</li>
-      <li>When the text cannot be extracted — a photo or a scan with no text layer — the system <b>says so and offers manual entry</b>, instead of failing silently.</li>
-    </ul>
+    <div class="como">
+      <article class="paso-como"><div class="paso-texto"><h3>A document containing a field does not make it that document.</h3> <p>A birth certificate has the CURP printed on it, and the naive classifier took it for a CURP document. Classification goes by <b>the document’s own markers</b>, not by the fields that appear inside.</p></div><figure class="paso-clip"><video data-clip="/video/como/records/1" poster="/video/como/records/1.webp" muted loop playsinline preload="none" aria-label="Birth certificate classified as CURP and as a birth certificate"></video></figure></article>
+      <article class="paso-como"><div class="paso-texto"><h3>A valid document may not be yours.</h3> <p>A genuine ID belonging to someone else passes any format check. That is why <b>cross-validation</b> compares the extracted data against the taxpayer record before accepting.</p></div><figure class="paso-clip"><video data-clip="/video/como/records/2" poster="/video/como/records/2.webp" muted loop playsinline preload="none" aria-label="Another person's ID rejected"></video></figure></article>
+      <article class="paso-como"><div class="paso-texto"><h3>Validity dates matter as much as content.</h3> <p>A two-year-old proof of address is a correct document and a useless one at the same time.</p></div><figure class="paso-clip"><video data-clip="/video/como/records/3" poster="/video/como/records/3.webp" muted loop playsinline preload="none" aria-label="Expired proof of address rejected"></video></figure></article>
+      <article class="paso-como"><div class="paso-texto"><h3>When the text cannot be extracted</h3> <p>— a photo or a scan with no text layer — the system <b>says so and offers manual entry</b>, instead of failing silently.</p></div><figure class="paso-clip"><video data-clip="/video/como/records/4" poster="/video/como/records/4.webp" muted loop playsinline preload="none" aria-label="Illegible document and manual entry option"></video></figure></article>
+    </div>
   </div>
 
   <footer>Written from scratch in JavaScript, no libraries. In the real system, text extraction uses <code>smalot/pdfparser</code> on the PDF text layer, with OCR as the fallback for scanned documents.</footer>
