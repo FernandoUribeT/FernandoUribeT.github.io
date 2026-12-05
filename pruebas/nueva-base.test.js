@@ -498,7 +498,7 @@ test('L36: al pasar el cursor la luz del botón tiene vida: deriva lenta dentro 
   // the primary fill flows between its own two colours (same pair, light mode keeps its pair)
   assert.match(css, /\.btn\.primary:hover,\.btn\.primary:focus-visible\{background:linear-gradient\(110deg,var\(--a1,#2ed3dd\),var\(--a2,#b78cff\),var\(--a1,#2ed3dd\)\) 0 50%\/200% 100%;animation:fluye 4\.5s linear infinite\}/);
   // L37: 10% faster, and the single-colour green buttons flow in a wave to a whitish green and back
-  assert.match(css, /\.btn\.wa:hover,\.btn\.wa:focus-visible\{background:linear-gradient\(110deg,#25d366,#b4f2cb,#25d366\) 0 50%\/200% 100%;animation:fluye 4\.5s linear infinite\}/);
+  assert.match(css, /\.btn\.wa:hover,\.btn\.wa:focus-visible\{background:linear-gradient\(110deg,#25d366,#6ee49c,#25d366\) 0 50%\/200% 100%;animation:fluye 4\.5s linear infinite\}/);
   assert.match(css, /html\.a11y-claro\{--a1:#0a7d86;--a2:#6d3fc4\}/);
   // off-switches: steady light, no movement
   assert.match(css, /@media \(prefers-reduced-motion:reduce\)\{\.btn:before,\.btn\.primary:hover,\.btn\.primary:focus-visible,\.btn\.wa:hover,\.btn\.wa:focus-visible\{animation:none\}\}/);
