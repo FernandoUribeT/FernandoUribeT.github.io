@@ -26,3 +26,46 @@
   addEventListener('scroll',function(){if(lit.length)pide();},{passive:true});
   R.addEventListener('pointerleave',function(){lit.forEach(apaga);lit=[];});
 })();
+
+/* Grid glints travel on the same fixed 56px grid as the CSS background. */
+(function(){
+  var canvas=document.querySelector('.rejilla-viva');if(!canvas)return;
+  var ctx=canvas.getContext('2d');if(!ctx)return;
+  var root=document.documentElement, reduced=matchMedia('(prefers-reduced-motion: reduce)'), frame=0, width=0, height=0, dpr=1;
+  var glints=Array.from({length:7},function(_,i){return {vertical:i%2===0,line:i*7+2,offset:i*137,speed:12+i*2,phase:i*.85};});
+  function disabled(){return document.hidden||reduced.matches||root.classList.contains('a11y-quieto')||root.classList.contains('a11y-contraste');}
+  function size(){width=innerWidth;height=innerHeight;dpr=window.devicePixelRatio||1;canvas.width=Math.round(width*dpr);canvas.height=Math.round(height*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);}
+  function draw(ms){
+    frame=0;if(disabled())return;
+    ctx.clearRect(0,0,width,height);
+    var light=root.classList.contains('a11y-claro');
+    glints.forEach(function(g,i){
+      var along=g.vertical?height:width, across=g.vertical?width:height;
+      var pos=(g.offset+ms/1000*g.speed)%(along+100)-50, fixed=(g.line%Math.max(1,Math.ceil(across/56)))*56;
+      var alpha=(.25+.65*(.5+.5*Math.sin(ms/1500+g.phase)));
+      var color=light?(i%2?'124,58,237':'194,65,12'):(i%2?'183,140,255':'46,211,221');
+      var x=g.vertical?fixed:pos,y=g.vertical?pos:fixed;
+      var grad=ctx.createLinearGradient(x,y,g.vertical?x:x+48,g.vertical?y+48:y);
+      grad.addColorStop(0,'rgba('+color+',0)');grad.addColorStop(.5,'rgba('+color+','+alpha+')');grad.addColorStop(1,'rgba('+color+',0)');
+      ctx.strokeStyle=grad;ctx.lineWidth=2;ctx.shadowColor='rgba('+color+','+alpha+')';ctx.shadowBlur=12;
+      ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(g.vertical?x:x+48,g.vertical?y+48:y);ctx.stroke();
+    });
+    ctx.shadowBlur=0;frame=requestAnimationFrame(draw);
+  }
+  function sync(){if(disabled()){if(frame)cancelAnimationFrame(frame);frame=0;ctx.clearRect(0,0,width,height);}else if(!frame){size();frame=requestAnimationFrame(draw);}}
+  addEventListener('resize',function(){if(!disabled())size();});
+  document.addEventListener('visibilitychange',sync);reduced.addEventListener('change',sync);
+  new MutationObserver(sync).observe(root,{attributes:true,attributeFilter:['class']});sync();
+})();
+
+/* Detect pointer passes geometrically, including numbers behind their headings. */
+(function(){
+  var root=document.documentElement, reduced=matchMedia('(prefers-reduced-motion: reduce)');
+  var titles=[].slice.call(document.querySelectorAll('.demo-section-title'));
+  if('IntersectionObserver' in window){var observer=new IntersectionObserver(function(entries){entries.forEach(function(e){if(e.isIntersecting){e.target.classList.add('visible');observer.unobserve(e.target);}});},{threshold:.1});titles.forEach(function(t){observer.observe(t);});}
+  else titles.forEach(function(t){t.classList.add('visible');});
+  document.addEventListener('pointermove',function(e){
+    var off=reduced.matches||root.classList.contains('a11y-quieto')||root.classList.contains('a11y-contraste');
+    titles.forEach(function(t){var n=t.querySelector('.sec-num'),r=n.getBoundingClientRect();n.classList.toggle('brilla',!off&&e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom);});
+  },{passive:true});
+})();

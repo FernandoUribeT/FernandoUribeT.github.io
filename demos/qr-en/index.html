@@ -111,13 +111,19 @@ html.a11y-quieto *,html.a11y-quieto *::before,html.a11y-quieto *::after{animatio
 </head>
 <body>
 <div class="atmos" aria-hidden="true"><i></i><i></i><i></i></div>
+<canvas class="rejilla-viva" aria-hidden="true"></canvas>
 <nav class="top" aria-label="Main"><div class="wrap nav"><a class="brand" href="/en/">FUT<i aria-hidden="true"></i></a><ul><li><a href="#notas">How it works</a></li></ul><div class="demo-tools"><a class="lang demo-language" href="/demos/qr/" lang="es" hreflang="es">Español</a></div></div></nav>
 <div class="wrap">
   <header>
+    <div class="demo-hero-copy"><div class="demo-section-title"><span class="sec-num" aria-hidden="true">01</span><span class="demo-section-label">Demo</span></div>
+    <div class="demo-pill">Live demo</div>
     <h1>Fleet QR identifiers</h1>
     <p class="sub">Interactive demo · encoder written from scratch</p>
     <p class="intro">A recreation of the QR identifier system I standardised for trucks and trailers in a production transport platform. The QR on this page comes from no library: the whole encoder — byte mode, Reed&ndash;Solomon correction over GF(256), block interleaving, all eight masks and their penalty function — is written by hand in this file&rsquo;s JavaScript.</p>
     <p class="hint"><b>Change the content, scratch the QR, explore its construction or download the label.</b> The verdict on the right is not a simulation: it counts how many codewords the logo actually damages and compares them against each block&rsquo;s real correction budget.</p>
+
+    </div>
+    <div class="demo-figures"><div class="demo-figure"><span class="demo-figure-value">1–10</span><span class="demo-figure-label">versions</span></div><div class="demo-figure"><span class="demo-figure-value">4</span><span class="demo-figure-label">levels · L M Q H</span></div><div class="demo-figure"><span class="demo-figure-value">8</span><span class="demo-figure-label">masks</span></div><div class="demo-figure"><span class="demo-figure-value">0</span><span class="demo-figure-label">libraries</span></div></div>
   </header>
 
   <div class="layout">
@@ -202,7 +208,7 @@ TYPE:TRACTOR</textarea>
   </div>
 
   <section class="notas" id="notas">
-    <h2>How it works, and why it is built this way</h2>
+    <div class="demo-section-title"><span class="sec-num" aria-hidden="true">02</span><h2>How it works, and why it is built this way</h2></div>
 
     <div class="nota">
       <h3>The payload matters more than the code</h3>

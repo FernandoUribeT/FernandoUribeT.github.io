@@ -161,15 +161,21 @@ html.a11y-quieto *,html.a11y-quieto *::before,html.a11y-quieto *::after{animatio
 </head>
 <body>
 <div class="atmos" aria-hidden="true"><i></i><i></i><i></i></div>
+<canvas class="rejilla-viva" aria-hidden="true"></canvas>
 
 <nav class="top" aria-label="Principal"><div class="wrap nav"><a class="brand" href="/">FUT<i aria-hidden="true"></i></a><ul><li><a href="#reglas">Cómo funciona</a></li></ul><div class="demo-tools"><a class="lang demo-language" href="/demos/calendar/" lang="en" hreflang="en">English</a></div></div></nav>
 
 <div class="wrap">
   <header>
+    <div class="demo-hero-copy"><div class="demo-section-title"><span class="sec-num" aria-hidden="true">01</span><span class="demo-section-label">Demo</span></div>
+    <div class="demo-pill">Demo en vivo</div>
     <h1>Calendario de asignación de viajes</h1>
     <p class="sub">Demo interactivo · JavaScript sin librerías</p>
     <p class="intro">Recreación del módulo de programación que desarrollé para un sistema de transporte en producción. El original es código privado de cliente, así que este lo escribí desde cero, con datos inventados, para que se pueda tocar.</p>
     <div class="hint"><b>Arrastra</b> un evento a otro día para reprogramarlo; un clic sin movimiento abre su información. Crea viajes, consulta choques, cambia a la vista por unidad o exporta los viajes filtrados.</div>
+
+    </div>
+    <div class="demo-figures"><div class="demo-figure"><span class="demo-figure-value">9</span><span class="demo-figure-label">eventos iniciales</span></div><div class="demo-figure"><span class="demo-figure-value">4</span><span class="demo-figure-label">tipos de evento</span></div><div class="demo-figure"><span class="demo-figure-value">4</span><span class="demo-figure-label">unidades</span></div><div class="demo-figure"><span class="demo-figure-value">3</span><span class="demo-figure-label">operadores</span></div></div>
   </header>
 
   <div class="layout">
@@ -195,7 +201,7 @@ html.a11y-quieto *,html.a11y-quieto *::before,html.a11y-quieto *::after{animatio
     </div>
 
     <div class="panel" id="reglas">
-      <div class="pbar"><h2>Reglas que aplica esta demo</h2></div>
+      <div class="pbar demo-section-title"><span class="sec-num" aria-hidden="true">02</span><h2>Reglas que aplica esta demo</h2></div>
       <div class="rules"><ul>
         <li>Un viaje <b>no puede moverse a una fecha pasada</b>; el intento se rechaza y el evento permanece en su día.</li>
         <li>El arrastre usa <code>Pointer Events</code> y funciona con mouse o dedo. Un movimiento mayor a 4 píxeles se interpreta como arrastre.</li>

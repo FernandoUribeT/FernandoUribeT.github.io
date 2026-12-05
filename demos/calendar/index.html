@@ -161,15 +161,21 @@ html.a11y-quieto *,html.a11y-quieto *::before,html.a11y-quieto *::after{animatio
 </head>
 <body>
 <div class="atmos" aria-hidden="true"><i></i><i></i><i></i></div>
+<canvas class="rejilla-viva" aria-hidden="true"></canvas>
 
 <nav class="top" aria-label="Main"><div class="wrap nav"><a class="brand" href="/en/">FUT<i aria-hidden="true"></i></a><ul><li><a href="#reglas">How it works</a></li></ul><div class="demo-tools"><a class="lang demo-language" href="/demos/calendario/" lang="es" hreflang="es">Español</a></div></div></nav>
 
 <div class="wrap">
   <header>
+    <div class="demo-hero-copy"><div class="demo-section-title"><span class="sec-num" aria-hidden="true">01</span><span class="demo-section-label">Demo</span></div>
+    <div class="demo-pill">Live demo</div>
     <h1>Trip scheduling calendar</h1>
     <p class="sub">Interactive demo · vanilla JavaScript, no libraries</p>
     <p class="intro">A recreation of the scheduling module I built for a transportation system in production. The original is private client code, so I wrote this one from scratch, with made-up data, so it can actually be used.</p>
     <div class="hint"><b>Drag</b> an event to another day to reschedule it; a click without movement opens its details. Create trips, check conflicts, switch to the unit view, or export filtered trips.</div>
+
+    </div>
+    <div class="demo-figures"><div class="demo-figure"><span class="demo-figure-value">9</span><span class="demo-figure-label">initial events</span></div><div class="demo-figure"><span class="demo-figure-value">4</span><span class="demo-figure-label">event types</span></div><div class="demo-figure"><span class="demo-figure-value">4</span><span class="demo-figure-label">units</span></div><div class="demo-figure"><span class="demo-figure-value">3</span><span class="demo-figure-label">drivers</span></div></div>
   </header>
 
   <div class="layout">
@@ -195,7 +201,7 @@ html.a11y-quieto *,html.a11y-quieto *::before,html.a11y-quieto *::after{animatio
     </div>
 
     <div class="panel" id="reglas">
-      <div class="pbar"><h2>Rules this demo enforces</h2></div>
+      <div class="pbar demo-section-title"><span class="sec-num" aria-hidden="true">02</span><h2>Rules this demo enforces</h2></div>
       <div class="rules"><ul>
         <li>A trip <b>cannot be moved to a past date</b>; the attempt is rejected and the event stays on its original day.</li>
         <li>Dragging uses <code>Pointer Events</code> and works with a mouse or touch. Movement greater than 4 pixels counts as a drag.</li>

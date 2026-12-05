@@ -101,9 +101,12 @@ html.a11y-quieto *,html.a11y-quieto *::before,html.a11y-quieto *::after{animatio
 </head>
 <body>
 <div class="atmos" aria-hidden="true"><i></i><i></i><i></i></div>
+<canvas class="rejilla-viva" aria-hidden="true"></canvas>
 <nav class="top" aria-label="Principal"><div class="wrap nav"><a class="brand" href="/">FUT<i aria-hidden="true"></i></a><ul><li><a href="#notas">Cómo funciona</a></li></ul><div class="demo-tools"><a class="lang demo-language" href="/demos/records/" lang="en" hreflang="en">English</a></div></div></nav>
 <div class="wrap">
   <header>
+    <div class="demo-hero-copy"><div class="demo-section-title"><span class="sec-num" aria-hidden="true">01</span><span class="demo-section-label">Demo</span></div>
+    <div class="demo-pill">Demo en vivo</div>
     <h1>Validación de expedientes con OCR</h1>
     <p class="sub">Demo interactivo · clasificación y validación cruzada</p>
     <p class="intro">Recreación del subsistema de expedientes digitales que desarrollé para un sistema de transporte en producción. Un proveedor sube sus documentos y el sistema extrae el texto, decide de qué documento se trata y valida que efectivamente le pertenezca.</p>
@@ -112,6 +115,9 @@ html.a11y-quieto *,html.a11y-quieto *::before,html.a11y-quieto *::after{animatio
       <button id="m-ing">Validación ingenua<small>la que se colaba</small></button>
       <button id="m-end" class="on">Validación endurecida<small>la que implementé</small></button>
     </div>
+
+    </div>
+    <div class="demo-figures"><div class="demo-figure"><span class="demo-figure-value">9</span><span class="demo-figure-label">documentos</span></div><div class="demo-figure"><span class="demo-figure-value">2</span><span class="demo-figure-label">validaciones</span></div><div class="demo-figure"><span class="demo-figure-value">3</span><span class="demo-figure-label">defectos reales de producción</span></div></div>
   </header>
 
   <div class="layout">
@@ -131,7 +137,7 @@ html.a11y-quieto *,html.a11y-quieto *::before,html.a11y-quieto *::after{animatio
 
 <section class="panel comparison"><div class="table-scroll" tabindex="0"><table><caption>Validación ingenua frente a endurecida — el comprobante debe tener como máximo tres meses</caption><thead><tr><th scope="col">Documento</th><th scope="col">Ingenua</th><th scope="col">Endurecida</th><th scope="col">Comparación</th></tr></thead><tbody id="comparison-body"></tbody></table></div></section>
   <div class="panel notas" id="notas">
-    <div class="pbar"><h2>Qué aprendí construyendo esto</h2></div>
+    <div class="pbar demo-section-title"><span class="sec-num" aria-hidden="true">02</span><h2>Qué aprendí construyendo esto</h2></div>
     <ul>
       <li><b>Que un documento contenga un dato no significa que sea ese documento.</b> Un acta de nacimiento trae la CURP impresa, y el clasificador ingenuo la tomaba por un documento de CURP. La clasificación se hace por <b>marcadores propios del documento</b>, no por los campos que aparecen dentro.</li>
       <li><b>Un documento válido puede no ser tuyo.</b> Una INE auténtica de otra persona pasa cualquier validación de formato. Por eso la <b>validación cruzada</b> compara los datos extraídos contra los del contribuyente antes de aceptar.</li>

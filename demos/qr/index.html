@@ -111,13 +111,19 @@ html.a11y-quieto *,html.a11y-quieto *::before,html.a11y-quieto *::after{animatio
 </head>
 <body>
 <div class="atmos" aria-hidden="true"><i></i><i></i><i></i></div>
+<canvas class="rejilla-viva" aria-hidden="true"></canvas>
 <nav class="top" aria-label="Principal"><div class="wrap nav"><a class="brand" href="/">FUT<i aria-hidden="true"></i></a><ul><li><a href="#notas">Cómo funciona</a></li></ul><div class="demo-tools"><a class="lang demo-language" href="/demos/qr-en/" lang="en" hreflang="en">English</a></div></div></nav>
 <div class="wrap">
   <header>
+    <div class="demo-hero-copy"><div class="demo-section-title"><span class="sec-num" aria-hidden="true">01</span><span class="demo-section-label">Demo</span></div>
+    <div class="demo-pill">Demo en vivo</div>
     <h1>Identificador QR de unidades</h1>
     <p class="sub">Demo interactivo · codificador escrito desde cero</p>
     <p class="intro">Recreación del sistema de identificadores QR que estandaricé para camiones y equipos de arrastre en un sistema de transporte en producción. El QR de esta página no viene de ninguna librería: el codificador completo —modo byte, corrección Reed–Solomon sobre GF(256), entrelazado de bloques, las ocho máscaras y su función de penalización— está escrito a mano en el JavaScript de este archivo.</p>
     <p class="hint"><b>Cambia el contenido, raya el QR, explora su construcción o descarga la etiqueta.</b> El veredicto de la derecha no es una simulación: cuenta cuántas palabras de código tapa el logo y las compara contra el presupuesto real de corrección de cada bloque.</p>
+
+    </div>
+    <div class="demo-figures"><div class="demo-figure"><span class="demo-figure-value">1–10</span><span class="demo-figure-label">versiones</span></div><div class="demo-figure"><span class="demo-figure-value">4</span><span class="demo-figure-label">niveles · L M Q H</span></div><div class="demo-figure"><span class="demo-figure-value">8</span><span class="demo-figure-label">máscaras</span></div><div class="demo-figure"><span class="demo-figure-value">0</span><span class="demo-figure-label">librerías</span></div></div>
   </header>
 
   <div class="layout">
@@ -202,7 +208,7 @@ TIPO:TRACTOCAMION</textarea>
   </div>
 
   <section class="notas" id="notas">
-    <h2>Cómo funciona y por qué está hecho así</h2>
+    <div class="demo-section-title"><span class="sec-num" aria-hidden="true">02</span><h2>Cómo funciona y por qué está hecho así</h2></div>
 
     <div class="nota">
       <h3>El contenido pesa más que el código</h3>

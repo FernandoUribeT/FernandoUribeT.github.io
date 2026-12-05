@@ -115,9 +115,12 @@ body{background:#fff!important;color:#000!important;padding:0}
 </head>
 <body>
 <div class="atmos" aria-hidden="true"><i></i><i></i><i></i></div>
+<canvas class="rejilla-viva" aria-hidden="true"></canvas>
 <nav class="top" aria-label="Main"><div class="wrap nav"><a class="brand" href="/en/">FUT<i aria-hidden="true"></i></a><ul><li><a href="#notas">How it works</a></li></ul><div class="demo-tools"><a class="lang demo-language" href="/demos/revision/" lang="es" hreflang="es">Español</a></div></div></nav>
 <div class="wrap">
   <header>
+    <div class="demo-hero-copy"><div class="demo-section-title"><span class="sec-num" aria-hidden="true">01</span><span class="demo-section-label">Demo</span></div>
+    <div class="demo-pill">Live demo</div>
     <h1>Vehicle inspection with signature and lockout</h1>
     <p class="sub">Interactive demo · a module I am the sole author of</p>
     <p class="intro">A recreation of the vehicle inspection module I built for a transportation system in production. The driver checks the unit item by item, signs, and if a critical fault appears the unit locks itself: it does not depend on someone remembering to report it.</p>
@@ -127,6 +130,9 @@ body{background:#fff!important;color:#000!important;padding:0}
       <span class="luz"></span>
       <div><span class="et" id="est-t">Not started</span><span id="est-d">Unit 03BD5B · Fleet no. TF13 — the inspection has not started.</span></div>
     </div>
+
+    </div>
+    <div class="demo-figures"><div class="demo-figure"><span class="demo-figure-value">15</span><span class="demo-figure-label">checkpoints</span></div><div class="demo-figure"><span class="demo-figure-value">8</span><span class="demo-figure-label">critical</span></div><div class="demo-figure"><span class="demo-figure-value">2</span><span class="demo-figure-label">signatures</span></div></div>
   </header>
 
   <div class="layout">
@@ -153,7 +159,7 @@ body{background:#fff!important;color:#000!important;padding:0}
 
 <section class="panel extra" id="liberacion" hidden><div class="pbar"><h2>Supervisor authorization</h2></div><div class="extra-body"><p>Repair each critical fault and add a short note.</p><div id="reparaciones"></div><label for="supervisor">Supervisor name</label><input id="supervisor" type="text" maxlength="100"><p id="firma-supervisor-ayuda">Supervisor signature: a mouse, touch, or other pointer is required.</p><canvas id="firma-supervisor" width="560" height="260" tabindex="0" aria-label="Supervisor signature: a mouse, touch, or other pointer is required." aria-describedby="firma-supervisor-ayuda"></canvas><button class="mini" type="button" id="borrar-supervisor">Clear signature</button><button class="cerrar" type="button" id="autorizar">Authorize release</button><p id="aviso-liberacion" aria-live="polite"></p></div></section>
   <div class="panel notas" id="notas">
-    <div class="pbar"><h2>Design decisions</h2></div>
+    <div class="pbar demo-section-title"><span class="sec-num" aria-hidden="true">02</span><h2>Design decisions</h2></div>
     <ul>
       <li><b>The lockout is automatic, not a user action.</b> Nobody decides whether a unit with failing brakes goes on the road: the policy applies itself the moment the fault is marked. Undoing it is not optional either — the unit is only released when the critical item is cleared.</li>
       <li><b>An incomplete or unsigned inspection cannot be closed.</b> A half-done inspection saved as complete is worse than no inspection at all, because it creates false confidence.</li>

@@ -115,9 +115,12 @@ body{background:#fff!important;color:#000!important;padding:0}
 </head>
 <body>
 <div class="atmos" aria-hidden="true"><i></i><i></i><i></i></div>
+<canvas class="rejilla-viva" aria-hidden="true"></canvas>
 <nav class="top" aria-label="Principal"><div class="wrap nav"><a class="brand" href="/">FUT<i aria-hidden="true"></i></a><ul><li><a href="#notas">Cómo funciona</a></li></ul><div class="demo-tools"><a class="lang demo-language" href="/demos/inspection/" lang="en" hreflang="en">English</a></div></div></nav>
 <div class="wrap">
   <header>
+    <div class="demo-hero-copy"><div class="demo-section-title"><span class="sec-num" aria-hidden="true">01</span><span class="demo-section-label">Demo</span></div>
+    <div class="demo-pill">Demo en vivo</div>
     <h1>Revisión vehicular con firma y bloqueo</h1>
     <p class="sub">Demo interactivo · módulo del que soy autor único</p>
     <p class="intro">Recreación del módulo de revisión vehicular que desarrollé para un sistema de transporte en producción. El operador revisa la unidad punto por punto, firma, y si aparece una falla crítica la unidad se bloquea sola: no depende de que alguien se acuerde de reportarla.</p>
@@ -127,6 +130,9 @@ body{background:#fff!important;color:#000!important;padding:0}
       <span class="luz"></span>
       <div><span class="et" id="est-t">Sin revisar</span><span id="est-d">Unidad 03BD5B · Económico TF13 — la revisión no ha comenzado.</span></div>
     </div>
+
+    </div>
+    <div class="demo-figures"><div class="demo-figure"><span class="demo-figure-value">15</span><span class="demo-figure-label">puntos</span></div><div class="demo-figure"><span class="demo-figure-value">8</span><span class="demo-figure-label">críticos</span></div><div class="demo-figure"><span class="demo-figure-value">2</span><span class="demo-figure-label">firmas</span></div></div>
   </header>
 
   <div class="layout">
@@ -153,7 +159,7 @@ body{background:#fff!important;color:#000!important;padding:0}
 
 <section class="panel extra" id="liberacion" hidden><div class="pbar"><h2>Autorización de supervisor</h2></div><div class="extra-body"><p>Registra la reparación y una nota breve para cada falla crítica.</p><div id="reparaciones"></div><label for="supervisor">Nombre del supervisor</label><input id="supervisor" type="text" maxlength="100"><p id="firma-supervisor-ayuda">Firma del supervisor: se requiere ratón, pantalla táctil u otro puntero.</p><canvas id="firma-supervisor" width="560" height="260" tabindex="0" aria-label="Firma del supervisor: se requiere ratón, pantalla táctil u otro puntero." aria-describedby="firma-supervisor-ayuda"></canvas><button class="mini" type="button" id="borrar-supervisor">Borrar firma</button><button class="cerrar" type="button" id="autorizar">Autorizar liberación</button><p id="aviso-liberacion" aria-live="polite"></p></div></section>
   <div class="panel notas" id="notas">
-    <div class="pbar"><h2>Decisiones de diseño</h2></div>
+    <div class="pbar demo-section-title"><span class="sec-num" aria-hidden="true">02</span><h2>Decisiones de diseño</h2></div>
     <ul>
       <li><b>El bloqueo es automático, no una acción del usuario.</b> Nadie decide si una unidad con los frenos fallando sale a carretera: la política se aplica sola al marcar la falla. Quitarla tampoco es opcional — la unidad sólo se libera cuando el punto crítico se corrige.</li>
       <li><b>No se puede cerrar una revisión incompleta ni sin firma.</b> Una revisión a medias que se guarda como terminada es peor que ninguna revisión, porque genera confianza falsa.</li>
