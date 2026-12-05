@@ -327,10 +327,10 @@ html.a11y-claro .stack-term .ok{color:#15803d}
 /* Floating cards (L51): under the cursor a card lifts 3px and then floats on its own with a slow, subtle drift
    (at most 3px and a quarter degree), whatever the cursor does; it never tilts after the cursor. */
 /* Border light (L52, like the original site): under the cursor a light with a tail runs around the card's own 1px
-   border, a conic layer clipped to the border box; it turns while the card floats. */
+   border, a conic layer clipped to the border box; it turns while the card floats. The turn itself is driven from
+   js/sitio.js (vuelta) at a constant speed along the perimeter, so it does not rush through the corners. */
 @property --giro{syntax:'<angle>';inherits:false;initial-value:0deg}
-@keyframes luz-borde{from{--giro:0deg}to{--giro:360deg}}
-.card.encima:not(#_){border-color:transparent;background:linear-gradient(180deg,var(--relieve-filo),transparent 38%) padding-box,var(--surface) padding-box,linear-gradient(var(--bg),var(--bg)) padding-box,conic-gradient(from var(--giro),var(--line) 0deg 260deg,var(--a1,#2ed3dd) 320deg,var(--a2,#b78cff) 350deg,var(--line) 360deg) border-box;animation:flota 4.5s ease-in-out infinite,luz-borde 4s linear infinite}
+.card.encima:not(#_){border-color:transparent;background:linear-gradient(180deg,var(--relieve-filo),transparent 38%) padding-box,var(--surface) padding-box,linear-gradient(var(--bg),var(--bg)) padding-box,conic-gradient(from var(--giro),var(--line) 0deg 260deg,var(--a1,#2ed3dd) 320deg,var(--a2,#b78cff) 350deg,var(--line) 360deg) border-box;animation:flota 4.5s ease-in-out infinite}
 html.a11y-contraste .card.encima:not(#_){border-color:var(--line);background:var(--surface)}
 @keyframes flota{0%,100%{translate:0px 0px;rotate:0deg}25%{translate:1.5px -2px;rotate:.25deg}50%{translate:0px -3px;rotate:0deg}75%{translate:-1.5px -1.5px;rotate:-.25deg}}
 @media (prefers-reduced-motion:reduce){.card.encima{animation:none}}html.a11y-quieto .card.encima{animation:none}

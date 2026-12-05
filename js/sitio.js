@@ -227,7 +227,26 @@ function avanceCapitulo(n){
   var R=document.documentElement, fine=matchMedia('(pointer: fine)'), reduced=matchMedia('(prefers-reduced-motion: reduce)'), x=0, y=0, pend=false, lit=[];
   var ALCANCE=parseFloat(getComputedStyle(R).getPropertyValue('--linterna-alcance'))||420; /* same knob as the inner glow in css/sitio.css */
   function apagada(){return !fine.matches||reduced.matches||R.classList.contains('a11y-quieto')||R.classList.contains('a11y-contraste');}
-  function suelta(c){c.classList.remove('encima');}
+  /* Border light turn (L53): the conic light is driven by angle, which would rush through the corners of a wide card.
+     Keyframes are 48 points spaced evenly along the perimeter (each one's angle from the centre), so the light runs
+     around the border at a constant VEL_LUZ px/s. */
+  var VEL_LUZ=350;
+  function vuelta(c){
+    if(c._vuelta||!c.animate)return;
+    var r=c.getBoundingClientRect(), w=r.width, h=r.height, per=2*(w+h), N=48, kf=[];
+    for(var i=0;i<=N;i++){
+      var s=i/N*per, px, py;
+      if(s<w/2){px=s;py=-h/2;}
+      else if(s<w/2+h){px=w/2;py=-h/2+(s-w/2);}
+      else if(s<w*1.5+h){px=w/2-(s-w/2-h);py=h/2;}
+      else if(s<w*1.5+2*h){px=-w/2;py=h/2-(s-w*1.5-h);}
+      else{px=-w/2+(s-w*1.5-2*h);py=-h/2;}
+      var a=Math.atan2(px,-py)*180/Math.PI; if(a<0)a+=360; if(i===N)a=360;
+      kf.push({'--giro':a.toFixed(2)+'deg',offset:i/N});
+    }
+    try{c._vuelta=c.animate(kf,{duration:per/VEL_LUZ*1000,iterations:Infinity});}catch(e){}
+  }
+  function suelta(c){c.classList.remove('encima');if(c._vuelta){c._vuelta.cancel();c._vuelta=null;}}
   function apaga(c){c.style.removeProperty('--mx');c.style.removeProperty('--my');c.classList.remove('luz');suelta(c);}
   function pinta(){
     pend=false;
@@ -237,7 +256,7 @@ function avanceCapitulo(n){
       var r=rects[i];
       var cerca=x>r.left-ALCANCE&&x<r.right+ALCANCE&&y>r.top-ALCANCE&&y<r.bottom+ALCANCE&&r.bottom>0&&r.top<innerHeight;
       if(cerca){c.style.setProperty('--mx',(x-r.left)+'px');c.style.setProperty('--my',(y-r.top)+'px');c.classList.add('luz');now.push(c);
-        if(x>=r.left&&x<=r.right&&y>=r.top&&y<=r.bottom)c.classList.add('encima');
+        if(x>=r.left&&x<=r.right&&y>=r.top&&y<=r.bottom){c.classList.add('encima');vuelta(c);}
         else suelta(c);}
     });
     lit.forEach(function(c){if(now.indexOf(c)<0)apaga(c);});
