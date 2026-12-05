@@ -647,6 +647,6 @@ test('L64: el fondo es la pista del usuario («Warm Sustained Tone») como loop 
   assert.doesNotMatch(html + en, /<audio\b/);
   // soft, with its own fade in and out
   // L66: back on, at 15% of the previous 0.25
-  assert.match(sonido, /VOL_FONDO=0\.0375;/);
+  assert.match(sonido, /VOL_FONDO=0\.025;/); // L67: 10% of the original 0.25
   assert.match(sonido, /fondoGain\.gain\.linearRampToValueAtTime\(VOL_FONDO,t\+3\)/);
 });

@@ -11,7 +11,7 @@
   var btn=document.getElementById('sonidoBtn'); if(!btn)return;
   var R=document.documentElement, en=R.lang==='en';
   var TXT=en?{on:'Turn sound on',off:'Turn sound off'}:{on:'Activar sonido',off:'Desactivar sonido'};
-  var VOL_TONO=0.004, VOL_FONDO=0.0375; /* L65: tones at 10% of 0.04; L66: background at 15% of 0.25 */
+  var VOL_TONO=0.004, VOL_FONDO=0.025; /* L65: tones at 10% of 0.04; L67: background at 10% of 0.25 */
   var PENTA=[523.25,587.33,659.25,783.99,880,1046.5,1174.66,1318.51]; /* C major pentatonic, C5 to E6 */
   var ctx=null, master=null, salida=null, activo=false, ultimo=0;
   var fondoBuf=null, fondoSrc=null, fondoGain=null, cargando=false;
