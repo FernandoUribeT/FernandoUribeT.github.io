@@ -248,8 +248,8 @@ test('S13: el índice cambia cuando el número siguiente llega a su sitio y el r
   assert.match(rail, /setAttribute\('aria-current','true'\)/);
   assert.match(rail, /removeAttribute\('aria-current'\)/);
   const fill = js.match(/\/\* Chapter numbers fill:[\s\S]*?\n\}\)\(\);/)?.[0] || '';
-  assert.match(fill, /lineaCapitulo\(\)/);
-  assert.match(fill, /\(vh\*0\.6-r\.top\)\/Math\.max\(r\.height\+vh\*0\.6-l,1\)/);
+  // L44 supersedes the fill end: it now reaches 100% when the sticky number tops out (see L44), before the switch.
+  assert.match(fill, /fin=top\+n\.offsetHeight\+pb/);
   assert.doesNotMatch(js, /rootMargin:'-15% 0px -55% 0px'/);
 });
 
@@ -547,4 +547,10 @@ test('L42: en modo claro las terminales tienen el mismo fondo que las demás tar
 });
 test('L43: en pantallas de móvil (número no fijo) los números de capítulo se muestran llenos desde el inicio', () => {
   assert.match(css, /@media\(max-width:900px\)\{\.chapter-number\{background-size:100% 100%!important\}\}/);
+});
+test('L44: en laptop en adelante el número del capítulo llega al 100% justo cuando topa (deja de ser fijo)', () => {
+  const block = js.match(/\/\* Chapter numbers fill:[\s\S]*?\n\}\)\(\);/)?.[0] || '';
+  // the end point is where sticky stops: its sticky top + its own height + the chapter's bottom padding
+  assert.match(block, /fin=top\+n\.offsetHeight\+pb/);
+  assert.match(block, /p=\(vh\*0\.6-r\.top\)\/Math\.max\(r\.height\+vh\*0\.6-fin,1\)/);
 });

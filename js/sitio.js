@@ -157,11 +157,14 @@ function lineaCapitulo(){var n=document.querySelector('.chapter-number');if(!n)r
   function pinta(){
     pend=false;
     if(quieto()){nums.forEach(function(n){n.style.removeProperty('--p');});return;}
-    var vh=innerHeight, l=lineaCapitulo();
+    var vh=innerHeight;
     nums.forEach(function(n){
-      /* starts when the chapter crosses 60% of the viewport, reaches 100% when it leaves the shared line */
+      /* starts when the chapter crosses 60% of the viewport, reaches 100% exactly when the sticky number tops out
+         (the chapter's bottom reaches the number's bottom and it stops moving) */
       var r=n.parentElement.getBoundingClientRect();
-      var p=(vh*0.6-r.top)/Math.max(r.height+vh*0.6-l,1);
+      var top=parseFloat(getComputedStyle(n).top)||0, pb=parseFloat(getComputedStyle(n.parentElement).paddingBottom)||0;
+      var fin=top+n.offsetHeight+pb;
+      var p=(vh*0.6-r.top)/Math.max(r.height+vh*0.6-fin,1);
       n.style.setProperty('--p',Math.min(1,Math.max(0,p)).toFixed(3));
     });
   }
