@@ -92,7 +92,7 @@ section.notas h2{font-size:20px;letter-spacing:-.01em}
 .nota h3{font-size:15px;margin-bottom:6px}
 .nota p{color:var(--fg-dim);font-size:14px}
 .nota p+p{margin-top:8px}
-.nota code{font:12.5px var(--mono);background:var(--bg-2);border:1px solid var(--line);border-radius:5px;padding:1px 5px;color:var(--accent)}
+.paso-texto code{font:12.5px var(--mono);background:var(--bg-2);border:1px solid var(--line);border-radius:5px;padding:1px 5px;color:var(--accent)}
 footer{margin-top:40px;padding-top:20px;border-top:1px solid var(--line);color:var(--fg-faint);font-size:13px;max-width:74ch}
 .mimebox{display:grid;gap:10px;padding:14px 16px;border-top:1px solid var(--line)}
 
@@ -210,33 +210,50 @@ TYPE:TRACTOR</textarea>
   <section class="notas" id="notas">
     <div class="demo-section-title"><span class="sec-num" aria-hidden="true">02</span><h2>How it works, and why it is built this way</h2></div>
 
-    <div class="nota">
+    <div class="como">
+    <article class="paso-como">
+      <div class="paso-texto">
       <h3>The payload matters more than the code</h3>
       <p>The first version stored a URL: you scanned the unit and the phone opened a page in the system. It looked fine in the office. It did not in the yard, where the signal is poor or absent, and the driver was left staring at a blank screen waiting for a page to load.</p>
       <p>I changed the payload to plain text. The unit&rsquo;s data travels inside the code itself, so the scanner shows it the instant it reads it, without asking anything of the network. Try the <b>Plain text / A URL</b> switch and watch the green screen: it is the difference between reading the unit and reading an address you still have to go and fetch.</p>
-    </div>
+      </div>
+      <figure class="paso-clip"><video data-clip="/video/como/qr-en/1" poster="/video/como/qr-en/1.webp" muted loop playsinline preload="none" aria-label="Switch between plain text and a URL in the QR"></video></figure>
+    </article>
 
-    <div class="nota">
+    <article class="paso-como">
+      <div class="paso-texto">
       <h3>The logo eats your error correction</h3>
       <p>A QR survives damage because it carries Reed&ndash;Solomon redundancy. Level <code>L</code> tolerates around 7% of the data being damaged; <code>H</code>, around 30%. Putting a logo on top is not decoration: it is deliberate damage, and it comes out of the same budget that is supposed to cover grime, a crease or a poor print run.</p>
       <p>That is why the verdict above does not guess. Every module the logo covers belongs to a specific codeword; the program reads the drawn canvas back, keeps only the modules that actually changed colour &mdash; a white module under a white part of the logo damages nothing &mdash; groups them by block and compares them against what that block can correct, which is half its correction codewords. Push the logo up with the level on <code>L</code> and you will see the exact point where it breaks.</p>
-    </div>
+      </div>
+      <figure class="paso-clip"><video data-clip="/video/como/qr-en/2" poster="/video/como/qr-en/2.webp" muted loop playsinline preload="none" aria-label="Change the logo and scratch the code to see the damage"></video></figure>
+    </article>
 
-    <div class="nota">
+    <article class="paso-como">
+      <div class="paso-texto">
       <h3>Resolution: a blurry module is a lost module</h3>
       <p>The labels are printed, laminated, and then live stuck to a truck. Generated at a few pixels per module, the logo came out pixelated and the module edges landed halfway between black and white; the scanner had to guess, and sometimes guessed wrong. Raising the output resolution was not a cosmetic detail: it gave the code back the margin it had already paid for in redundancy.</p>
-    </div>
+      </div>
+      <figure class="paso-clip"><video data-clip="/video/como/qr-en/3" poster="/video/como/qr-en/3.webp" muted loop playsinline preload="none" aria-label="Change the QR code resolution"></video></figure>
+    </article>
 
-    <div class="nota">
+    <article class="paso-como">
+      <div class="paso-texto">
       <h3>The bug where the logo lied about what it was</h3>
       <p>A client uploaded their <code>logo.png</code> and the labels started coming out with no logo and no visible error at all. The file was named <code>.png</code>, but inside it was a JPEG: someone had renamed the extension by hand.</p>
       <p>The code trusted the file extension to decide how to open it, so it called the PNG reader with JPEG data. It failed, and it failed silently, because the call was prefixed with PHP&rsquo;s <code>@</code> operator, which swallows the error. I switched it to <code>getimagesize()</code>, which inspects the file&rsquo;s real bytes instead of believing its name, applied the same detection across every component that generated downloads, and removed the suppressions that had kept the problem invisible. Try the two buttons under <b>The logo the client uploads</b>.</p>
-    </div>
+      </div>
+      <figure class="paso-clip"><video data-clip="/video/como/qr-en/4" poster="/video/como/qr-en/4.webp" muted loop playsinline preload="none" aria-label="Compare a real PNG logo with a renamed JPEG"></video></figure>
+    </article>
 
-    <div class="nota">
+    <article class="paso-como">
+      <div class="paso-texto">
       <h3>About the encoder</h3>
       <p>It is written from scratch for this demo, not copied from the client&rsquo;s system. It implements byte mode with UTF-8, versions 1 to 10, all four correction levels, Galois field GF(256) arithmetic for Reed&ndash;Solomon, block interleaving, all eight masks and the penalty function that picks the best one.</p>
       <p>I verified it before publishing: the output decodes correctly with <b>zxing-cpp</b>, the reference implementation behind phone scanners, and on payloads that fill the capacity exactly the matrix comes out <b>bit for bit identical</b> to that of an established library. A QR that does not scan would be the exact opposite of what this page claims to know how to do.</p>
+      </div>
+      <figure class="paso-clip"><video data-clip="/video/como/qr-en/5" poster="/video/como/qr-en/5.webp" muted loop playsinline preload="none" aria-label="Watch the QR being built step by step"></video></figure>
+    </article>
     </div>
   </section>
 

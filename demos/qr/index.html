@@ -92,7 +92,7 @@ section.notas h2{font-size:20px;letter-spacing:-.01em}
 .nota h3{font-size:15px;margin-bottom:6px}
 .nota p{color:var(--fg-dim);font-size:14px}
 .nota p+p{margin-top:8px}
-.nota code{font:12.5px var(--mono);background:var(--bg-2);border:1px solid var(--line);border-radius:5px;padding:1px 5px;color:var(--accent)}
+.paso-texto code{font:12.5px var(--mono);background:var(--bg-2);border:1px solid var(--line);border-radius:5px;padding:1px 5px;color:var(--accent)}
 footer{margin-top:40px;padding-top:20px;border-top:1px solid var(--line);color:var(--fg-faint);font-size:13px;max-width:74ch}
 .mimebox{display:grid;gap:10px;padding:14px 16px;border-top:1px solid var(--line)}
 
@@ -210,33 +210,50 @@ TIPO:TRACTOCAMION</textarea>
   <section class="notas" id="notas">
     <div class="demo-section-title"><span class="sec-num" aria-hidden="true">02</span><h2>Cómo funciona y por qué está hecho así</h2></div>
 
-    <div class="nota">
+    <div class="como">
+    <article class="paso-como">
+      <div class="paso-texto">
       <h3>El contenido pesa más que el código</h3>
       <p>La primera versión guardaba una URL: escaneabas la unidad y el teléfono abría una página del sistema. Se veía bien en la oficina. En el patio no: ahí la señal es mala o no hay, y el operador se quedaba viendo una pantalla en blanco esperando que cargara.</p>
       <p>Cambié la carga útil a texto plano. Los datos de la unidad viajan dentro del propio código, así que el escáner los muestra en el instante en que lo lee, sin pedirle nada a la red. Prueba el interruptor <b>Texto plano / Una URL</b> y mira la pantalla verde: es la diferencia entre leer la unidad y leer una dirección que todavía tienes que ir a buscar.</p>
-    </div>
+      </div>
+      <figure class="paso-clip"><video data-clip="/video/como/qr/1" poster="/video/como/qr/1.webp" muted loop playsinline preload="none" aria-label="Cambiar entre texto plano y URL en el QR"></video></figure>
+    </article>
 
-    <div class="nota">
+    <article class="paso-como">
+      <div class="paso-texto">
       <h3>El logo se come la corrección de errores</h3>
       <p>Un QR aguanta daño porque lleva redundancia Reed–Solomon. El nivel <code>L</code> tolera cerca del 7% de los datos dañados; el <code>H</code>, cerca del 30%. Poner un logo encima no es decoración: es daño deliberado, y sale del mismo presupuesto que debería cubrir la mugre, un doblez o una impresión pobre.</p>
       <p>Por eso el veredicto de arriba no adivina. Cada módulo que tapa el logo pertenece a una palabra de código concreta; el programa vuelve a leer el lienzo ya dibujado, se queda solo con los módulos que de verdad cambiaron de color —un módulo blanco bajo una zona blanca del logo no daña nada—, los agrupa por bloque y compara contra lo que ese bloque puede corregir, que es la mitad de sus palabras de corrección. Sube el logo con el nivel en <code>L</code> y vas a ver el punto exacto donde se rompe.</p>
-    </div>
+      </div>
+      <figure class="paso-clip"><video data-clip="/video/como/qr/2" poster="/video/como/qr/2.webp" muted loop playsinline preload="none" aria-label="Cambiar el logo y rayar el código para ver el daño"></video></figure>
+    </article>
 
-    <div class="nota">
+    <article class="paso-como">
+      <div class="paso-texto">
       <h3>Resolución: un módulo borroso es un módulo perdido</h3>
       <p>Las etiquetas se imprimen y se plastifican, y viven pegadas a un camión. Al generarlas con pocos píxeles por módulo, el logo salía pixeleado y los bordes de los módulos quedaban a medias entre negro y blanco; el escáner tenía que adivinar y a veces adivinaba mal. Subir la resolución de salida no fue un detalle estético: le devolvió al código el margen de error que ya había pagado con redundancia.</p>
-    </div>
+      </div>
+      <figure class="paso-clip"><video data-clip="/video/como/qr/3" poster="/video/como/qr/3.webp" muted loop playsinline preload="none" aria-label="Cambiar la resolución del código QR"></video></figure>
+    </article>
 
-    <div class="nota">
+    <article class="paso-como">
+      <div class="paso-texto">
       <h3>El bug del logo que mentía sobre lo que era</h3>
       <p>Un cliente subió su <code>logo.png</code> y las etiquetas empezaron a salir sin logo, sin ningún error a la vista. El archivo se llamaba <code>.png</code>, pero por dentro era un JPEG: alguien le había cambiado la extensión a mano.</p>
       <p>El código confiaba en la extensión del archivo para decidir cómo abrirlo, así que llamaba al lector de PNG con datos JPEG. Fallaba, y fallaba en silencio, porque la llamada venía con el operador <code>@</code> de PHP delante, que se traga el error. Lo cambié a <code>getimagesize()</code>, que mira los bytes reales del archivo en vez de creerle al nombre, apliqué la misma detección en todos los componentes que generaban descargas, y quité las supresiones que habían mantenido el problema invisible. Prueba los dos botones de <b>El logo que sube el cliente</b>.</p>
-    </div>
+      </div>
+      <figure class="paso-clip"><video data-clip="/video/como/qr/4" poster="/video/como/qr/4.webp" muted loop playsinline preload="none" aria-label="Comparar un logo PNG real con un JPEG renombrado"></video></figure>
+    </article>
 
-    <div class="nota">
+    <article class="paso-como">
+      <div class="paso-texto">
       <h3>Sobre el codificador</h3>
       <p>Está escrito desde cero para esta demo, no copiado del sistema del cliente. Implementa modo byte con UTF-8, versiones 1 a 10, los cuatro niveles de corrección, aritmética sobre el campo de Galois GF(256) para Reed–Solomon, entrelazado de bloques, las ocho máscaras y la función de penalización que elige la mejor.</p>
       <p>Lo verifiqué antes de publicarlo: la salida se decodifica correctamente con <b>zxing-cpp</b>, que es la implementación de referencia detrás de los escáneres de teléfono, y en las cargas útiles que llenan la capacidad exacta la matriz sale <b>bit a bit idéntica</b> a la de una librería establecida. Un QR que no se escanea sería justo lo contrario de lo que esta página dice saber hacer.</p>
+      </div>
+      <figure class="paso-clip"><video data-clip="/video/como/qr/5" poster="/video/como/qr/5.webp" muted loop playsinline preload="none" aria-label="Ver la construcción del QR paso a paso"></video></figure>
+    </article>
     </div>
   </section>
 
