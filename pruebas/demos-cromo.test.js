@@ -34,3 +34,12 @@ test('demo-tema.css: the dust canvas resets inherited canvas styles to a transpa
     assert.ok(reglas.includes(decl), `.polvo needs ${decl}`);
   }
 });
+
+// User screenshot: a tool-output marker ("[19 more lines in file. Use offset=207 to continue.]") was pasted into
+// every demo page and showed at the bottom. No page may contain tool or editor artefacts.
+test('demo pages contain no pasted tool-output markers', () => {
+  for (const d of ['calendario', 'calendar', 'expedientes', 'records', 'revision', 'inspection', 'qr', 'qr-en']) {
+    const html = fs.readFileSync(path.join(root, `demos/${d}/index.html`), 'utf8');
+    assert.doesNotMatch(html, /more lines in file|Use offset=\d+ to continue/, d);
+  }
+});
