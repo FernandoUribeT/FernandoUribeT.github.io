@@ -269,3 +269,5 @@ html.a11y-contraste .stack-term .stack-list dt{color:#ffe600}
 @media(min-width:1100px){.hero .chat{margin-left:0}}
 @media (prefers-reduced-motion:reduce){.tok,.shimmer,.resp.vivo-cursor:after{animation:none}}html.a11y-quieto .tok,html.a11y-quieto .shimmer,html.a11y-quieto .resp.vivo-cursor:after{animation:none}
 html.a11y-contraste .shimmer{background:none;color:var(--fg)}html.a11y-contraste .avatar{background:#ffe600;box-shadow:none}
+.hero .actions+.chat{margin-top:22px;margin-bottom:0}
+.hero .route+.contactos{margin-top:26px}
