@@ -76,3 +76,20 @@ it('demo-tema.js: flashlight only for fine pointers, off with reduced motion, qu
   assert.match(js, /a11y-contraste/);
   assert.match(js, /--mx/);
 });
+
+// User (screenshot of the QR demo at ~1640px: empty left area, narrow side panel with wrapped labels): "No aprovechas
+// el espacio de ahi, y dejaste los margin mu limitados... recuerda de lo que te comente del ancho desde la primera
+// pagina del nuevo, no quiero que se vea apretado". Demos use the home's full width and margins, and side columns grow.
+it('demo-tema.css: demos use the home width (no max-width cap, padding clamp(20px,5vw,80px))', () => {
+  const css = leer('demos/demo-tema.css');
+  assert.match(css, /--pad:clamp\(20px,5vw,80px\)/);
+  assert.match(css, /(?:^|\})\s*\.wrap\{[^}]*max-width:none[^}]*padding-inline:var\(--pad\)/m);
+});
+for (const d of demos) {
+  it(`${d}: the side columns of the demo layout grow with the screen (clamp), not a fixed px width`, () => {
+    const regla = estilos(leer(`demos/${d}/index.html`)).match(/\.layout\{display:grid;grid-template-columns:([^;]*);/);
+    assert.ok(regla, 'layout grid rule');
+    assert.match(regla[1], /clamp\(/);
+    assert.doesNotMatch(regla[1], /(^|\s)\d+px(\s|$)/);
+  });
+}

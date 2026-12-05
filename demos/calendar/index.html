@@ -30,7 +30,7 @@ h1{font-size:clamp(24px,4.4vw,34px);letter-spacing:-.02em;line-height:1.15}
 .hint{display:block;background:rgba(46,211,221,.1);border:1px solid rgba(46,211,221,.25);border-radius:10px;padding:11px 15px;margin-top:20px;color:var(--fg-dim);font-size:14px;max-width:66ch}
 .hint b{color:var(--accent)}
 
-.layout{display:grid;grid-template-columns:1fr 300px;gap:20px;align-items:start;margin-top:26px}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) clamp(300px,24vw,420px);gap:20px;align-items:start;margin-top:26px}
 @media(max-width:900px){.layout{grid-template-columns:1fr}}
 .calendar-column{display:grid;grid-template-columns:minmax(0,1fr);gap:20px;align-content:start;min-width:0}
 

@@ -30,7 +30,7 @@ h1{font-size:clamp(24px,4.4vw,34px);letter-spacing:-.02em;line-height:1.15}
 .modo button.on{background:var(--accent);color:#1a1204}
 .modo button small{display:block;font-size:10px;opacity:.75;font-weight:500;letter-spacing:0}
 
-.layout{display:grid;grid-template-columns:270px 1fr 262px;gap:18px;align-items:start;margin-top:24px}
+.layout{display:grid;grid-template-columns:clamp(270px,20vw,360px) minmax(0,1fr) clamp(262px,22vw,400px);gap:18px;align-items:start;margin-top:24px}
 @media(max-width:1040px){.layout{grid-template-columns:1fr}}
 .panel{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
 .pbar{padding:13px 16px;border-bottom:1px solid var(--line)}
