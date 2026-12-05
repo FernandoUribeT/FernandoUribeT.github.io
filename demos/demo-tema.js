@@ -69,3 +69,26 @@
     titles.forEach(function(t){var n=t.querySelector('.sec-num'),r=n.getBoundingClientRect();n.classList.toggle('brilla',!off&&e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom);});
   },{passive:true});
 })();
+
+/* «Cómo funciona» clips (S10): muted looping videos that look like GIFs. Sources load only when a clip comes on
+   screen, it pauses when it leaves, light mode plays the -claro version, and with reduced motion or the quieto mode
+   it never plays (the poster stays). */
+(function(){
+  var clips=[].slice.call(document.querySelectorAll('.paso-clip video[data-clip]')); if(!clips.length)return;
+  var R=document.documentElement, reducido=matchMedia('(prefers-reduced-motion:reduce)');
+  function quieto(){return reducido.matches||R.classList.contains('a11y-quieto');}
+  function base(v){return v.dataset.clip+(R.classList.contains('a11y-claro')?'-claro':'');}
+  function carga(v){
+    var b=base(v); if(v._base===b)return; v._base=b;
+    [].slice.call(v.querySelectorAll('source')).forEach(function(s){v.removeChild(s);});
+    ['webm','mp4'].forEach(function(ext){var s=document.createElement('source');s.setAttribute('src',b+'.'+ext);s.setAttribute('type','video/'+ext);v.appendChild(s);});
+    v.load();
+  }
+  function juega(v){ if(quieto()){v.pause();return;} carga(v); var p=v.play(); if(p&&p.catch)p.catch(function(){}); }
+  clips.forEach(function(v){v.muted=true;v.loop=true;v.playsInline=true;v.setAttribute('muted','');v.setAttribute('playsinline','');});
+  if(!('IntersectionObserver' in window))return; /* without it the posters stay, which is fine */
+  var io=new IntersectionObserver(function(es){es.forEach(function(e){var v=e.target;v._visible=e.isIntersecting;if(e.isIntersecting)juega(v);else v.pause();});},{rootMargin:'120px'});
+  clips.forEach(function(v){io.observe(v);});
+  if('MutationObserver' in window)new MutationObserver(function(){clips.forEach(function(v){if(v._visible)juega(v);});}).observe(R,{attributes:true,attributeFilter:['class']});
+  document.addEventListener('visibilitychange',function(){clips.forEach(function(v){if(document.hidden)v.pause();else if(v._visible)juega(v);});});
+})();
