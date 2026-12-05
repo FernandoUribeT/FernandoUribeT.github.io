@@ -685,3 +685,6 @@ test('L72: tras recargar con el sonido recordado, el botón late y avisa que un 
   assert.match(sonido, /if\(soloReanuda\)\{soloReanuda=false;return;\}/); // a resume click on the speaker does not turn it off
   assert.match(css, /@media \(prefers-reduced-motion:reduce\)\{\.sonido-btn\.espera\{animation:none\}\}/);
 });
+test('L74: en celular las cifras de la bitácora van en dos columnas compactas, con el mismo tamaño de número', () => {
+  assert.match(css, /@media\(max-width:600px\)\{\.bento\{grid-template-columns:repeat\(2,minmax\(0,1fr\)\);grid-auto-rows:auto;gap:12px\}\.bento \.terminal,\.bento \.stack\{grid-column:1\/-1\}\.bento \.stat,\.bento \.small\{grid-column:auto;padding:18px;gap:10px;justify-content:flex-start\}\.bento \.stat \.num,\.bento \.small \.num\{font-size:clamp\(30px,9vw,44px\)\}\.bento \.stat p\{font-size:14px;line-height:1\.4\}\}/);
+});
