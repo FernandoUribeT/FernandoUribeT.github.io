@@ -213,7 +213,7 @@ test('S11: los números de capítulo se llenan con el degradado según el avance
   assert.match(css, /\.chapter\{[^}]*--tono:#4d9fff;--tono2:#b78cff\}/);
   assert.match(css, /\.chapter\.c2\{--tono:#3ba55d;--tono2:#2ed3dd\}/);
   assert.match(css, /\.chapter\.c3\{--tono:#ff6f5e;--tono2:#ffb057\}/);
-  assert.match(css, /\.chapter-number\{[^}]*background-image:linear-gradient\(to top,var\(--tono\),var\(--tono2\)\)[^}]*background-size:100% calc\(\.09em \+ var\(--p,0\)\*\(100% - \.09em\)\)[^}]*background-position:bottom[^}]*-webkit-background-clip:text[^}]*background-clip:text/);
+  assert.match(css, /\.chapter-number\{[^}]*background-image:linear-gradient\(to top,var\(--tono\),var\(--tono2\)\)[^}]*background-size:100% calc\(\.13em \+ var\(--p,0\)\*\(100% - \.13em\)\)[^}]*background-position:bottom[^}]*-webkit-background-clip:text[^}]*background-clip:text/);
   const fill = js.match(/\/\* Chapter numbers fill:[\s\S]*?\n\}\)\(\);/)?.[0] || '';
   assert.match(fill, /\.chapter-number/);
   assert.match(fill, /setProperty\('--p'/);
@@ -562,9 +562,9 @@ test('L49: relleno y lista son independientes — el número llega al 100% al to
   assert.match(shared, /\(inicio-r\.top\)\/Math\.max\(r\.height\+inicio-fin,1\)/);
   assert.doesNotMatch(shared, /indexOf\(n\)|todos\[i-1\]|innerHeight/);
   assert.match(fill, /avanceCapitulo\(n\)/);
-  // rail: no fill progress at all; switches when the previous number is pushed above its sticky slot (it topped)
-  assert.doesNotMatch(rail, /avanceCapitulo|--p/);
-  assert.match(rail, /getComputedStyle\(prev\)\.top/);
+  // L50: the rail follows the number: a chapter becomes current only once its own number is visibly filling (3%)
+  assert.match(rail, /avanceCapitulo\(num\)>=0\.03/);
+  assert.doesNotMatch(rail, /getComputedStyle\(prev\)\.top/);
   // at 100% the fill covers the whole number (no unfilled arc on top)
-  assert.match(css, /\.chapter-number\{[^}]*background-size:100% calc\(\.09em \+ var\(--p,0\)\*\(100% - \.09em\)\)/);
+  assert.match(css, /\.chapter-number\{[^}]*background-size:100% calc\(\.13em \+ var\(--p,0\)\*\(100% - \.13em\)\)/);
 });
