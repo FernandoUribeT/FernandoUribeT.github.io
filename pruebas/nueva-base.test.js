@@ -677,3 +677,11 @@ test('L71: el polvo de 0 y 1 se reparte parejo (cuadrícula con variación y rea
   assert.match(sonido, /for\(var k=0;k<10;k\+\+\)/);
   assert.match(sonido, /v:9\+Math\.random\(\)\*4/);    // similar speeds, so they do not catch up and bunch
 });
+test('L72: tras recargar con el sonido recordado, el botón late y avisa que un clic lo reanuda (los navegadores exigen un gesto)', () => {
+  const sonido = file('js/sonido.js');
+  assert.match(sonido, /btn\.classList\.add\('espera'\)/); assert.match(sonido, /btn\.classList\.remove\('espera'\)/);
+  assert.match(sonido, /Sonido en pausa: haz clic para reanudar/); assert.match(sonido, /Sound paused: click to resume/);
+  assert.match(css, /\.sonido-btn\.espera\{animation:espera 1\.6s ease-in-out infinite\}/);
+  assert.match(sonido, /if\(soloReanuda\)\{soloReanuda=false;return;\}/); // a resume click on the speaker does not turn it off
+  assert.match(css, /@media \(prefers-reduced-motion:reduce\)\{\.sonido-btn\.espera\{animation:none\}\}/);
+});

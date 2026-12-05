@@ -10,14 +10,14 @@
   'use strict';
   var btn=document.getElementById('sonidoBtn'); if(!btn)return;
   var R=document.documentElement, en=R.lang==='en';
-  var TXT=en?{on:'Turn sound on',off:'Turn sound off'}:{on:'Activar sonido',off:'Desactivar sonido'};
+  var TXT=en?{on:'Turn sound on',off:'Turn sound off',espera:'Sound paused: click to resume'}:{on:'Activar sonido',off:'Desactivar sonido',espera:'Sonido en pausa: haz clic para reanudar'};
   var VOL_TONO=0.004, VOL_FONDO=0.025; /* L65: tones at 10% of 0.04; L67: background at 10% of 0.25 */
   var PENTA=[261.63,293.66,329.63,392,440,523.25]; /* C major pentatonic, C4 to C5 (L68: higher notes were shrill) */
   var ctx=null, master=null, salida=null, activo=false, ultimo=0;
   var fondoBuf=null, fondoSrc=null, fondoGain=null, cargando=false, nivel=null;
   try{activo=localStorage.getItem('fut-sonido')==='1';}catch(_){}
   function quieto(){return R.classList.contains('a11y-quieto');}
-  function pinta(){btn.setAttribute('aria-pressed',String(activo));btn.setAttribute('aria-label',activo?TXT.off:TXT.on);}
+  function pinta(){btn.setAttribute('aria-pressed',String(activo));btn.setAttribute('aria-label',btn.classList.contains('espera')?TXT.espera:activo?TXT.off:TXT.on);btn.title=btn.getAttribute('aria-label');}
 
   /* a short room: 1.6 s of decaying noise as the impulse response, mixed in at about a third */
   function sala(){
@@ -89,12 +89,15 @@
   });
 
   btn.addEventListener('click',function(){
+    if(soloReanuda){soloReanuda=false;return;}
     activo=!activo; try{localStorage.setItem('fut-sonido',activo?'1':'0');}catch(_){}
     pinta(); if(activo)enciende(); else apaga();
   });
   /* a remembered "on" needs a gesture before audio may start */
-  function primerGesto(){ removeEventListener('pointerdown',primerGesto,true); removeEventListener('keydown',primerGesto,true); if(activo)enciende(); }
-  if(activo){ addEventListener('pointerdown',primerGesto,true); addEventListener('keydown',primerGesto,true); }
+  /* while it waits, the speaker button pulses and says one click resumes it (scrolling does not count as a gesture) */
+  var soloReanuda=false; /* a resume click on the speaker itself must not also toggle it off */
+  function primerGesto(e){ removeEventListener('pointerdown',primerGesto,true); removeEventListener('keydown',primerGesto,true); soloReanuda=!!(e&&e.target&&btn.contains(e.target)); btn.classList.remove('espera'); pinta(); if(activo)enciende(); }
+  if(activo){ addEventListener('pointerdown',primerGesto,true); addEventListener('keydown',primerGesto,true); btn.classList.add('espera'); }
   document.addEventListener('visibilitychange',function(){ if(!ctx)return; if(document.hidden)ctx.suspend(); else if(activo&&!quieto())ctx.resume(); });
   if('MutationObserver' in window)new MutationObserver(function(){ if(!ctx)return; if(quieto()){callaFondo();polvo(false);} else if(activo){suenaFondo();polvo(true);} }).observe(R,{attributes:true,attributeFilter:['class']});
 

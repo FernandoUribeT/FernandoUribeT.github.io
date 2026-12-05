@@ -347,3 +347,5 @@ html.a11y-contraste .card.encima:not(#_){border-color:var(--line);background:var
 /* Light dust of 0s and 1s (L70), drawn by js/sonido.js while sound is on. */
 .polvo{position:fixed;inset:0;z-index:-2;pointer-events:none;opacity:0;transition:opacity 2s ease}.polvo.on{opacity:1}
 html.a11y-contraste .polvo{display:none}
+.sonido-btn.espera{animation:espera 1.6s ease-in-out infinite}@keyframes espera{50%{box-shadow:0 0 0 6px rgb(126 231 238/.25),0 10px 28px -8px rgba(0,0,0,.85)}}
+@media (prefers-reduced-motion:reduce){.sonido-btn.espera{animation:none}}
