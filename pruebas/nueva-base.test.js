@@ -604,7 +604,7 @@ test('L57/L58: cuando el primer proyecto lleva captura, la captura y el botón v
   const rule = '@media(min-width:900px){.project-grid>.case:first-child:has(>.shot){grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}.project-grid>.case:first-child:has(>.shot)>*{grid-column:2;grid-row:auto}.project-grid>.case:first-child:has(>.shot)>.shot{grid-column:1;grid-row:1/span 3;align-self:start;margin:0}.project-grid>.case:first-child:has(>.shot)>.btn{grid-column:1;grid-row:4;align-self:end}.project-grid>.case:first-child:has(>.shot)>.prob{margin-top:18px}}';
   assert.ok(css.includes(rule));
 });
-test('L59: sonido opcional — fondo ambiental sintetizado y tonos al pasar el mouse, apagado por defecto con botón', () => {
+test('L59/L62: sonido opcional — tonos al pasar el mouse (sin fondo sintetizado), apagado por defecto con botón', () => {
   const sonido = file('js/sonido.js');
   assert.ok(sonido, 'js/sonido.js exists');
   // the button, off by default, next to the accessibility one, in both languages
@@ -615,12 +615,9 @@ test('L59: sonido opcional — fondo ambiental sintetizado y tonos al pasar el m
   // synthesized with Web Audio: no audio files to download
   assert.match(sonido, /new \(window\.AudioContext\|\|window\.webkitAudioContext\)\(\)/);
   assert.doesNotMatch(sonido, /\.(mp3|ogg|wav|m4a)\b/);
-  // ambient drone: low detuned oscillators through a slowly moving low-pass, quiet master
-  // L61: warm, not scary — a soft C major 9 pad in the middle register (no deep drone, no beating detune), breathing slowly
-  assert.match(sonido, /var FONDO=\[130\.81,196,246\.94,293\.66,329\.63\]/); assert.match(sonido, /type='lowpass'/); assert.match(sonido, /VOL_FONDO=0\.0\d/);
-  assert.doesNotMatch(sonido, /\b55,|82\.41/);
-  assert.match(sonido, /respira/);
-  // major pentatonic of the same chord for the hover tones
+  // L62: no synthesized background (it sounded robotic); only the hover tones, softened with a short reverb
+  assert.doesNotMatch(sonido, /FONDO|creaFondo|respira/);
+  assert.match(sonido, /createConvolver\(\)/);
   assert.match(sonido, /var PENTA=\[523\.25,587\.33,659\.25,783\.99,880,1046\.5,1174\.66,1318\.51\]/);
   // hover tones: one pentatonic note per element, so they differ but always fit together
   assert.match(sonido, /var PENTA=\[/); assert.match(sonido, /\.card,\.btn\.primary,\.btn\.wa/);

@@ -1,9 +1,8 @@
-/* Optional sound (L59). Off by default; the visitor turns it on with the speaker button (remembered in localStorage).
-   Everything is synthesized with Web Audio, so there are no audio files to download:
-   - a warm ambient pad (a soft C major 9 chord in the middle register, each voice breathing slowly in volume,
-     through a gently moving low-pass; no deep drone and no beating detune, which sounded like a horror score), and
-   - a short bell-like tone when the mouse enters a card or a main button; each element keeps its own note from a
-     major pentatonic scale of the same chord, so the tones differ but always fit together.
+/* Optional sound (L59, L62). Off by default; the visitor turns it on with the speaker button (remembered in
+   localStorage). A short bell-like tone plays when the mouse enters a card or a main button; each element keeps its own
+   note from a major pentatonic scale, so the tones differ but always fit together. The tones are synthesized with Web
+   Audio (no audio files) and softened with a short generated reverb. There is no synthesized background: it sounded
+   robotic, so a background will only come from a recorded track.
    Browsers only allow audio after a gesture, so a remembered "on" waits for the first click or key press.
    The quiet mode (a11y-quieto) silences it; a hidden tab pauses it. */
 (function(){
@@ -11,45 +10,37 @@
   var btn=document.getElementById('sonidoBtn'); if(!btn)return;
   var R=document.documentElement, en=R.lang==='en';
   var TXT=en?{on:'Turn sound on',off:'Turn sound off'}:{on:'Activar sonido',off:'Desactivar sonido'};
-  var FONDO=[130.81,196,246.94,293.66,329.63], VOL_FONDO=0.035, VOL_TONO=0.04; /* C3 G3 B3 D4 E4 */
+  var VOL_TONO=0.04;
   var PENTA=[523.25,587.33,659.25,783.99,880,1046.5,1174.66,1318.51]; /* C major pentatonic, C5 to E6 */
-  var ctx=null, master=null, fondo=null, activo=false, ultimo=0;
+  var ctx=null, master=null, salida=null, activo=false, ultimo=0;
   try{activo=localStorage.getItem('fut-sonido')==='1';}catch(_){}
   function quieto(){return R.classList.contains('a11y-quieto');}
   function pinta(){btn.setAttribute('aria-pressed',String(activo));btn.setAttribute('aria-label',activo?TXT.off:TXT.on);}
 
+  /* a short room: 1.6 s of decaying noise as the impulse response, mixed in at about a third */
+  function sala(){
+    var len=Math.floor(ctx.sampleRate*1.6), ir=ctx.createBuffer(2,len,ctx.sampleRate);
+    for(var c=0;c<2;c++){var d=ir.getChannelData(c);for(var i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,3);}
+    var conv=ctx.createConvolver(); conv.buffer=ir;
+    var seco=ctx.createGain(), mojado=ctx.createGain(); seco.gain.value=0.75; mojado.gain.value=0.35;
+    var entrada=ctx.createGain(); entrada.connect(seco); entrada.connect(conv); conv.connect(mojado);
+    seco.connect(master); mojado.connect(master);
+    return entrada;
+  }
   function arranca(){
     if(!ctx){
       var AC=window.AudioContext||window.webkitAudioContext; if(!AC)return false;
       ctx=new (window.AudioContext||window.webkitAudioContext)();
       master=ctx.createGain(); master.gain.value=0;
       var comp=ctx.createDynamicsCompressor(); master.connect(comp); comp.connect(ctx.destination);
+      salida=sala();
     }
     if(ctx.state==='suspended')ctx.resume();
     return true;
   }
-  function creaFondo(){
-    if(fondo)return;
-    var filtro=ctx.createBiquadFilter(); filtro.type='lowpass'; filtro.frequency.value=1400; filtro.Q.value=0.5;
-    var lfo=ctx.createOscillator(), lfoGain=ctx.createGain(); lfo.frequency.value=0.07; lfoGain.gain.value=300;
-    lfo.connect(lfoGain); lfoGain.connect(filtro.frequency); lfo.start();
-    var g=ctx.createGain(); g.gain.value=VOL_FONDO; filtro.connect(g); g.connect(master);
-    var oscs=[lfo];
-    FONDO.forEach(function(f,i){
-      /* each voice breathes on its own slow cycle (respira), so the chord shimmers instead of humming */
-      var o=ctx.createOscillator(); o.type=i%2?'triangle':'sine'; o.frequency.value=f;
-      var voz=ctx.createGain(); voz.gain.value=0.22;
-      var respira=ctx.createOscillator(), hondo=ctx.createGain(); respira.frequency.value=0.04+i*0.013; hondo.gain.value=0.12;
-      respira.connect(hondo); hondo.connect(voz.gain);
-      o.connect(voz); voz.connect(filtro); o.start(); respira.start(); oscs.push(o,respira);
-    });
-    fondo={oscs:oscs,gain:g};
-  }
-  function sube(){ if(!ctx)return; var t=ctx.currentTime; master.gain.cancelScheduledValues(t); master.gain.setValueAtTime(master.gain.value,t); master.gain.linearRampToValueAtTime(1,t+3); }
-  function baja(){ if(!ctx)return; var t=ctx.currentTime; master.gain.cancelScheduledValues(t); master.gain.setValueAtTime(master.gain.value,t); master.gain.linearRampToValueAtTime(0,t+0.8); }
-
-  function enciende(){ if(quieto()||!arranca())return; creaFondo(); sube(); }
-  function apaga(){ baja(); }
+  function rampa(v,s){ if(!ctx)return; var t=ctx.currentTime; master.gain.cancelScheduledValues(t); master.gain.setValueAtTime(master.gain.value,t); master.gain.linearRampToValueAtTime(v,t+s); }
+  function enciende(){ if(quieto()||!arranca())return; rampa(1,0.3); }
+  function apaga(){ rampa(0,0.3); }
 
   function tono(f,dur){
     if(!activo||!ctx||ctx.state!=='running'||quieto())return;
@@ -61,7 +52,7 @@
       var o=ctx.createOscillator(), og=ctx.createGain(); o.type=p[1]; o.frequency.value=f*p[0]; og.gain.value=p[2];
       o.connect(og); og.connect(filtro); o.start(t); o.stop(t+dur+0.05);
     });
-    filtro.connect(g); g.connect(master);
+    filtro.connect(g); g.connect(salida);
   }
 
   /* each card or main button keeps one note; buttons sound an octave lower and shorter */
@@ -79,6 +70,5 @@
   function primerGesto(){ removeEventListener('pointerdown',primerGesto,true); removeEventListener('keydown',primerGesto,true); if(activo)enciende(); }
   if(activo){ addEventListener('pointerdown',primerGesto,true); addEventListener('keydown',primerGesto,true); }
   document.addEventListener('visibilitychange',function(){ if(!ctx)return; if(document.hidden)ctx.suspend(); else if(activo&&!quieto())ctx.resume(); });
-  if('MutationObserver' in window)new MutationObserver(function(){ if(!ctx)return; if(quieto())baja(); else if(activo)sube(); }).observe(R,{attributes:true,attributeFilter:['class']});
   pinta();
 })();
