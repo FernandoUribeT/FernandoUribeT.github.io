@@ -270,15 +270,14 @@ html.a11y-quieto .log-line.entra,html.a11y-quieto .log-line.entra time,html.a11y
 html.a11y-contraste .terminal.vivo .log{-webkit-mask:none;mask:none}
 .log-line.espera{visibility:hidden}
 
-/* Button shine (L34): on hover a soft light stripe crosses each button's fill once, plus a gentle glow in the
-   button's own colour. Text stays above the stripe (z-index:-1 inside an isolated button). */
+/* Button glow (L34, L35): while hovered, each button's fill lights up steadily (a soft inner light that fades in and
+   stays) with a gentle glow in the button's own colour. No sweeping stripe. Text stays above the light. */
 .btn{position:relative;overflow:hidden;isolation:isolate}
-.btn:before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(105deg,transparent 30%,rgb(255 255 255/.22) 50%,transparent 70%);transform:translateX(-120%);transition:transform .75s cubic-bezier(.22,.61,.36,1)}
-.btn:hover:before,.btn:focus-visible:before{transform:translateX(120%)}
+.btn:before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(120% 140% at 50% 0%,rgb(255 255 255/.2),rgb(255 255 255/.06) 55%,transparent 80%);opacity:0;transition:opacity .3s ease}
+.btn:hover:before,.btn:focus-visible:before{opacity:1}
 .btn{transition:filter .2s,box-shadow .3s,translate .35s cubic-bezier(.22,.61,.36,1)}
 .btn:hover{box-shadow:0 0 18px rgb(150 165 255/.18)}
 .btn.primary:hover{box-shadow:0 9px 35px var(--glow),0 0 22px rgb(140 160 255/.35)}
 .btn.wa:hover{box-shadow:0 0 22px rgb(37 211 102 / .4),0 0 0 1px #25d366}
-@media (prefers-reduced-motion:reduce){.btn:before{transition:none;display:none}}
-html.a11y-quieto .btn:before,html.a11y-contraste .btn:before{display:none}
+html.a11y-contraste .btn:before{display:none}
 .btn.primary,.btn.wa{transition:filter .2s,box-shadow .3s,translate .35s cubic-bezier(.22,.61,.36,1)}
