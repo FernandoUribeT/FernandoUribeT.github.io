@@ -486,5 +486,20 @@ function lineaCapitulo(){var n=document.querySelector('.chapter-number');if(!n)r
     await escribe(nueva);
   }
   addEventListener('resize',()=>{log.style.height='';term.classList.remove('vivo');},{passive:true});
-  (async function bucle(){for(;;){await tick();await espera(1400);}})();
+  const enPantalla=()=>{const r=term.getBoundingClientRect();return !document.hidden&&r.bottom>0&&r.top<innerHeight*0.85;};
+  // From the start: once the log is on screen, the real lines are hidden (keeping their space, so the height is
+  // already final) and typed one by one before the live rotation begins.
+  async function inicio(){
+    while(!enPantalla())await espera(250);
+    if(quiet())return;
+    const ls=lines();
+    log.style.height=log.offsetHeight+'px';term.classList.add('vivo');
+    ls.forEach(l=>{l.classList.add('show','espera');});
+    for(const l of ls){
+      if(quiet())break;
+      l.classList.remove('espera');await escribe(l);await espera(350);
+    }
+    ls.forEach(l=>l.classList.remove('espera'));
+  }
+  (async function bucle(){await inicio();for(;;){await espera(1400);await tick();}})();
 })();

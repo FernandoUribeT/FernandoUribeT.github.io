@@ -44,6 +44,9 @@ test('L31: la bitácora es un log en vivo (tail -f) que se pausa fuera de pantal
   assert.match(block, /cloneNode\(true\)/); assert.match(block, /classList\.add\('sale'\)/); assert.match(block, /classList\.add\([^)]*'entra'\)/);
   // L32: the new line is typed key by key, and the log height is locked so the card never grows mid-swap
   assert.match(block, /escribe\(/); assert.match(block, /log\.style\.height=/);
+  // L33: from the start, the six real lines are typed one by one when the log first comes on screen
+  assert.match(block, /async function inicio\(/); assert.match(block, /classList\.add\([^)]*'espera'\)/);
+  assert.match(css, /\.log-line\.espera\{visibility:hidden\}/);
   assert.match(block, /padStart\(2,'0'\)/);
   // pauses when hidden or off screen, stops for quieto / reduced motion
   assert.match(block, /document\.hidden/); assert.match(block, /getBoundingClientRect/); assert.match(block, /quiet\(\)/);

@@ -268,3 +268,4 @@ html.a11y-contraste .stack-term .stack-list dt{color:#ffe600}
 @media (prefers-reduced-motion:reduce){.log-line.entra,.log-line.entra time,.log-line.danger.alerta span,.log-line .tecla:after,.terminal.vivo .term-head:after{animation:none}}
 html.a11y-quieto .log-line.entra,html.a11y-quieto .log-line.entra time,html.a11y-quieto .log-line.danger.alerta span,.log-line .tecla:after,html.a11y-quieto .terminal.vivo .term-head:after{animation:none}
 html.a11y-contraste .terminal.vivo .log{-webkit-mask:none;mask:none}
+.log-line.espera{visibility:hidden}
