@@ -306,15 +306,15 @@ test('S20: tarjetas con relieve — filo de luz, sombra en dos capas y elevació
   assert.match(css, /html\.a11y-claro\{--relieve-filo:[^;]+;--relieve-sombra:[^}]+\}/);
   assert.match(css, /\.card\{[^}]*background:linear-gradient\(180deg,var\(--relieve-filo\),transparent 38%\),var\(--surface\)/);
   assert.match(css, /\.card\{[^}]*box-shadow:inset 0 1px 0 var\(--relieve-filo\),var\(--relieve-sombra\)/);
-  assert.match(css, /\.card\{[^}]*transform:perspective\(1200px\) rotateX\(var\(--rx,0deg\)\) rotateY\(var\(--ry,0deg\)\) translateY\(var\(--alza,0px\)\)/);
+  // L51: no cursor tilt; the card lifts and then floats on its own
+  assert.match(css, /\.card\{[^}]*transform:translateY\(var\(--alza,0px\)\)/);
+  assert.doesNotMatch(css, /rotateX\(var\(--rx/);
   assert.match(css, /\.card\.encima\{--alza:-3px/);
   assert.match(css, /\.serv:hover,\.serv:focus-visible\{--alza:-3px;/);
   assert.match(css, /html\.a11y-contraste \.card\{box-shadow:none\}/);
   const block = js.match(/\/\* Cursor flashlight:[\s\S]*?\n\}\)\(\);/)?.[0] || '';
-  assert.match(block, /var INCLINA=2;/);
-  assert.match(block, /setProperty\('--rx'/); assert.match(block, /setProperty\('--ry'/);
+  assert.doesNotMatch(block, /INCLINA|--rx|--ry/);
   assert.match(block, /classList\.add\('encima'\)/); assert.match(block, /classList\.remove\('encima'\)/);
-  assert.match(block, /removeProperty\('--rx'\)/);
 });
 
 test('S21: ritmo entre secciones — número de contorno, línea degradada y proyecto destacado ancho', () => {
@@ -447,7 +447,7 @@ test('S28: parallax en dos capas en las capturas de «Casos»', () => {
 
 test('S29: la tarjeta «Cómo trabajo» no se inclina en 3D', () => {
   // L27: the tilt vars are set inline by the flashlight script; an important author rule beats them
-  assert.match(css, /\.card\.como-trabajo\{--rx:0deg!important;--ry:0deg!important\}/);
+  assert.doesNotMatch(css, /\.card\.como-trabajo\{--rx/);
   for (const page of [html, en]) assert.equal((page.match(/<div class="card como-trabajo">/g) || []).length, 1);
 });
 
@@ -470,7 +470,7 @@ test('S30: Stack es una terminal que se escribe, con la misma lista real de 6 ca
   assert.match(css, /\.stack-term\.escribe \.row:not\(\.sale\),\.stack-term\.escribe \.stack-fin:not\(\.sale\)\{opacity:0;transform:translateY\(6px\)\}/);
   assert.match(css, /\.stack-term \.cursor\{[^}]*animation:parpadeo 1s steps\(2\) infinite\}/);
   assert.match(css, /@media \(prefers-reduced-motion:reduce\)\{\.stack-term \.cursor\{animation:none\}\}html\.a11y-quieto \.stack-term \.cursor\{animation:none\}/);
-  assert.match(css, /\.card\.stack-term\{--rx:0deg!important;--ry:0deg!important\}/); // large card: flat, like «Cómo trabajo»
+  assert.doesNotMatch(css, /\.card\.stack-term\{--rx/);
   const block = js.match(/\/\* Stack terminal:[\s\S]*?\n\}\)\(\);/)?.[0] || '';
   assert.match(block, /classList\.add\('escribe'\)/); assert.match(block, /classList\.add\('sale'\)/);
   assert.match(block, /getBoundingClientRect\(\)/);
@@ -567,4 +567,13 @@ test('L49: relleno y lista son independientes — el número llega al 100% al to
   assert.doesNotMatch(rail, /getComputedStyle\(prev\)\.top/);
   // at 100% the fill covers the whole number (no unfilled arc on top)
   assert.match(css, /\.chapter-number\{[^}]*background-size:100% calc\(\.13em \+ var\(--p,0\)\*\(100% - \.13em\)\)/);
+});
+test('L51: al pasar el cursor la tarjeta se levanta un poco y flota sola, sin seguir al cursor ni invadir otras', () => {
+  assert.match(css, /\.card\.encima\{[^}]*animation:flota 4\.5s ease-in-out infinite/);
+  const kf = css.match(/@keyframes flota\{[\s\S]*?\}\}/)?.[0] || '';
+  assert.match(kf, /translate:/); assert.match(kf, /rotate:/);
+  // subtle: at most 3px of drift and a quarter degree
+  for (const m of kf.matchAll(/translate:(-?[\d.]+)px (-?[\d.]+)px/g)) { assert.ok(Math.abs(+m[1]) <= 3 && Math.abs(+m[2]) <= 3, m[0]); }
+  for (const m of kf.matchAll(/rotate:(-?[\d.]+)deg/g)) assert.ok(Math.abs(+m[1]) <= .25, m[0]);
+  assert.match(css, /@media \(prefers-reduced-motion:reduce\)\{\.card\.encima\{animation:none\}\}html\.a11y-quieto \.card\.encima\{animation:none\}/);
 });
