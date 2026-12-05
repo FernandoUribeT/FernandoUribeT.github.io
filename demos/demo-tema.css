@@ -28,10 +28,10 @@ html.a11y-contraste h1{background:none;color:var(--fg)}
 @media (prefers-reduced-motion:reduce){.atmos i{animation:none}}
 html.a11y-quieto .atmos i{animation:none}
 html.a11y-contraste .atmos{display:none}
-html.a11y-claro .atmos{opacity:.75}html.a11y-claro .atmos:after{opacity:.035}
-html.a11y-claro .atmos i:nth-child(1){background:radial-gradient(circle,#ffc2a8 0,transparent 68%)}
-html.a11y-claro .atmos i:nth-child(2){background:radial-gradient(circle,#cdb8ff 0,transparent 68%);opacity:.45}
-html.a11y-claro .atmos i:nth-child(3){background:radial-gradient(circle,#ffd9c7 0,transparent 68%);opacity:.35}
+html.a11y-claro .atmos{opacity:1}html.a11y-claro .atmos:after{opacity:.035}
+html.a11y-claro .atmos i:nth-child(1){background:radial-gradient(circle,#ff8a65 0,transparent 68%);opacity:.38}
+html.a11y-claro .atmos i:nth-child(2){background:radial-gradient(circle,#a78bfa 0,transparent 68%);opacity:.3}
+html.a11y-claro .atmos i:nth-child(3){background:radial-gradient(circle,#ffb38a 0,transparent 68%);opacity:.25}
 
 /* Card relief: light top edge, soft shadow, slight lift while the cursor is on it. */
 .panel,.estado,.info-card{background:linear-gradient(180deg,var(--relieve-filo),transparent 38%),var(--card);box-shadow:inset 0 1px 0 var(--relieve-filo),var(--relieve-sombra)}

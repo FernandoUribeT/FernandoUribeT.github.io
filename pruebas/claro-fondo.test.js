@@ -30,3 +30,12 @@ test('home claro: the light (orbs) is as present as in dark mode, with saturated
   assert.doesNotMatch(orbe1, /#ffc2a8/);
   assert.ok(opacidad(orbe1) >= 0.3, `orb 1 opacity ${opacidad(orbe1)}`);
 });
+
+test('demos claro: the light (orbs) matches the home — saturated coral/violet at full layer opacity', () => {
+  const css = leer('demos/demo-tema.css');
+  assert.equal(opacidad(ultima(css, 'html.a11y-claro .atmos')), 1);
+  const orbe1 = ultima(css, 'html.a11y-claro .atmos i:nth-child(1)');
+  assert.match(orbe1, /#ff8a65/);
+  assert.ok(opacidad(orbe1) >= 0.3, `orb 1 opacity ${opacidad(orbe1)}`);
+  assert.match(ultima(css, 'html.a11y-claro .atmos i:nth-child(2)'), /#a78bfa/);
+});
