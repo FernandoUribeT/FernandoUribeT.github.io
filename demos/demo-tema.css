@@ -140,6 +140,30 @@ html.a11y-quieto .sec-num.brilla,html.a11y-contraste .sec-num.brilla{transition:
 html.a11y-contraste .paso-clip{border-color:#fff;box-shadow:none}
 @media (max-width:900px){.paso-como{grid-template-columns:1fr}.paso-como:nth-child(even) .paso-texto{order:0}}
 
+/* Clip viewer (set by demo-tema.js): a clip opens centered and larger, its step text underneath like a video description. */
+.paso-clip{cursor:zoom-in;transition:transform .35s cubic-bezier(.22,.61,.36,1),border-color .2s}
+.paso-clip:hover{transform:translateY(-3px);border-color:var(--line-2)}
+.paso-clip:focus-visible{outline:3px solid var(--selected);outline-offset:4px}
+.clip-visor{width:min(1200px,94vw);max-width:none;max-height:94vh;margin:auto;padding:0;border:1px solid var(--line);border-radius:22px;background:var(--surface-solid);color:var(--fg);box-shadow:0 40px 90px -30px rgb(0 0 0/.9);overflow:auto}
+.clip-visor::backdrop{background:rgb(4 6 10/.78);backdrop-filter:blur(8px)}
+html.a11y-claro .clip-visor::backdrop{background:rgb(40 25 30/.55)}
+.clip-visor-caja{position:relative}
+.clip-visor-pantalla{background:var(--bg-2);border-bottom:1px solid var(--line)}
+.clip-visor video{display:block;width:100%;height:auto;max-height:72vh;aspect-ratio:16/10;object-fit:contain;background:var(--bg-2)}
+.clip-visor-desc{padding:clamp(18px,2.4vw,32px) clamp(20px,3vw,40px) clamp(22px,2.6vw,36px)}
+.clip-visor-desc h3{font-family:var(--display);font-size:clamp(20px,2vw,28px);letter-spacing:-.02em;line-height:1.2;margin:0 0 10px}
+.clip-visor-desc p{color:var(--fg-dim);max-width:75ch;margin:0}
+.clip-visor-desc p+p{margin-top:10px}
+.clip-visor-cerrar{position:absolute;top:12px;right:12px;z-index:1;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;border:1px solid var(--line);background:var(--velo);backdrop-filter:blur(10px);color:var(--fg);font:400 24px/1 system-ui,sans-serif;cursor:pointer}
+.clip-visor-cerrar:hover{border-color:var(--selected);color:var(--selected)}
+.clip-visor-cerrar:focus-visible{outline:3px solid var(--selected);outline-offset:3px}
+.clip-visor[open]{animation:visor-entra .28s cubic-bezier(.22,.61,.36,1)}
+@keyframes visor-entra{from{opacity:0;transform:scale(.96)}}
+@media (prefers-reduced-motion:reduce){.clip-visor[open]{animation:none}.paso-clip{transition:none}.paso-clip:hover{transform:none}}
+html.a11y-quieto .clip-visor[open]{animation:none}html.a11y-quieto .paso-clip:hover{transform:none}
+html.a11y-contraste .clip-visor{background:#000;border-color:#fff;box-shadow:none}
+html.a11y-contraste .clip-visor::backdrop{background:rgb(0 0 0/.92);backdrop-filter:none}
+
 /* «Cómo funciona» card breathing room (user: not crammed against the calendar, content not flush with the card edge):
    space above the card when it follows the demo layout, and inner padding aligned with its «02» header. */
 .layout+.panel{margin-top:clamp(24px,3vw,40px)}
