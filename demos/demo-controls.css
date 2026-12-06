@@ -57,7 +57,7 @@ html.a11y-claro{--bg:#fbfaf7;--bg-2:#f2f0ea;--card:#fff;--line:#ddd8cd;--line-2:
 .a11y-fab{right:18px;background:var(--accent-grad);color:var(--accent-text)}
 .a11y-fab:hover,.a11y-fab:focus-visible,.a11y-fab[aria-expanded="true"]{color:var(--accent-text)}
 .a11y-fab svg{width:26px;height:26px}
-.wa-fab{left:18px;background:#25d366;color:#0b2f19}
+.wa-fab{left:18px;background:#25d366;color:#0b2f19}html.a11y-claro .wa-fab{color:#fff}
 .wa-fab svg{width:28px;height:28px}
 html.a11y-contraste .a11y-fab{background:#ffe600;color:#000}
 html.a11y-contraste .a11y-fab:hover,html.a11y-contraste .a11y-fab:focus-visible,html.a11y-contraste .a11y-fab[aria-expanded="true"]{color:#000}
