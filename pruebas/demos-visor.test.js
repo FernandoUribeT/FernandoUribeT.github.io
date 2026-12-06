@@ -147,6 +147,14 @@ test('light mode shows the -claro clip; quieto and reduced motion keep the still
   }
 });
 
+test('high contrast shows the -contraste clip in the viewer (S13)', () => {
+  const r = ejecuta({ clases: ['a11y-contraste'] });
+  r.figura.emite('click', {});
+  const v = r.visor().todos().find((x) => x.tagName === 'VIDEO');
+  assert.deepEqual(v.querySelectorAll('source').map((s) => s.attrs.src), ['/video/como/expedientes/4-contraste.webm', '/video/como/expedientes/4-contraste.mp4']);
+  assert.equal(v.attrs.poster, '/video/como/expedientes/4-contraste.webp');
+});
+
 test('English pages label the close button «Close»', () => {
   const r = ejecuta({ lang: 'en' });
   r.figura.emite('click', {});

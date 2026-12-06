@@ -100,7 +100,7 @@ for (const [page, originals] of Object.entries(baseline)) {
     });
   });
   test(`${page}: each clip has small dark and light video and poster files`, () => {
-    for (let i = 1; i <= 5; i++) for (const theme of ['', '-claro']) for (const ext of ['webm', 'mp4', 'webp']) {
+    for (let i = 1; i <= 5; i++) for (const theme of ['', '-claro', '-contraste']) for (const ext of ['webm', 'mp4', 'webp']) {
       const path = `video/como/${page}/${i}${theme}.${ext}`;
       assert.ok(fs.existsSync(path), `missing ${path}`);
       assert.ok(fs.statSync(path).size <= 200 * 1024, `too large: ${path}`);
