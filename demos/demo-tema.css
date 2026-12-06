@@ -139,3 +139,9 @@ html.a11y-quieto .sec-num.brilla,html.a11y-contraste .sec-num.brilla{transition:
 .paso-clip video{display:block;width:100%;height:auto;aspect-ratio:16/10;object-fit:cover;background:var(--bg-2)}
 html.a11y-contraste .paso-clip{border-color:#fff;box-shadow:none}
 @media (max-width:900px){.paso-como{grid-template-columns:1fr}.paso-como:nth-child(even) .paso-texto{order:0}}
+
+/* «Cómo funciona» card breathing room (user: not crammed against the calendar, content not flush with the card edge):
+   space above the card when it follows the demo layout, and inner padding aligned with its «02» header. */
+.layout+.panel{margin-top:clamp(24px,3vw,40px)}
+.panel>.demo-section-title,.panel>.como{padding-inline:clamp(20px,3vw,48px)}
+.panel>.como{padding-bottom:clamp(28px,3vw,48px)}
