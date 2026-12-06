@@ -355,3 +355,29 @@ html.a11y-contraste .polvo{display:none}
 /* Grid glints on the hero grid (same effect as the demos): drawn inside .scene so they stay on its 56px lines. */
 .scene .rejilla-viva{position:absolute;inset:0;z-index:-1;width:100%;height:100%;pointer-events:none;mask-image:radial-gradient(ellipse at 50% 15%,#000,transparent 65%);-webkit-mask-image:radial-gradient(ellipse at 50% 15%,#000,transparent 65%)}
 html.a11y-contraste .scene .rejilla-viva{display:none}
+
+/* Pricing direction A: only the decorative price gets mechanical half-flaps.
+   Theme colors follow the existing portfolio variables; the heading stays readable without JS. */
+.price .price-accessible{position:absolute;width:1px;height:1px;padding:0;margin:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.price-display{container-type:inline-size;max-width:440px;margin:24px 0 30px}
+.price-from{display:block;font:600 26px/1.2 var(--display);letter-spacing:-.03em;margin-bottom:12px}
+.price-currency{display:block;color:var(--fg-dim);font:700 16px/1.5 var(--mono);letter-spacing:.16em;margin-top:12px}
+.price-flap-row{--price-flap-height:clamp(68px,7vw,94px);display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px;font:700 clamp(1.7rem,4.6vw,3.625rem)/1 var(--mono);color:var(--fg);letter-spacing:normal}
+@supports(font-size:1cqi){.price-flap-row{font-size:clamp(1.375rem,13cqi,3.625rem);--price-flap-height:clamp(68px,22cqi,94px)}}
+.price-flap-row:not([data-flap-state]){display:block}
+.price-flap-cell{position:relative;min-width:0;height:var(--price-flap-height);perspective:380px}
+.price-flap-half{position:absolute;inset-inline:0;height:50%;overflow:hidden;backface-visibility:hidden;border:1px solid var(--line);background:var(--surface-solid)}
+.price-flap-top{top:0;border-radius:6px 6px 0 0;border-bottom-color:var(--bg)}
+.price-flap-bottom{bottom:0;border-radius:0 0 6px 6px;border-top-color:var(--bg)}
+.price-flap-glyph{position:absolute;inset-inline:0;display:grid;place-items:center;height:var(--price-flap-height)}
+.price-flap-top .price-flap-glyph{top:0}
+.price-flap-bottom .price-flap-glyph{bottom:0}
+.price-flap-front{transform-origin:50% 100%;z-index:3}
+.price-flap-back{transform-origin:50% 0;z-index:4;transform:rotateX(90deg)}
+.price-flap-cell[data-settled="true"] .price-flap-front,.price-flap-cell[data-settled="true"] .price-flap-back{visibility:hidden}
+.price-flap-hinge{position:absolute;z-index:5;inset-inline:0;top:calc(50% - 1px);height:2px;background:var(--bg);pointer-events:none}
+.price-flap-hinge:before,.price-flap-hinge:after{content:"";position:absolute;top:-2px;width:3px;height:6px;border-radius:2px;background:var(--line)}
+.price-flap-hinge:before{left:0}.price-flap-hinge:after{right:0}
+html.a11y-fuente .price-from,html.a11y-fuente .price-flap-row,html.a11y-fuente .price-currency{font-family:Verdana,Tahoma,"DejaVu Sans",sans-serif}
+html.a11y-quieto .price-flap-front,html.a11y-quieto .price-flap-back,html.a11y-contraste .price-flap-front,html.a11y-contraste .price-flap-back{display:none}
+@media(prefers-reduced-motion:reduce){.price-flap-front,.price-flap-back{display:none}}
