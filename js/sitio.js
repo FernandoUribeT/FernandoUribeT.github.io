@@ -2,7 +2,11 @@
 /* Accessibility panel: same 'a11y-prefs' contract as the previous site. */
 (function(){
   var R=document.documentElement, LS='a11y-prefs', CLASES=['a11y-contraste','a11y-claro','a11y-fuente','a11y-links','a11y-quieto'], P={cls:[],txt:1};
-  try{var s=JSON.parse(localStorage.getItem(LS)); if(s&&typeof s==='object'){P.cls=Array.isArray(s.cls)?s.cls.filter(function(c){return CLASES.indexOf(c)>-1;}):[];P.txt=[0,1,2].indexOf(s.txt)>-1?s.txt:1;}}catch(_){}
+  function lee(){
+    P={cls:[],txt:1};
+    try{var s=JSON.parse(localStorage.getItem(LS)); if(s&&typeof s==='object'){P.cls=Array.isArray(s.cls)?s.cls.filter(function(c){return CLASES.indexOf(c)>-1;}):[];P.txt=[0,1,2].indexOf(s.txt)>-1?s.txt:1;}}catch(_){}
+    if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches&&P.cls.indexOf('a11y-quieto')<0)P.cls.push('a11y-quieto');
+  }
   function guarda(){try{localStorage.setItem(LS,JSON.stringify(P));}catch(_){}}
   function aplica(){
     CLASES.forEach(function(c){R.classList.toggle(c,P.cls.indexOf(c)>-1);});
@@ -25,8 +29,9 @@
     document.addEventListener('keydown',function(e){if(e.key==='Escape'&&pan.classList.contains('open'))cierra(true);});
     document.addEventListener('pointerdown',function(e){if(pan.classList.contains('open')&&!e.target.closest('.a11y-panel')&&!e.target.closest('.a11y-btn'))cierra(false);});
   }
-  if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches&&P.cls.indexOf('a11y-quieto')<0)P.cls.push('a11y-quieto');
-  aplica();
+  lee(); aplica();
+  /* Back/forward restores the page with the classes it had when you left: apply what other pages saved since. */
+  addEventListener('pageshow',function(e){if(e.persisted){lee();aplica();}});
 })();
 
 (function(){

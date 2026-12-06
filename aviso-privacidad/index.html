@@ -275,7 +275,11 @@ html.a11y-quieto *,html.a11y-quieto *::before,html.a11y-quieto *::after{animatio
 <script>
 (function(){
   var R=document.documentElement, LS='a11y-prefs', P={cls:[],txt:0};
-  try{var s=JSON.parse(localStorage.getItem(LS)); if(s&&s.cls){P=s;}}catch(_){}
+  function lee(){
+    P={cls:[],txt:0};
+    try{var s=JSON.parse(localStorage.getItem(LS)); if(s&&s.cls){P=s;}}catch(_){}
+    if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches&&P.cls.indexOf('a11y-quieto')<0){P.cls.push('a11y-quieto');}
+  }
   function guarda(){try{localStorage.setItem(LS,JSON.stringify(P));}catch(_){}}
   function aplica(){
     ['a11y-contraste','a11y-claro','a11y-fuente','a11y-links','a11y-quieto'].forEach(function(c){R.classList.toggle(c,P.cls.indexOf(c)>-1);});
@@ -299,8 +303,9 @@ html.a11y-quieto *,html.a11y-quieto *::before,html.a11y-quieto *::after{animatio
   document.getElementById('a11yReset').addEventListener('click',function(){P={cls:[],txt:0};guarda();aplica();});
   document.addEventListener('keydown',function(e){ if(e.key==='Escape'&&pan.classList.contains('open')){pan.classList.remove('open');btn.setAttribute('aria-expanded','false');btn.focus();} });
   document.addEventListener('pointerdown',function(e){ if(pan.classList.contains('open')&&!e.target.closest('.a11y-panel')&&!e.target.closest('.a11y-btn')){pan.classList.remove('open');btn.setAttribute('aria-expanded','false');} });
-  if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches&&P.cls.indexOf('a11y-quieto')<0){P.cls.push('a11y-quieto');}
-  aplica();
+  lee(); aplica();
+  /* Back/forward restores the page with the classes it had when you left: apply what other pages saved since. */
+  addEventListener('pageshow',function(e){if(e.persisted){lee();aplica();}});
 })();
 </script>
 <script>
