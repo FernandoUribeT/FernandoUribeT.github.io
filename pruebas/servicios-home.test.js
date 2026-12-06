@@ -56,7 +56,7 @@ for (const [lang, p] of Object.entries(pages)) {
       const card = cards[i];
       assert.match(
         card,
-        new RegExp(`href="/servicios/${SERVICIOS[i].slug}/"`),
+        new RegExp(`href="${lang === 'en' ? '/en' : ''}/servicios/${SERVICIOS[i].slug}/"`),
         `card ${i} must link to its detail page`,
       );
       assert.ok(card.includes(`<h3>${p.names[i]}</h3>`), `card ${i} must be named "${p.names[i]}"`);
@@ -67,7 +67,7 @@ for (const [lang, p] of Object.entries(pages)) {
     const svc = serviciosSection(p.source);
     assert.ok(svc.includes('$8,000 MXN'), 'must show the MXN starting price');
     assert.ok(svc.includes(p.price), `must show the stage-payment wording "${p.price}"`);
-    assert.ok(svc.includes('href="/servicios/"'), 'must link to the full services page');
+    assert.ok(svc.includes(`href="${lang === 'en' ? '/en' : ''}/servicios/"`), 'must link to the full services page');
     assert.ok(svc.includes('wa.me/525659304558'), 'must include the WhatsApp CTA number');
   });
 

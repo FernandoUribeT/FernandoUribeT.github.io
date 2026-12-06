@@ -19,7 +19,7 @@ test('ES and EN expose the unchanged price once to assistive tech and a decorati
     assert.match(card, /class="price-flap-row" data-price-flap="\$8,000">\$8,000<\/span>/);
     assert.ok(card.includes(`>${prefix}</span>`));
     assert.match(card, /class="price-currency">MXN<\/span>/);
-    assert.ok(card.includes(`href="/servicios/">${label}</a>`));
+    assert.ok(card.includes(`href="${file === 'en/index.html' ? '/en' : ''}/servicios/">${label}</a>`));
     assert.match(card, /href="https:\/\/wa\.me\/525659304558\?[^\"]+" target="_blank" rel="noopener"/);
     assert.match(html, /<script src="\/js\/precio-split-flap\.js" defer><\/script>/);
   }
