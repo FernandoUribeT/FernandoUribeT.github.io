@@ -144,7 +144,8 @@ html.a11y-contraste .paso-clip{border-color:#fff;box-shadow:none}
 .paso-clip{cursor:zoom-in;transition:transform .35s cubic-bezier(.22,.61,.36,1),border-color .2s}
 .paso-clip:hover{transform:translateY(-3px);border-color:var(--line-2)}
 .paso-clip:focus-visible{outline:3px solid var(--selected);outline-offset:4px}
-.clip-visor{width:min(1200px,94vw);max-width:none;max-height:94vh;margin:auto;padding:0;border:1px solid var(--line);border-radius:22px;background:var(--surface-solid);color:var(--fg);box-shadow:0 40px 90px -30px rgb(0 0 0/.9);overflow:auto}
+.clip-visor{width:min(1200px,94vw);max-width:none;max-height:94vh;margin:auto;padding:0;border:1px solid var(--line);border-radius:22px;background:var(--surface-solid);color:var(--fg);box-shadow:0 40px 90px -30px rgb(0 0 0/.9);overflow:auto;scrollbar-width:none}
+.clip-visor::-webkit-scrollbar{display:none}
 .clip-visor::backdrop{background:rgb(4 6 10/.78);backdrop-filter:blur(8px)}
 html.a11y-claro .clip-visor::backdrop{background:rgb(40 25 30/.55)}
 .clip-visor-caja{position:relative}

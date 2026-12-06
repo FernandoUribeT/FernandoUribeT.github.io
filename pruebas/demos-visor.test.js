@@ -161,3 +161,9 @@ test('demo-tema.css: the viewer is centered, large, dimmed behind, and the clip 
   assert.match(css, /\.clip-visor video\{[^}]*max-height:72vh[^}]*object-fit:contain/);
   assert.match(css, /\.paso-clip:focus-visible\{[^}]*outline/);
 });
+
+test('demo-tema.css: the viewer still scrolls when needed but its scrollbar is invisible', () => {
+  const css = leer('demos/demo-tema.css');
+  assert.match(css, /\.clip-visor\{[^}]*overflow:auto[^}]*scrollbar-width:none/);
+  assert.match(css, /\.clip-visor::-webkit-scrollbar\{display:none\}/);
+});
