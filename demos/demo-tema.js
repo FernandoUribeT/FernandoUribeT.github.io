@@ -93,3 +93,51 @@
   if('MutationObserver' in window)new MutationObserver(function(){clips.forEach(function(v){if(v._visible)juega(v);});}).observe(R,{attributes:true,attributeFilter:['class']});
   document.addEventListener('visibilitychange',function(){clips.forEach(function(v){if(document.hidden)v.pause();else if(v._visible)juega(v);});});
 })();
+
+/* Clip viewer: clicking a «Cómo funciona» clip (or Enter/Space on it) opens it centered and larger in a modal, with the
+   step's text underneath like a video description. Closes with the button, a click on the backdrop or Esc; the same
+   theme / quieto rules as the inline clips apply. */
+(function(){
+  var pasos=[].slice.call(document.querySelectorAll('.paso-como')); if(!pasos.length)return;
+  var R=document.documentElement, reducido=matchMedia('(prefers-reduced-motion:reduce)');
+  var en=/^en/i.test(R.lang||''), d=null, caja, video, desc, origen=null, clipOrigen=null;
+  function quieto(){return reducido.matches||R.classList.contains('a11y-quieto');}
+  function crea(tag,clase){var e=document.createElement(tag);if(clase)e.className=clase;return e;}
+  function vacia(e){[].slice.call(e.children||[]).forEach(function(c){e.removeChild(c);});}
+  function construye(){
+    d=crea('dialog','clip-visor'); caja=d.appendChild(crea('div','clip-visor-caja'));
+    var cerrar=caja.appendChild(crea('button','clip-visor-cerrar'));
+    cerrar.setAttribute('type','button');cerrar.setAttribute('aria-label',en?'Close':'Cerrar');cerrar.textContent='×';
+    cerrar.addEventListener('click',function(){d.close();});
+    video=caja.appendChild(crea('div','clip-visor-pantalla')).appendChild(crea('video'));
+    video.muted=true;video.loop=true;video.playsInline=true;video.setAttribute('muted','');video.setAttribute('playsinline','');
+    desc=caja.appendChild(crea('div','clip-visor-desc'));
+    d.addEventListener('click',function(e){if(e.target===d)d.close();});
+    d.addEventListener('close',function(){
+      video.pause();
+      if(clipOrigen&&clipOrigen._visible&&!quieto()){var p=clipOrigen.play();if(p&&p.catch)p.catch(function(){});}
+      if(origen)origen.focus();
+    });
+    document.body.appendChild(d);
+  }
+  function abre(fig,clip,texto){
+    if(!d)construye();
+    origen=fig;clipOrigen=clip;clip.pause();
+    var b=clip.dataset.clip+(R.classList.contains('a11y-claro')?'-claro':'');
+    vacia(video);video.setAttribute('poster',b+'.webp');video.setAttribute('aria-label',clip.getAttribute('aria-label')||'');
+    if(!quieto())['webm','mp4'].forEach(function(ext){var s=crea('source');s.setAttribute('src',b+'.'+ext);s.setAttribute('type','video/'+ext);video.appendChild(s);});
+    video.load();
+    vacia(desc);if(texto)desc.appendChild(texto.cloneNode(true));
+    d.setAttribute('aria-label',clip.getAttribute('aria-label')||'');
+    d.showModal();
+    if(!quieto()){var p=video.play();if(p&&p.catch)p.catch(function(){});}
+  }
+  pasos.forEach(function(paso){
+    var fig=paso.querySelector('.paso-clip'), clip=fig&&fig.querySelector('video[data-clip]'); if(!clip)return;
+    var texto=paso.querySelector('.paso-texto');
+    fig.setAttribute('role','button');fig.setAttribute('tabindex','0');fig.setAttribute('aria-haspopup','dialog');
+    fig.setAttribute('aria-label',(en?'Enlarge: ':'Ampliar: ')+(clip.getAttribute('aria-label')||''));
+    fig.addEventListener('click',function(){abre(fig,clip,texto);});
+    fig.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();abre(fig,clip,texto);}});
+  });
+})();
