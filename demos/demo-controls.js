@@ -95,7 +95,12 @@
     if(!panel.hidden&&!event.target.closest('.demo-tools,.demo-a11y-panel,.a11y-fab'))closePanel(false);
   });
 
-  readPrefs();
-  if(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches&&prefs.cls.indexOf('a11y-quieto')===-1){prefs.cls.push('a11y-quieto');}
-  applyPrefs();
+  function loadPrefs(){
+    readPrefs();
+    if(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches&&prefs.cls.indexOf('a11y-quieto')===-1){prefs.cls.push('a11y-quieto');}
+    applyPrefs();
+  }
+  loadPrefs();
+  /* Back/forward restores the page with the classes it had when you left: apply what other pages saved since. */
+  window.addEventListener('pageshow',function(event){if(event.persisted)loadPrefs();});
 })();

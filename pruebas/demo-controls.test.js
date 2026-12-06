@@ -47,6 +47,7 @@ function runDemoControlsClick({ locale, pathname, href, event: clickEvent }) {
     location: { origin: 'https://portfolio.test', pathname, href, assign: (url) => navigations.push(url) },
     localStorage: { getItem() { return null; }, setItem() {} },
     matchMedia() { return { matches: false }; },
+    addEventListener() {},
   };
   vm.runInNewContext(controlsScript, { document, window, JSON, Number, URL });
   listeners.click(clickEvent);
