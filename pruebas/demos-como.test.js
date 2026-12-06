@@ -67,6 +67,14 @@ test('demo-tema.js: light mode plays the -claro clip', () => {
   assert.deepEqual(r.fuentes.map((s) => s.src), ['/video/como/qr/1-claro.webm', '/video/como/qr/1-claro.mp4']);
   assert.equal(r.video.attrs.poster, '/video/como/qr/1-claro.webp');
 });
+test('demo-tema.js: high contrast plays the -contraste clip and poster (S13)', () => {
+  for (const clases of [['a11y-contraste'], ['a11y-contraste', 'a11y-claro']]) {
+    const r = ejecuta({ clases });
+    r.entra();
+    assert.deepEqual(r.fuentes.map((s) => s.src), ['/video/como/qr/1-contraste.webm', '/video/como/qr/1-contraste.mp4']);
+    assert.equal(r.video.attrs.poster, '/video/como/qr/1-contraste.webp');
+  }
+});
 test('demo-tema.js: in quieto + claro the still poster is the light one', () => {
   const r = ejecuta({ clases: ['a11y-claro', 'a11y-quieto'] });
   r.entra();

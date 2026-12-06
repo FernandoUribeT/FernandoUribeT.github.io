@@ -35,7 +35,7 @@ for (const [page, original] of Object.entries(lessons)) {
       assert.match(videos[0][1], new RegExp(`poster="${base}\\.webp"`));
       assert.match(videos[0][1], /aria-label="[^"]+"/);
       for (const attr of ['muted', 'loop', 'playsinline', 'preload="none"']) assert.ok(videos[0][1].includes(attr));
-      for (const theme of ['', '-claro']) for (const ext of ['webm', 'mp4', 'webp']) {
+      for (const theme of ['', '-claro', '-contraste']) for (const ext of ['webm', 'mp4', 'webp']) {
         const path = `.${base}${theme}.${ext}`;
         assert.ok(fs.statSync(path).size <= 200 * 1024, `${path} exceeds 200 KiB`);
       }

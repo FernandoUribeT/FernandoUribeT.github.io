@@ -51,7 +51,7 @@ test('revision/inspection: every clip exists in dark and claro (webm, mp4, poste
   for (const pagina of ['demos/revision/index.html', 'demos/inspection/index.html']) {
     const clips = [...fs2.readFileSync(path2.join(raiz, pagina), 'utf8').matchAll(/data-clip="([^"]+)"/g)].map((m) => m[1]);
     assert.equal(clips.length, 4, pagina);
-    for (const c of clips) for (const suf of ['', '-claro']) for (const ext of ['webm', 'mp4', 'webp']) {
+    for (const c of clips) for (const suf of ['', '-claro', '-contraste']) for (const ext of ['webm', 'mp4', 'webp']) {
       const f = path2.join(raiz, `${c}${suf}.${ext}`);
       assert.ok(fs2.existsSync(f), f);
       assert.ok(fs2.statSync(f).size <= 200 * 1024, f);

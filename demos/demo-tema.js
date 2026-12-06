@@ -70,6 +70,9 @@
   },{passive:true});
 })();
 
+/* Clip variant for the current theme: high contrast wins over claro (S13), dark has no suffix. */
+function temaClip(R){return R.classList.contains('a11y-contraste')?'-contraste':R.classList.contains('a11y-claro')?'-claro':'';}
+
 /* «Cómo funciona» clips (S10): muted looping videos that look like GIFs. Sources load only when a clip comes on
    screen, it pauses when it leaves, light mode plays the -claro version, and with reduced motion or the quieto mode
    it never plays (the poster stays). */
@@ -77,7 +80,7 @@
   var clips=[].slice.call(document.querySelectorAll('.paso-clip video[data-clip]')); if(!clips.length)return;
   var R=document.documentElement, reducido=matchMedia('(prefers-reduced-motion:reduce)');
   function quieto(){return reducido.matches||R.classList.contains('a11y-quieto');}
-  function base(v){return v.dataset.clip+(R.classList.contains('a11y-claro')?'-claro':'');}
+  function base(v){return v.dataset.clip+temaClip(R);}
   function carga(v){
     var b=base(v); if(v._base===b)return; v._base=b;
     [].slice.call(v.querySelectorAll('source')).forEach(function(s){v.removeChild(s);});
@@ -123,7 +126,7 @@
   function abre(fig,clip,texto){
     if(!d)construye();
     origen=fig;clipOrigen=clip;clip.pause();
-    var b=clip.dataset.clip+(R.classList.contains('a11y-claro')?'-claro':'');
+    var b=clip.dataset.clip+temaClip(R);
     vacia(video);video.setAttribute('poster',b+'.webp');video.setAttribute('aria-label',clip.getAttribute('aria-label')||'');
     if(!quieto())['webm','mp4'].forEach(function(ext){var s=crea('source');s.setAttribute('src',b+'.'+ext);s.setAttribute('type','video/'+ext);video.appendChild(s);});
     video.load();

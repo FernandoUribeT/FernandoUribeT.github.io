@@ -47,7 +47,7 @@ test('calendario/calendar: every clip exists in dark and claro (webm, mp4, poste
   for (const pagina of ['demos/calendario/index.html', 'demos/calendar/index.html']) {
     const clips = [...fs2.readFileSync(path2.join(raiz, pagina), 'utf8').matchAll(/data-clip="([^"]+)"/g)].map((m) => m[1]);
     ok.equal(clips.length, 5, pagina);
-    for (const c of clips) for (const suf of ['', '-claro']) for (const ext of ['webm', 'mp4', 'webp']) {
+    for (const c of clips) for (const suf of ['', '-claro', '-contraste']) for (const ext of ['webm', 'mp4', 'webp']) {
       const f = path2.join(raiz, `${c}${suf}.${ext}`);
       ok.ok(fs2.existsSync(f), f);
       ok.ok(fs2.statSync(f).size <= 200 * 1024, f);
