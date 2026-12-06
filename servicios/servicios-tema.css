@@ -1,0 +1,15 @@
+/* Shared palette and spacious layout for the services pages. */
+:root{--accent:#2ed3dd;--accent-2:#b78cff;--glow:rgb(46 211 221/.14);--luz:rgb(46 211 221/.38);--pad:clamp(20px,5vw,80px);--sans:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+html.a11y-claro{--accent:#c2410c;--accent-2:#7c3aed;--glow:rgb(194 65 12/.09);--luz:rgb(194 65 12/.12)}
+html.a11y-contraste{--accent:#ffe600;--accent-2:#ffe600;--glow:transparent;--luz:transparent}
+.wrap{max-width:none;width:100%;padding-inline:var(--pad)}
+nav.top .nav{max-width:none}
+nav.top ul li{list-style:none}
+h1,h2,h3{font-family:var(--display)}
+html .portada h1{font-size:clamp(2.6rem,6vw,5.2rem);line-height:1.02;letter-spacing:-.045em}
+html .cab h1{font-size:clamp(2.6rem,6vw,5.2rem);line-height:1.02;letter-spacing:-.045em}
+h1 em{background:var(--accent-grad);background-clip:text;-webkit-background-clip:text;color:transparent}
+html.a11y-contraste h1 em{background:none;color:#ffe600}
+.cierre{background:var(--accent-grad);color:var(--accent-text)}
+.serv{--tono:var(--accent)}
+@media(max-width:600px){nav.top .nav{flex-wrap:wrap;padding-block:14px}nav.top ul{flex-wrap:wrap;white-space:normal;justify-content:flex-end}nav.top .nav a:not(.brand){font-size:11px}}

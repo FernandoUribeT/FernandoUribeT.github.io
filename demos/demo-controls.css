@@ -45,22 +45,20 @@ html.a11y-txt1 .demo-a11y-reset,html.a11y-txt2 .demo-a11y-reset{font-size:calc(1
 :is(html.a11y-txt1,html.a11y-txt2) :is(.campo input,textarea,input[type="text"],table){font-size:calc(13px * var(--demo-text-scale))}
 :is(html.a11y-txt1,html.a11y-txt2) section.notas h2{font-size:calc(20px * var(--demo-text-scale))}
 html.a11y-fuente body{font-family:Verdana,Tahoma,"DejaVu Sans",sans-serif;letter-spacing:.02em;word-spacing:.08em;line-height:1.85}
-html.a11y-links a:not(.demo-language):not(.wa-fab){text-decoration:underline!important;text-underline-offset:3px;background:rgba(240,180,41,.18);border-radius:3px;padding-inline:2px}
+html.a11y-links a:not(.demo-language):not(.wa-fab){text-decoration:underline!important;text-underline-offset:3px;background:rgba(46,211,221,.18);border-radius:3px;padding-inline:2px}
 html.a11y-quieto *,html.a11y-quieto *::before,html.a11y-quieto *::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
 html.a11y-contraste{--bg:#000;--bg-2:#000;--card:#000;--line:#fff;--line-2:#fff;--fg:#fff;--fg-dim:#fff;--fg-faint:#ffe680;--accent:#ffe600;--ok:#5cff9d;--no:#ff8a7a}
-html.a11y-claro{--bg:#fbfaf7;--bg-2:#f2f0ea;--card:#fff;--line:#ddd8cd;--line-2:#c3bcae;--fg:#16181d;--fg-dim:#4a4f5c;--fg-faint:#6d7382;--accent:#9a6b00;--ok:#1f7a3f;--no:#c2321f}
+html.a11y-claro{--bg:#fbfaf7;--bg-2:#f2f0ea;--card:#fff;--line:#ddd8cd;--line-2:#c3bcae;--fg:#16181d;--fg-dim:#4a4f5c;--fg-faint:#6d7382;--accent:#c2410c;--ok:#1f7a3f;--no:#c2321f}
 @media(max-width:520px){nav .wrap{gap:8px}.demo-tools{gap:6px}.demo-language{padding:0 8px}.demo-a11y-panel{max-width:calc(100vw - 28px)}}
 @media(prefers-reduced-motion:reduce){.demo-a11y-switch::after{transition:none}}
 
-/* Floating shortcuts mirror the portfolio homepages without duplicating their controls. */
-.a11y-fab,.wa-fab{position:fixed;bottom:18px;z-index:150;width:52px;height:52px;border-radius:50%;display:grid;place-items:center;box-shadow:0 10px 28px -8px rgba(0,0,0,.7);transition:transform .2s var(--ease, ease)}
-.a11y-fab{right:18px;background:var(--accent);border:0;color:#1a1204;cursor:pointer}
-.a11y-fab,.a11y-fab:hover,.a11y-fab:focus-visible,.a11y-fab[aria-expanded="true"]{color:#1a1204}
+/* Floating shortcuts match the home. */
+.a11y-fab,.wa-fab{position:fixed;bottom:18px;z-index:150;width:54px;height:54px;border-radius:50%;display:grid;place-items:center;box-shadow:0 10px 28px -8px rgba(0,0,0,.85);border:0;cursor:pointer}
+.a11y-fab{right:18px;background:var(--accent-grad);color:var(--accent-text)}
+.a11y-fab:hover,.a11y-fab:focus-visible,.a11y-fab[aria-expanded="true"]{color:var(--accent-text)}
 .a11y-fab svg{width:26px;height:26px}
-.a11y-fab:hover,.a11y-fab:focus-visible,.wa-fab:hover,.wa-fab:focus-visible{transform:translateY(-2px) scale(1.04)}
-.a11y-fab:focus-visible,.wa-fab:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
-.wa-fab{left:18px;background:#25d366;color:#0b2f19}
-.wa-fab svg{width:27px;height:27px}
-html.a11y-quieto .a11y-fab,html.a11y-quieto .wa-fab{transition:none}
-@media(max-width:640px){.a11y-fab,.wa-fab{width:48px;height:48px;bottom:14px}.a11y-fab{right:14px}.wa-fab{left:14px}.demo-a11y-panel{right:14px;bottom:72px}}
-@media(prefers-reduced-motion:reduce){.a11y-fab,.wa-fab{transition:none}}
+.wa-fab{left:18px;background:#25d366;color:#0b2f19}html.a11y-claro .wa-fab{color:#fff}
+.wa-fab svg{width:28px;height:28px}
+html.a11y-contraste .a11y-fab{background:#ffe600;color:#000}
+html.a11y-contraste .a11y-fab:hover,html.a11y-contraste .a11y-fab:focus-visible,html.a11y-contraste .a11y-fab[aria-expanded="true"]{color:#000}
+.a11y-fab:focus-visible,.wa-fab:focus-visible{outline:3px solid var(--selected);outline-offset:4px}

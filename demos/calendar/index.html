@@ -9,7 +9,7 @@
 <style>
 :root{
   --bg:#0a0c11;--bg-2:#0f1218;--card:#12161e;--line:#222835;--line-2:#2d3545;
-  --fg:#eef0f6;--fg-dim:#9aa3b6;--fg-faint:#68718a;--accent:#f0b429;
+  --fg:#eef0f6;--fg-dim:#9aa3b6;--fg-faint:#68718a;--accent:#2ed3dd;--accent-2:#b78cff;
   --ok:#3ddc84;--no:#ff6b6b;
   --cp:#e0567a;--sal:#f0b429;--ent:#ff9f45;--desp:#54c7ec;
   --mono:ui-monospace,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace;
@@ -27,10 +27,10 @@ header{padding:40px 0 26px}
 h1{font-size:clamp(24px,4.4vw,34px);letter-spacing:-.02em;line-height:1.15}
 .sub{color:var(--accent);font:600 12.5px/1.5 var(--mono);margin-top:9px}
 .intro{color:var(--fg-dim);max-width:66ch;margin-top:14px;font-size:15.5px}
-.hint{display:block;background:rgba(240,180,41,.1);border:1px solid rgba(240,180,41,.25);border-radius:10px;padding:11px 15px;margin-top:20px;color:var(--fg-dim);font-size:14px;max-width:66ch}
+.hint{display:block;background:rgba(46,211,221,.1);border:1px solid rgba(46,211,221,.25);border-radius:10px;padding:11px 15px;margin-top:20px;color:var(--fg-dim);font-size:14px;max-width:66ch}
 .hint b{color:var(--accent)}
 
-.layout{display:grid;grid-template-columns:1fr 300px;gap:20px;align-items:start;margin-top:26px}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) clamp(300px,24vw,420px);gap:20px;align-items:start;margin-top:26px}
 @media(max-width:900px){.layout{grid-template-columns:1fr}}
 .calendar-column{display:grid;grid-template-columns:minmax(0,1fr);gap:20px;align-content:start;min-width:0}
 
@@ -125,50 +125,57 @@ h1{font-size:clamp(24px,4.4vw,34px);letter-spacing:-.02em;line-height:1.15}
 .limpiar:hover{border-color:var(--accent);color:var(--accent)}
 .vacio{grid-column:1/-1;padding:40px 20px;text-align:center;color:var(--fg-faint);font-size:14px;font-style:italic}
 
+
+.actions{display:flex;flex-wrap:wrap;gap:8px;padding:12px 16px;border-bottom:1px solid var(--line)}
+.actions button,.new-form button{background:var(--card);border:1px solid var(--line-2);border-radius:8px;color:var(--fg);padding:8px 10px;cursor:pointer}
+.actions button[aria-pressed="true"]{border-color:var(--accent);color:var(--accent)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.ev.conflict{outline:2px dashed var(--fg);outline-offset:-3px}
+.grid[hidden],.dow[hidden],.timeline-scroll[hidden]{display:none!important}
+.timeline-scroll{overflow-x:auto;max-width:100%}.timeline{min-width:560px;display:grid;grid-template-columns:70px repeat(7,minmax(0,1fr))}
+@media(min-width:900px){.timeline{min-width:0}}
+.timeline>div{padding:6px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);min-width:0}
+.timeline .timeline-header{white-space:nowrap;text-align:center;font:600 10.5px/1.4 var(--mono);letter-spacing:.04em;color:var(--fg-faint)}
+.timeline .today{background:color-mix(in srgb,var(--accent) 9%,var(--card))}
+.timeline .timeline-header.today{color:var(--accent)}
+.timeline .ev{cursor:pointer}
+.new-form{display:grid;gap:8px;max-height:80vh;overflow:auto}.new-form label{display:block;color:var(--fg-dim)}
+.new-form select,.new-form input{width:100%;padding:7px;background:var(--card);color:var(--fg);border:1px solid var(--line-2);border-radius:6px}
+.new-form .error{display:block;color:var(--no);font-size:13px}.status{padding:0 16px;color:var(--fg-dim)}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+
 footer{border-top:1px solid var(--line);margin-top:40px;padding-top:24px;color:var(--fg-faint);font-size:13.5px}
 
 /* Preferencias de accesibilidad heredadas del portafolio. Las demos comparten
    los mismos tokens, asi que basta con redefinirlos. */
-html.a11y-claro{--panel:#f1eee6;--card-2:#f7f5ef;--sombra:rgba(70,58,32,.15);--tinte:rgba(0,0,0,.022);--velo:rgba(251,250,247,.88);--bg:#fbfaf7;--bg-2:#f2f0ea;--card:#fff;--line:#ddd8cd;--line-2:#c3bcae;--fg:#16181d;--fg-dim:#4a4f5c;--fg-faint:#6d7382;--accent:#9a6b00;--accent-2:#7d5600;--glow:rgba(154,107,0,.09);--luz:rgba(154,107,0,.12);--accent-soft:rgba(154,107,0,.09)}
+html.a11y-claro{--panel:#f1eee6;--card-2:#f7f5ef;--sombra:rgba(70,58,32,.15);--tinte:rgba(0,0,0,.022);--velo:rgba(251,250,247,.88);--bg:#fbfaf7;--bg-2:#f2f0ea;--card:#fff;--line:#ddd8cd;--line-2:#c3bcae;--fg:#16181d;--fg-dim:#4a4f5c;--fg-faint:#6d7382;--accent:#c2410c;--accent-2:#7c3aed;--glow:rgba(194,65,12,.09);--luz:rgba(194,65,12,.12);--accent-soft:rgba(194,65,12,.09)}
 html.a11y-contraste{--panel:#000;--card-2:#000;--sombra:transparent;--tinte:transparent;--velo:#000;--bg:#000;--bg-2:#000;--card:#000;--line:#fff;--line-2:#fff;--fg:#fff;--fg-dim:#fff;--fg-faint:#ffe680;--accent:#ffe600;--glow:transparent;--luz:transparent;--accent-soft:#000}
 html.a11y-txt1 body{font-size:18px}
 html.a11y-txt2 body{font-size:20.5px}
 html.a11y-fuente body,html.a11y-fuente .role,html.a11y-fuente .chip,html.a11y-fuente .sub,html.a11y-fuente .tech,html.a11y-fuente .job-sub,html.a11y-fuente .eyebrow h2,html.a11y-fuente .tag,html.a11y-fuente .stat b{font-family:Verdana,Tahoma,"DejaVu Sans",sans-serif!important;letter-spacing:.02em;word-spacing:.09em}
-html.a11y-links a:not(.btn):not(.brand):not(.skip){text-decoration:underline!important;text-underline-offset:3px;background:rgba(240,180,41,.16);border-radius:3px;padding:0 2px}
+html.a11y-links a:not(.btn):not(.brand):not(.skip){text-decoration:underline!important;text-underline-offset:3px;background:rgba(46,211,221,.16);border-radius:3px;padding:0 2px}
 html.a11y-quieto *,html.a11y-quieto *::before,html.a11y-quieto *::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
 </style>
-<style id="fondo-vivo">
-/* Mismo fondo que /servicios/facturacion/: reticula viva en un canvas fijo
-   tras el contenido + capa decorativa de orbes (inactiva igual que alla).
-   La barra de accesibilidad (clases a11y-claro/contraste/quieto) la trata
-   igual que en facturacion. */
-.fondo-vivo{position:fixed;inset:0;z-index:-2;pointer-events:none;width:100vw;height:100vh;max-width:none;opacity:.42;background:transparent;border:0;border-radius:0}html.a11y-contraste .fondo-vivo{display:none}
-.luces{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:-1;display:none}
-.luces i{position:absolute;display:block;border-radius:50%;will-change:transform;background:radial-gradient(closest-side,var(--luz,#f0b42966),transparent 74%)}
-.luces i:nth-child(1){width:68vw;height:68vw;left:-10vw;top:-26vw;animation:orbe1 26s linear infinite alternate}.luces i:nth-child(2){width:52vw;height:52vw;right:-12vw;top:22vh;opacity:.62;animation:orbe2 34s linear infinite alternate}.luces i:nth-child(3){width:46vw;height:46vw;left:18vw;bottom:-20vw;opacity:.5;animation:orbe3 30s linear infinite alternate}.luces i{animation:none}
-@keyframes orbe1{from{transform:translate3d(-6vw,-2vh,0) scale(.92)}to{transform:translate3d(10vw,5vh,0) scale(1.12)}}@keyframes orbe2{from{transform:translate3d(6vw,4vh,0) scale(1.08)}to{transform:translate3d(-9vw,-6vh,0) scale(.9)}}@keyframes orbe3{from{transform:translate3d(8vw,3vh,0) scale(1)}to{transform:translate3d(-11vw,-5vh,0) scale(1.18)}}
-html.a11y-quieto .fondo-vivo,html.a11y-quieto .luces{display:none}
-</style>
+<link rel="stylesheet" href="/demos/demo-tema.css">
+<script src="/demos/demo-tema.js" defer></script>
 </head>
 <body>
-<canvas class="fondo-vivo" aria-hidden="true"></canvas><div class="luces" aria-hidden="true"><i></i><i></i><i></i></div>
+<div class="atmos" aria-hidden="true"><i></i><i></i><i></i></div>
+<canvas class="rejilla-viva" aria-hidden="true"></canvas>
 
-<nav><div class="wrap">
-  <a href="/en/">← Portfolio</a>
-  <a href="#reglas">How it works</a>
-  <div class="demo-tools">
-    <a class="demo-language" href="/demos/calendario/" lang="es" hreflang="es">Español</a>
-
-
-  </div>
-</div></nav>
+<nav class="top" aria-label="Main"><div class="wrap nav"><a class="brand" href="/en/">FUT<i aria-hidden="true"></i></a><ul><li><a href="#reglas">How it works</a></li></ul><div class="demo-tools"><a class="lang demo-language" href="/demos/calendario/" lang="es" hreflang="es">Español</a></div></div></nav>
 
 <div class="wrap">
   <header>
+    <div class="demo-hero-copy"><div class="demo-section-title"><span class="sec-num" aria-hidden="true">01</span><span class="demo-section-label">Demo</span></div>
+    <div class="demo-pill">Live demo</div>
     <h1>Trip scheduling calendar</h1>
     <p class="sub">Interactive demo · vanilla JavaScript, no libraries</p>
     <p class="intro">A recreation of the scheduling module I built for a transportation system in production. The original is private client code, so I wrote this one from scratch, with made-up data, so it can actually be used.</p>
-    <div class="hint"><b>Drag</b> an event to another day to reschedule it; a click without movement opens its details. The target day highlights before you drop.</div>
+    <div class="hint"><b>Drag</b> an event to another day to reschedule it; a click without movement opens its details. Create trips, check conflicts, switch to the unit view, or export filtered trips.</div>
+
+    </div>
+    <div class="demo-figures"><div class="demo-figure"><span class="demo-figure-value">9</span><span class="demo-figure-label">initial events</span></div><div class="demo-figure"><span class="demo-figure-value">4</span><span class="demo-figure-label">event types</span></div><div class="demo-figure"><span class="demo-figure-value">4</span><span class="demo-figure-label">units</span></div><div class="demo-figure"><span class="demo-figure-value">3</span><span class="demo-figure-label">drivers</span></div></div>
   </header>
 
   <div class="layout">
@@ -182,21 +189,17 @@ html.a11y-quieto .fondo-vivo,html.a11y-quieto .luces{display:none}
           <button id="next" aria-label="Next month">›</button>
         </div>
       </div>
+      <div class="actions">
+<button type="button" id="nuevo-viaje">New trip</button>
+<button type="button" id="exportar">Export .ics</button>
+<button type="button" id="vista-mes" aria-pressed="true">Month</button>
+<button type="button" id="vista-unidad" aria-pressed="false">By unit</button>
+</div><p class="status" id="estado-calendario" aria-live="polite"></p>
       <div class="dow"><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span></div>
       <div class="grid" id="grid"></div>
+      <div class="timeline-scroll" id="timeline-scroll" hidden><div class="timeline" id="timeline"></div></div>
     </div>
 
-    <div class="panel" id="reglas">
-      <div class="pbar"><h2>Rules this demo enforces</h2></div>
-      <div class="rules"><ul>
-        <li>A trip <b>cannot be moved to a past date</b>; the attempt is rejected and the event stays on its original day.</li>
-        <li>Dragging uses <code>Pointer Events</code> and works with a mouse or touch. Movement greater than 4 pixels counts as a drag.</li>
-        <li>The target day highlights green or red <b>before</b> you release; valid events move directly to that day.</li>
-        <li>A click without movement opens a read-only information card with the event’s essential details.</li>
-        <li>Event colors are configured by type in the right panel; client, unit, and driver filters combine.</li>
-        <li>All data is synthetic, and selected colors are stored locally in this browser.</li>
-      </ul></div>
-    </div>
     </div>
 
     <div class="side">
@@ -226,6 +229,23 @@ html.a11y-quieto .fondo-vivo,html.a11y-quieto .luces{display:none}
     </div>
   </div>
 
+  <div class="panel" id="reglas">
+      <div class="pbar demo-section-title"><span class="sec-num" aria-hidden="true">02</span><h2>Rules this demo enforces</h2></div>
+      <div class="como">
+        <article class="paso-como"><div class="paso-texto"><h3>Protected dates</h3><p>A trip <b>cannot be moved to a past date</b>; the attempt is rejected and the event stays on its original day. Dragging uses <code>Pointer Events</code> and works with a mouse or touch. Movement greater than 4 pixels counts as a drag.</p></div><figure class="paso-clip"><video data-clip="/video/como/calendar/1" poster="/video/como/calendar/1.webp" muted loop playsinline preload="none" aria-label="A trip returns to its day when dragged to a past date"></video></figure></article>
+        <article class="paso-como"><div class="paso-texto"><h3>Visible destination</h3><p>The target day highlights green or red <b>before</b> you release; valid events move directly to that day.</p></div><figure class="paso-clip"><video data-clip="/video/como/calendar/2" poster="/video/como/calendar/2.webp" muted loop playsinline preload="none" aria-label="The destination highlights before a trip is dropped"></video></figure></article>
+        <article class="paso-como"><div class="paso-texto"><h3>Event details</h3><p>A click without movement opens a read-only information card with the event’s essential details.</p></div><figure class="paso-clip"><video data-clip="/video/como/calendar/3" poster="/video/como/calendar/3.webp" muted loop playsinline preload="none" aria-label="A click opens the event information card"></video></figure></article>
+        <article class="paso-como"><div class="paso-texto"><h3>Filters and colors</h3><p>Event colors are configured by type in the right panel; client, unit, and driver filters combine.</p></div><figure class="paso-clip"><video data-clip="/video/como/calendar/4" poster="/video/como/calendar/4.webp" muted loop playsinline preload="none" aria-label="Filtering by unit and changing an event type color"></video></figure></article>
+        <article class="paso-como"><div class="paso-texto"><h3>Trips and export</h3><p>Create trips with the form; conflicts are marked, the unit view shows a week, and .ics exports filtered trips. All data is synthetic, and selected colors are stored locally in this browser.</p></div><figure class="paso-clip"><video data-clip="/video/como/calendar/5" poster="/video/como/calendar/5.webp" muted loop playsinline preload="none" aria-label="Creating a trip with a conflict, viewing by unit and exporting"></video></figure></article>
+      </div>
+    </div>
+
+  <div class="info-overlay" id="nuevo-dialogo" role="dialog" aria-modal="true" aria-labelledby="nuevo-titulo" tabindex="-1" hidden><section class="info-card panel"><div class="info-head"><h2 id="nuevo-titulo">New trip</h2><button type="button" id="nuevo-cerrar" aria-label="Close">×</button></div><form class="new-form" id="nuevo-form" novalidate><div><label for="nuevo-tipo">Type</label><select id="nuevo-tipo" aria-describedby="error-tipo"></select><span class="error" id="error-tipo"></span></div>
+<div><label for="nuevo-fecha">Date</label><input id="nuevo-fecha" type="date" aria-describedby="error-fecha"><span class="error" id="error-fecha"></span></div>
+<div><label for="nuevo-hora">Time</label><input id="nuevo-hora" type="time" aria-describedby="error-hora"><span class="error" id="error-hora"></span></div>
+<div><label for="nuevo-cliente">Client</label><select id="nuevo-cliente" aria-describedby="error-cliente"></select><span class="error" id="error-cliente"></span></div>
+<div><label for="nuevo-unidad">Unit</label><select id="nuevo-unidad" aria-describedby="error-unidad"></select><span class="error" id="error-unidad"></span></div>
+<div><label for="nuevo-operador">Driver</label><select id="nuevo-operador" aria-describedby="error-operador"></select><span class="error" id="error-operador"></span></div><button type="submit">Save trip</button></form></section></div>
   <div class="info-overlay" id="event-info" role="dialog" aria-modal="true" aria-labelledby="event-info-title" tabindex="-1" hidden>
     <section class="info-card">
       <div class="info-head"><h2 id="event-info-title">Event details</h2><button type="button" id="event-info-close" aria-label="Close event details">×</button></div>
@@ -243,6 +263,39 @@ html.a11y-quieto .fondo-vivo,html.a11y-quieto .luces{display:none}
   </footer>
 </div>
 
+<script data-logica-calendario>
+var MENSAJE_REQUERIDO="This field is required.", MENSAJE_FECHA="The date cannot be before today.";
+function fechaClave(s){var p=s.split('-');return +p[0]+'-'+(+p[1])+'-'+(+p[2]);}
+function choques(eventos){
+  var r=[]; eventos.forEach(function(a,i){eventos.slice(i+1).forEach(function(b){
+    if(fechaClave(a.k)!==fechaClave(b.k))return;
+    ['unidad','operador'].forEach(function(m){var campo=m==='unidad'?'uni':'ope';if(a[campo]&&a[campo]===b[campo])r.push({a:a,b:b,motivo:m});});
+  });});return r;
+}
+function validaViaje(v,hoy){
+  var e={};['t','fecha','hora','cli','uni','ope'].forEach(function(c){if(!v[c]||!String(v[c]).trim())e[c]=MENSAJE_REQUERIDO;});
+  if(v.fecha&&!e.fecha){var p=v.fecha.split('-').map(Number),d=new Date(p[0],p[1]-1,p[2]);if(p.length!==3||d.getFullYear()!==p[0]||d.getMonth()!==p[1]-1||d.getDate()!==p[2]||d<new Date(hoy.split('-')[0],+hoy.split('-')[1]-1,+hoy.split('-')[2]))e.fecha=MENSAJE_FECHA;}
+  return e;
+}
+function agrupaSemana(fecha,eventos,unidades){
+  var p=fecha.split('-').map(Number),inicio=new Date(p[0],p[1]-1,p[2]);inicio.setDate(inicio.getDate()-(inicio.getDay()+6)%7);
+  var dias=Array.from({length:7},function(_,i){var d=new Date(inicio);d.setDate(d.getDate()+i);return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();});
+  return {dias:dias,filas:unidades.map(function(u){return {unidad:u,celdas:dias.map(function(d){return eventos.filter(function(e){return e.uni===u&&fechaClave(e.k)===d;});})};})};
+}
+function cabecerasSemana(fecha,hoy){
+  var nombres=["MON","TUE","WED","THU","FRI","SAT","SUN"];
+  return agrupaSemana(fecha,[],[]).dias.map(function(d,i){return {texto:nombres[i]+' '+d.split('-')[2],actual:fechaClave(d)===fechaClave(hoy)};});
+}
+function aIcs(eventos,ahora){
+  function escape(s){return String(s||'').replace(/\\/g,'\\\\').replace(/\r\n|\r|\n/g,'\\n').replace(/;/g,'\\;').replace(/,/g,'\\,');}
+  function fold(s){var lines=[],line='',bytes=0;for(var c of s){var n=encodeURIComponent(c).replace(/%[A-F\d]{2}/gi,'x').length;if(bytes+n>75){lines.push(line);line=' ';bytes=1;}line+=c;bytes+=n;}lines.push(line);return lines.join('\r\n');}
+  function pad(n){return String(n).padStart(2,'0');}
+  var stamp=ahora.toISOString().replace(/[-:]/g,'').replace(/\.\d{3}/,'');
+  var lines=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Portfolio//Trip calendar//EN'];
+  eventos.forEach(function(e){var p=e.k.split('-'),time=(e.hora||(e.txt.match(/^\d\d:\d\d/)||['00:00'])[0]).replace(':','');lines.push('BEGIN:VEVENT','UID:'+escape(e.id)+'@trips.example','DTSTAMP:'+stamp,'DTSTART:'+p[0]+pad(p[1])+pad(p[2])+'T'+time+'00','SUMMARY:'+escape(e.txt),'DESCRIPTION:'+escape(e.cli+' · '+e.uni+' · '+e.ope),'END:VEVENT');});
+  lines.push('END:VCALENDAR');return lines.map(fold).join('\r\n')+'\r\n';
+}
+</script>
 <script>
 (function(){
   var MES=['January','February','March','April','May','June','July','August','September','October','November','December'];
@@ -253,15 +306,15 @@ html.a11y-quieto .fondo-vivo,html.a11y-quieto .luces{display:none}
   function key(d){return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();}
   function mk(off,t,txt,cli,uni,ope){var d=new Date(hoy);d.setDate(d.getDate()+off);return{id:++uid,k:key(d),t:t,txt:txt,cli:cli,uni:uni,ope:ope};}
   var evs=[
-    mk(1,'cp','08:00 Port · TF13','Naviera del Pacífico','TF13','A. Rodríguez'),
-    mk(1,'sal','12:50 Manzanillo','Naviera del Pacífico','TF13','A. Rodríguez'),
-    mk(3,'ent','09:15 Guadalajara','Comercial Atlas','T05','M. Sánchez'),
-    mk(4,'desp','06:00 Empty · T05','Comercial Atlas','T05','M. Sánchez'),
-    mk(6,'cp','11:00 Terminal 2','Logística Rivera','T18','J. Herrera'),
-    mk(8,'sal','14:30 Colima','Logística Rivera','T18','J. Herrera'),
-    mk(-2,'ent','10:05 Zapopan','Comercial Atlas','T22','A. Rodríguez'),
-    mk(9,'ent','16:40 Amacueca','Naviera del Pacífico','T22','J. Herrera'),
-    mk(11,'desp','07:20 Empty · T18','Logística Rivera','T18','M. Sánchez')];
+    mk(1,'cp','08:00 Port · TF13','Pacific Shipping','TF13','A. Rodríguez'),
+    mk(1,'sal','12:50 Manzanillo','Pacific Shipping','TF13','A. Rodríguez'),
+    mk(3,'ent','09:15 Guadalajara','Atlas Trading','T05','M. Sánchez'),
+    mk(4,'desp','06:00 Empty · T05','Atlas Trading','T05','M. Sánchez'),
+    mk(6,'cp','11:00 Terminal 2','Rivera Logistics','T18','J. Herrera'),
+    mk(8,'sal','14:30 Colima','Rivera Logistics','T18','J. Herrera'),
+    mk(-2,'ent','10:05 Zapopan','Atlas Trading','T22','A. Rodríguez'),
+    mk(9,'ent','16:40 Amacueca','Pacific Shipping','T22','J. Herrera'),
+    mk(11,'desp','07:20 Empty · T18','Rivera Logistics','T18','M. Sánchez')];
   var filtro={cli:'',uni:'',ope:''};
   function pasa(e){return (!filtro.cli||e.cli===filtro.cli)&&(!filtro.uni||e.uni===filtro.uni)&&(!filtro.ope||e.ope===filtro.ope);}
   function visibles(){return evs.filter(pasa);}
@@ -287,10 +340,11 @@ html.a11y-quieto .fondo-vivo,html.a11y-quieto .luces{display:none}
   function say(kind,title,msg){
     var e=log.querySelector('.empty'); if(e){e.remove();}
     var d=document.createElement('div'); d.className='li '+kind;
-    d.innerHTML='<b>'+title+'</b>'+msg; log.appendChild(d);
+    var heading=document.createElement('b');heading.textContent=title;d.appendChild(heading);d.appendChild(document.createTextNode(msg.replace(/<[^>]*>/g,'')));log.appendChild(d);
     while(log.children.length>7){log.removeChild(log.firstChild);}
   }
   function render(){
+    if(vista==='unidad'){pintaSemana();return;}
     document.getElementById('mes').textContent=MES[cur.getMonth()]+' '+cur.getFullYear();
     grid.innerHTML='';
     var first=new Date(cur.getFullYear(),cur.getMonth(),1);
@@ -305,7 +359,8 @@ html.a11y-quieto .fondo-vivo,html.a11y-quieto .luces{display:none}
       evs.filter(function(x){return x.k===cell.dataset.k&&pasa(x);}).forEach(function(x){
         var b=document.createElement('button'); b.type='button'; b.className='ev'; b.dataset.t=x.t; b.dataset.id=x.id;
         var cc=colorEvento(x); b.style.background=cc; b.style.color=textoSobre(cc);
-        b.textContent=x.txt; b.title=TIPO[x.t]+' · '+x.cli+' · '+x.uni+' · '+x.ope; cell.appendChild(b);
+        var conflict=conflictosDe(x); if(conflict.length)b.classList.add('conflict');
+        b.textContent=(conflict.length?'⚠ ':'')+x.txt; if(conflict.length)b.setAttribute('aria-label',"Conflict: "+x.txt); b.title=TIPO[x.t]+' · '+x.cli+' · '+x.uni+' · '+x.ope+(conflict.length?' · '+conflict.map(function(c){return explica(c,x);}).join(' '):''); cell.appendChild(b);
       });
       grid.appendChild(cell);
     }
@@ -332,18 +387,15 @@ html.a11y-quieto .fondo-vivo,html.a11y-quieto .luces{display:none}
     infoColorReset.disabled=!Object.prototype.hasOwnProperty.call(col.evento,ev.id);
   }
   function aplicaColorEvento(ev){
-    var button=grid.querySelector('.ev[data-id="'+ev.id+'"]'); if(!button)return;
-    var color=colorEvento(ev); button.style.background=color; button.style.color=textoSobre(color);
+    var color=colorEvento(ev);
+    [grid,document.getElementById('timeline')].forEach(function(container){container.querySelectorAll('.ev[data-id="'+ev.id+'"]').forEach(function(button){button.style.background=color;button.style.color=textoSobre(color);});});
   }
   function showEventInfo(ev,trigger){
     infoEventId=ev.id;
     infoReturnFocus=trigger;
-    infoFields.innerHTML='<div><dt>'+INFO_LABELS.type+'</dt><dd>'+escapeHtml(TIPO[ev.t])+'</dd></div>'+
-      '<div><dt>'+INFO_LABELS.date+'</dt><dd>'+escapeHtml(infoDate(ev.k))+'</dd></div>'+
-      '<div><dt>'+INFO_LABELS.detail+'</dt><dd>'+escapeHtml(ev.txt)+'</dd></div>'+
-      '<div><dt>'+INFO_LABELS.client+'</dt><dd>'+escapeHtml(ev.cli)+'</dd></div>'+
-      '<div><dt>'+INFO_LABELS.unit+'</dt><dd>'+escapeHtml(ev.uni)+'</dd></div>'+
-      '<div><dt>'+INFO_LABELS.driver+'</dt><dd>'+escapeHtml(ev.ope)+'</dd></div>';
+    infoFields.textContent='';
+    [[INFO_LABELS.type,TIPO[ev.t]],[INFO_LABELS.date,infoDate(ev.k)],[INFO_LABELS.detail,ev.txt],[INFO_LABELS.client,ev.cli],[INFO_LABELS.unit,ev.uni],[INFO_LABELS.driver,ev.ope]].forEach(function(pair){var row=document.createElement('div'),dt=document.createElement('dt'),dd=document.createElement('dd');dt.textContent=pair[0];dd.textContent=pair[1];row.appendChild(dt);row.appendChild(dd);infoFields.appendChild(row);});
+    conflictosDe(ev).forEach(function(c){var row=document.createElement('div'),dt=document.createElement('dt'),dd=document.createElement('dd');dt.textContent="Conflict";dd.textContent=explica(c,ev);row.appendChild(dt);row.appendChild(dd);infoFields.appendChild(row);});
     document.getElementById('event-color-label').textContent=INFO_COLOR_TITLE;
     pintaInfoColor(ev);
     infoDialog.hidden=false;
@@ -421,6 +473,7 @@ html.a11y-quieto .fondo-vivo,html.a11y-quieto .luces{display:none}
         say('ok','No change','You dropped it on the same day.');
       }else{
         ev.k=cell.dataset.k;
+        anunciaChoques(ev);
         say('ok','Moved','<b style="display:inline;text-transform:none;font-size:13px;color:var(--fg)">'+ev.txt+'</b> rescheduled to '+fmt(cell.dataset.k)+'.');
         render();
       }
@@ -489,7 +542,7 @@ html.a11y-quieto .fondo-vivo,html.a11y-quieto .luces{display:none}
         var v=visibles().length;
         if(!act.length){ say('ok','Filters cleared','Showing all '+evs.length+' events.'); }
         else if(v===0){ say('no','No results','No event matches '+act.join(' + ')+'. The filters combine, they do not add up.'); }
-        else { say('ok','Filter applied','<b style="display:inline;text-transform:none;font-size:13px;color:var(--fg)">'+v+' de '+evs.length+'</b> events match '+act.join(' + ')+'.'); }
+        else { say('ok','Filter applied','<b style="display:inline;text-transform:none;font-size:13px;color:var(--fg)">'+v+' of '+evs.length+'</b> events match '+act.join(' + ')+'.'); }
       });
     });
   }
@@ -505,122 +558,67 @@ html.a11y-quieto .fondo-vivo,html.a11y-quieto .luces{display:none}
   };
   llenaSelects(); actualizaCuenta();
   pintaLeyenda();
-  document.getElementById('prev').onclick=function(){cur.setMonth(cur.getMonth()-1);render();};
-  document.getElementById('next').onclick=function(){cur.setMonth(cur.getMonth()+1);render();};
-  document.getElementById('hoy').onclick=function(){cur=new Date(hoy.getFullYear(),hoy.getMonth(),1);render();};
+
+  var vista='mes', fechaSemana=new Date(hoy), dialogo=document.getElementById('nuevo-dialogo');
+  var formulario=document.getElementById('nuevo-form'), disparador=document.getElementById('nuevo-viaje');
+  var mapaCampos={t:'tipo',fecha:'fecha',hora:'hora',cli:'cliente',uni:'unidad',ope:'operador'};
+  function explica(c,ev){
+    var otro=c.a===ev?c.b:c.a, valor=c.motivo==='unidad'?ev.uni:ev.ope;
+    return "Conflict: "+(c.motivo==='unidad'?"unit ":"driver ")+valor+" already has “"+TIPO[otro.t]+' · '+otro.cli+'” '+"on "+fmt(ev.k)+'.';
+  }
+  function conflictosDe(ev){return choques(evs).filter(function(c){return c.a===ev||c.b===ev;});}
+  function anunciaChoques(ev){var c=conflictosDe(ev);if(c.length)document.getElementById('estado-calendario').textContent=c.map(function(x){return explica(x,ev);}).join(' ');}
+  function eventoBoton(x){
+    var b=document.createElement('button');b.type='button';b.className='ev';b.dataset.t=x.t;b.dataset.id=x.id;
+    var cc=colorEvento(x);b.style.background=cc;b.style.color=textoSobre(cc);
+    var conflict=conflictosDe(x);if(conflict.length)b.classList.add('conflict');
+    b.textContent=(conflict.length?'⚠ ':'')+x.txt; if(conflict.length)b.setAttribute('aria-label',"Conflict: "+x.txt);
+    b.title=TIPO[x.t]+' · '+x.cli+' · '+x.uni+' · '+x.ope+(conflict.length?' · '+conflict.map(function(c){return explica(c,x);}).join(' '):'');
+    return b;
+  }
+  function pintaSemana(){
+    var tabla=document.getElementById('timeline');tabla.textContent='';
+    var agrupado=agrupaSemana(key(fechaSemana),visibles(),unicos('uni'));
+    function celda(texto,clase){var d=document.createElement('div');d.textContent=texto;if(clase)d.className=clase;tabla.appendChild(d);return d;}
+    celda("Unit");
+    cabecerasSemana(key(fechaSemana),key(hoy)).forEach(function(h){var header=celda(h.texto,'timeline-header'+(h.actual?' today':''));if(h.actual)header.setAttribute('aria-current','date');});
+    agrupado.filas.forEach(function(f){celda(f.unidad);f.celdas.forEach(function(eventos,i){var c=celda('',agrupado.dias[i]===key(hoy)?'today':'');eventos.forEach(function(ev){c.appendChild(eventoBoton(ev));});});});
+    document.getElementById('mes').textContent=fmt(agrupado.dias[0])+' – '+fmt(agrupado.dias[6]);
+  }
+  document.getElementById('timeline').addEventListener('click',function(e){var b=e.target.closest('.ev');if(!b)return;var ev=evs.filter(function(x){return x.id===+b.dataset.id;})[0];if(ev)showEventInfo(ev,b);});
+  function cambiaVista(v){vista=v;document.getElementById('prev').setAttribute('aria-label',v==='mes'?"Previous month":"Previous week");document.getElementById('next').setAttribute('aria-label',v==='mes'?"Next month":"Next week");document.getElementById('vista-mes').setAttribute('aria-pressed',String(v==='mes'));document.getElementById('vista-unidad').setAttribute('aria-pressed',String(v==='unidad'));document.querySelector('.dow').hidden=v!=='mes';grid.hidden=v!=='mes';document.getElementById('timeline-scroll').hidden=v==='mes';render();}
+  document.getElementById('vista-mes').onclick=function(){cambiaVista('mes');};
+  document.getElementById('vista-unidad').onclick=function(){cambiaVista('unidad');};
+  document.getElementById('prev').onclick=function(){if(vista==='mes'){cur.setMonth(cur.getMonth()-1);fechaSemana=new Date(cur);}else fechaSemana.setDate(fechaSemana.getDate()-7);render();};
+  document.getElementById('next').onclick=function(){if(vista==='mes'){cur.setMonth(cur.getMonth()+1);fechaSemana=new Date(cur);}else fechaSemana.setDate(fechaSemana.getDate()+7);render();};
+  document.getElementById('hoy').onclick=function(){cur=new Date(hoy.getFullYear(),hoy.getMonth(),1);fechaSemana=new Date(hoy);render();};
+  function opciones(id,items){var s=document.getElementById('nuevo-'+id);s.textContent='';var opt=document.createElement('option');opt.value='';opt.textContent="Select an option";s.appendChild(opt);items.forEach(function(x){var o=document.createElement('option');o.value=x[0];o.textContent=x[1];s.appendChild(o);});}
+  disparador.onclick=function(){
+    formulario.reset();Object.keys(mapaCampos).forEach(function(k){var id=mapaCampos[k];document.getElementById('error-'+id).textContent='';document.getElementById('nuevo-'+id).removeAttribute('aria-invalid');});
+    opciones('tipo',Object.keys(TIPO).map(function(k){return [k,TIPO[k]];}));
+    [['cliente','cli'],['unidad','uni'],['operador','ope']].forEach(function(x){opciones(x[0],unicos(x[1]).map(function(v){return [v,v];}));});
+    dialogo.hidden=false;document.getElementById('nuevo-tipo').focus();
+  };
+  function cierraNuevo(){dialogo.hidden=true;disparador.focus();}
+  document.getElementById('nuevo-cerrar').onclick=cierraNuevo;
+  dialogo.addEventListener('click',function(e){if(e.target===dialogo)cierraNuevo();});
+  dialogo.addEventListener('keydown',function(e){if(e.key==='Escape'){e.preventDefault();cierraNuevo();return;}if(e.key!=='Tab')return;var controls=dialogo.querySelectorAll('button,select,input');var first=controls[0],last=controls[controls.length-1];if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus();}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus();}});
+  formulario.addEventListener('submit',function(e){
+    e.preventDefault();var datos={};Object.keys(mapaCampos).forEach(function(k){datos[k]=document.getElementById('nuevo-'+mapaCampos[k]).value;});
+    var errores=validaViaje(datos,key(hoy));
+    Object.keys(mapaCampos).forEach(function(k){var id=mapaCampos[k],input=document.getElementById('nuevo-'+id);document.getElementById('error-'+id).textContent=errores[k]||'';if(errores[k])input.setAttribute('aria-invalid','true');else input.removeAttribute('aria-invalid');});
+    if(Object.keys(errores).length){document.getElementById('nuevo-'+mapaCampos[Object.keys(errores)[0]]).focus();return;}
+    var nuevo={id:++uid,k:fechaClave(datos.fecha),hora:datos.hora,t:datos.t,txt:datos.hora+' '+TIPO[datos.t]+' · '+datos.cli,cli:datos.cli,uni:datos.uni,ope:datos.ope};
+    evs.push(nuevo);var p=datos.fecha.split('-').map(Number);cur=new Date(p[0],p[1]-1,1);fechaSemana=new Date(p[0],p[1]-1,p[2]);cierraNuevo();render();actualizaCuenta();document.getElementById('estado-calendario').textContent="Trip created.";anunciaChoques(nuevo);
+  });
+  document.getElementById('exportar').onclick=function(){var blob=new Blob([aIcs(visibles(),new Date())],{type:'text/calendar;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download="trips-calendar.ics";document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(url);},1000);document.getElementById('estado-calendario').textContent="Calendar download started.";};
+
   render();
 })();
 </script>
-<script>
-/* Fondo vivo, igual que /servicios/facturacion/: una reticula que reacciona
-   al cursor, un barrido periodico y una red de particulas en un canvas fijo
-   tras la UI. Se apaga con a11y-quieto y se oculta en alto contraste; aqui
-   demo-controls.js (defer) aplica esas mismas clases de accesibilidad. */
-(function(){
-  var cv=document.querySelector('.fondo-vivo'); if(!cv)return;
-  var R=document.documentElement, g=cv.getContext('2d');
-
-  var PASO=26, ratio=1, an=0, al=0, P=[], raton={x:-9999,y:-9999}, t=0, vivo=true, corriendo=false;
-
-  function paleta(){
-    return R.classList.contains('a11y-claro')
-      ? {base:'rgba(70,58,32,.13)', vivoC:'194,148,20', punto:'rgba(90,80,60,.5)', linea:'194,148,20'}
-      : {base:'rgba(104,113,138,.14)', vivoC:'240,180,41', punto:'rgba(154,163,182,.45)', linea:'240,180,41'};
-  }
-  var col=paleta();
-
-  /* el canvas se ajusta a la ventana; las particulas se siembran una sola
-     vez y al redimensionar solo se reescalan, para que no parpadeen */
-  function medir(){
-    var antes=an, alto=al;
-    /* con la ventana en 0x0 (minimizada) no hay nada que medir: reescalar
-       mandaria todas las particulas a la esquina y ahi se quedarian */
-    if(!innerWidth||!innerHeight)return;
-    ratio=Math.min(devicePixelRatio||1,2);
-    an=innerWidth; al=innerHeight;
-    cv.width=an*ratio; cv.height=al*ratio;
-    g.setTransform(ratio,0,0,ratio,0,0);
-    if(!P.length){
-      var n=Math.max(16,Math.min(Math.round(an*al/22000),56));
-      for(var i=0;i<n;i++)P.push({x:Math.random()*an,y:Math.random()*al,
-        vx:(Math.random()-.5)*.22,vy:(Math.random()-.5)*.22});
-    }else if(antes&&alto){
-      for(var k=0;k<P.length;k++){P[k].x*=an/antes; P[k].y*=al/alto;}
-    }
-  }
-  medir();
-  var espera=0;
-  addEventListener('resize',function(){clearTimeout(espera); espera=setTimeout(medir,150);});
-  addEventListener('pointermove',function(e){raton.x=e.clientX;raton.y=e.clientY;});
-  addEventListener('pointerleave',function(){raton.x=raton.y=-9999;});
-
-  /* quieto detiene el dibujo; alto contraste oculta el canvas, asi que
-     tampoco tiene sentido seguir dibujando */
-  function apagado(){
-    return R.classList.contains('a11y-quieto')||R.classList.contains('a11y-contraste');
-  }
-  function cuadro(){
-    if(apagado()){corriendo=false;return;}
-    corriendo=true;
-    g.clearRect(0,0,an,al);
-    var barrido=((t*1.7)%(an+560))-280;
-    var cols=Math.ceil(an/PASO), fils=Math.ceil(al/PASO);
-    for(var y=0;y<fils;y++)for(var x=0;x<cols;x++){
-      var cx=x*PASO+PASO/2, cy=y*PASO+PASO/2;
-      var cerca=Math.max(0,1-Math.hypot(cx-raton.x,cy-raton.y)/170);
-      var haz=Math.max(0,1-Math.abs(cx-barrido)/160);
-      var f=Math.max(cerca,haz*0.8);
-      if(f>0.015){
-        var lado=3+f*7;
-        g.fillStyle='rgba('+col.vivoC+','+(0.08+f*0.62)+')';
-        g.fillRect(cx-lado/2,cy-lado/2,lado,lado);
-      }else{
-        g.fillStyle=col.base;
-        g.fillRect(cx-1.5,cy-1.5,3,3);
-      }
-    }
-    for(var i=0;i<P.length;i++){
-      var p=P[i];
-      p.x+=p.vx; p.y+=p.vy;
-      if(p.x<0||p.x>an)p.vx*=-1;
-      if(p.y<0||p.y>al)p.vy*=-1;
-      for(var j=i+1;j<P.length;j++){
-        var q=P[j], d=Math.hypot(p.x-q.x,p.y-q.y);
-        if(d<120){
-          g.strokeStyle='rgba('+col.linea+','+(0.11*(1-d/120))+')';
-          g.lineWidth=1; g.beginPath(); g.moveTo(p.x,p.y); g.lineTo(q.x,q.y); g.stroke();
-        }
-      }
-      var dm=Math.hypot(p.x-raton.x,p.y-raton.y);
-      g.fillStyle= dm<130 ? 'rgba('+col.vivoC+',.8)' : col.punto;
-      g.beginPath(); g.arc(p.x,p.y,dm<130?2.1:1.3,0,7); g.fill();
-    }
-    t+=1;
-    if(vivo)requestAnimationFrame(cuadro); else corriendo=false;
-  }
-
-  /* corriendo se marca al programar el cuadro, no al dibujarlo: asi dos
-     avisos seguidos nunca arrancan dos ciclos a la vez */
-  function despierta(){
-    if(vivo&&!corriendo&&!apagado()){corriendo=true;requestAnimationFrame(cuadro);}
-  }
-  document.addEventListener('visibilitychange',function(){
-    vivo=!document.hidden; despierta();
-  });
-  if('MutationObserver' in window){
-    new MutationObserver(function(){
-      col=paleta();
-      despierta();
-    }).observe(R,{attributes:true,attributeFilter:['class']});
-  }
-  /* demo-controls.js (defer) aplica las clases de acceso antes de
-     DOMContentLoaded; arrancamos despues para que quieto/contraste ya
-     esten vigentes en el primer frame. */
-  if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded',despierta);}
-  else despierta();
-})();
-</script>
 <script src="/demos/demo-controls.js" defer></script>
+<script src="/js/sonido.js" defer></script>
+<button type="button" class="sonido-btn" id="sonidoBtn" aria-pressed="false" aria-label="Turn sound on"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4z"/><path class="onda" d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg></button>
 <a class="wa-fab" href="https://wa.me/525659304558?text=Hi%20Fernando%2C%20I%20saw%20your%20portfolio%20and%20I%27d%20like%20to%20talk%20about%20a%20project." target="_blank" rel="noopener" aria-label="Message me on WhatsApp"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.04 2C6.6 2 2.2 6.4 2.2 11.84c0 1.86.5 3.6 1.36 5.1L2 22l5.2-1.52a9.8 9.8 0 0 0 4.84 1.26h.01c5.43 0 9.84-4.4 9.84-9.84C21.9 6.4 17.48 2 12.04 2Zm5.76 14.06c-.24.68-1.4 1.3-1.94 1.34-.5.05-.98.23-3.3-.7-2.78-1.1-4.54-3.94-4.68-4.12-.14-.18-1.12-1.5-1.12-2.86s.72-2.02.98-2.3c.24-.26.54-.32.72-.32h.52c.16 0 .4-.06.62.48.24.58.8 2 .87 2.14.07.14.12.3.02.48-.1.18-.15.3-.3.46-.14.18-.3.4-.44.53-.14.14-.3.3-.13.6.18.28.78 1.28 1.66 2.07 1.14 1.02 2.1 1.34 2.4 1.48.3.14.47.12.64-.08.18-.2.74-.86.94-1.16.2-.3.4-.24.66-.14.26.1 1.66.78 1.94.92.28.14.47.22.54.34.07.12.07.7-.17 1.38Z"/></svg></a>
 <button class="demo-a11y-button a11y-fab" id="demoA11yButton" type="button" aria-label="Open accessibility options" aria-expanded="false" aria-controls="demoA11yPanel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="4.5" r="2"/><path d="M4 8.5h16M12 8.5v6M12 14.5l-3.5 6M12 14.5l3.5 6"/></svg></button>
 <section class="demo-a11y-panel" id="demoA11yPanel" aria-label="Accessibility" hidden>
