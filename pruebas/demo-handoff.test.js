@@ -39,7 +39,7 @@ test('non-allowlisted, external and prototype-key values are ignored', () => {
 test('demo-controls only emits handoff targets the homepage allowlist accepts', () => {
   const m = fs.readFileSync(path.join(root, 'demos/demo-controls.js'), 'utf8').match(/localizedDemoPaths=\{([\s\S]*?)\};/)[1];
   const paths = [...m.matchAll(/'(\/demos\/[^']+)':/g)].map((x) => x[1]);
-  assert.equal(paths.length, 8);
+  assert.equal(paths.length, 10); // + /demos/rag/ and /demos/rag-en/ (portafolio-ia S4)
   for (const p of paths) assert.ok(src.includes(`'${p}':true`), p);
 });
 test('both homepages load the handoff synchronously in <head>, before the stylesheet', () => {

@@ -42,7 +42,7 @@ for (const file of ['index.html', 'en/index.html']) {
     const html = fs.readFileSync(path.join(root, file), 'utf8');
     const nav = html.match(/<nav class="top"[\s\S]*?<\/nav>/)?.[0] || '';
     const row = nav.match(/<ul>([\s\S]*?)<\/ul>/)?.[1] || '';
-    assert.equal((row.match(/href="#/g) || []).length, 4, 'four section links in the row');
+    assert.equal((row.match(/href="#/g) || []).length, 5, 'five section links in the row (portafolio-ia S3 added #ia)');
     assert.doesNotMatch(row, /class="lang"/, 'the language link is not inside the scrolling row');
     assert.match(nav, /<a class="lang" href="[^"]+" lang="(es|en)">/, 'the language link is present');
   });

@@ -15,7 +15,9 @@
     '/demos/calendar/':'/en/',
     '/demos/records/':'/en/',
     '/demos/inspection/':'/en/',
-    '/demos/qr-en/':'/en/'
+    '/demos/qr-en/':'/en/',
+    '/demos/rag/':'/',
+    '/demos/rag-en/':'/en/'
   };
 
   document.addEventListener('click',function(event){
