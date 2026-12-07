@@ -318,19 +318,19 @@ test('S20: tarjetas con relieve — filo de luz, sombra en dos capas y elevació
 });
 
 test('S21: ritmo entre secciones — número de contorno, línea degradada y proyecto destacado ancho', () => {
-  for (const page of [html, en]) assert.equal((page.match(/class="section revela"/g) || []).length, 7);
+  for (const page of [html, en]) assert.equal((page.match(/class="section revela"/g) || []).length, 8); // portafolio-ia S3 added #ia
   assert.match(css, /body\{counter-reset:seccion\}\.section\{counter-increment:seccion;position:relative\}/);
   // giant outline index, hidden from assistive tech
   assert.match(css, /\.sec-num:before\{content:counter\(seccion,decimal-leading-zero\) \/ "";[^}]*-webkit-text-stroke:1px/);
   assert.match(css, /\.sec-num\{position:absolute;right:0;bottom:0;z-index:-1;[^}]*pointer-events:none\}/);
-  for (const page of [html, en]) assert.equal((page.match(/<div class="section-head"><span class="sec-num" aria-hidden="true"><\/span>/g) || []).length, 7);
+  for (const page of [html, en]) assert.equal((page.match(/<div class="section-head"><span class="sec-num" aria-hidden="true"><\/span>/g) || []).length, 8);
   // gradient divider on top of each section
   assert.match(css, /\.section:before\{content:"";position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient\(90deg,transparent,#4d9fff 30%,#b78cff 70%,transparent\)/);
   assert.match(css, /html\.a11y-contraste \.section:before\{background:var\(--line\)\}/);
   // featured project: full width, two columns on wide screens
   assert.match(css, /@media\(min-width:900px\)\{\.project-grid>\.case:first-child\{grid-column:1\/-1;display:grid;grid-template-columns:minmax\(0,1fr\) minmax\(0,1\.3fr\)/);
   // L56: the QR identifier card opens the projects section (first, wide)
-  const first = p => { const i = p.indexOf('<div class="project-grid">'); return p.slice(i, p.indexOf('</article>', i)); };
+  const first = p => { const i = p.indexOf('<div class="project-grid">', p.indexOf('id="proyectos"')); return p.slice(i, p.indexOf('</article>', i)); };
   assert.match(first(html), /Identificador QR de unidades/); assert.match(first(en), /Fleet QR identifiers/);
   for (const page of [html, en]) assert.match(page, /<div class="project-grid">[\s\S]*?fleet-maintenance/);
 });

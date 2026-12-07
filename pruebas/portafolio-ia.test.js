@@ -47,3 +47,31 @@ for (const [lang, p] of Object.entries(paginas)) {
     assert.doesNotMatch(cabeza, p.viejo);
   });
 }
+
+// portafolio-ia S3 — featured projects, right after the hero («IA primero»): rag-demo as the AI project (links to its
+// public repo), Glosa as document validation with evidence (private code: no link), dof-scraper + dof-watch as data
+// automation, never called AI.
+const seccionIa = (html) => {
+  const i = html.indexOf('<section id="ia"');
+  assert.ok(i > -1, 'section #ia exists');
+  return html.slice(i, html.indexOf('</section>', i));
+};
+const tarjetas = (sec) => sec.split('<article class="case card').slice(1);
+for (const [lang, p] of Object.entries(paginas)) {
+  test(`${lang}: the AI section comes right after the hero and is first in the menu`, () => {
+    const ia = p.html.indexOf('<section id="ia"');
+    assert.ok(ia > p.html.indexOf('</header>') && ia < p.html.indexOf('id="bitacora"'), 'between the hero and #bitacora');
+    const menu = p.html.match(/<nav class="top"[\s\S]*?<\/nav>/)[0];
+    assert.match(menu, /<ul><li><a href="#ia">/);
+  });
+  test(`${lang}: featured projects are rag-demo, Glosa and dof-scraper + dof-watch, each described for what it is`, () => {
+    const [rag, glosa, dof] = tarjetas(seccionIa(p.html));
+    assert.match(rag, /<h3><a href="https:\/\/github\.com\/FernandoUribeT\/rag-demo">rag-demo<\/a>/);
+    assert.match(glosa, /<h3>Glosa<\/h3>/);
+    assert.doesNotMatch(glosa, /href=/, 'Glosa code is private: no link');
+    assert.match(dof, /href="https:\/\/github\.com\/FernandoUribeT\/dof-scraper"/);
+    assert.match(dof, /href="https:\/\/github\.com\/FernandoUribeT\/dof-watch"/);
+    assert.doesNotMatch(dof.replace(/<[^>]+>/g, ' '), /\b(IA|AI|modelo|model)\b/, 'dof is automation, not AI');
+    assert.match(rag.replace(/<[^>]+>/g, ' '), lang === 'es' ? /no responde/ : /does not answer/);
+  });
+}
