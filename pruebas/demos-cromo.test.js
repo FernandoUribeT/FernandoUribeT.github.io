@@ -8,7 +8,8 @@ for (const [demo, home, language] of [
   ['calendario', '/', '/demos/calendar/'], ['calendar', '/en/', '/demos/calendario/'],
   ['expedientes', '/', '/demos/records/'], ['records', '/en/', '/demos/expedientes/'],
   ['revision', '/', '/demos/inspection/'], ['inspection', '/en/', '/demos/revision/'],
-  ['qr', '/', '/demos/qr-en/'], ['qr-en', '/en/', '/demos/qr/']
+  ['qr', '/', '/demos/qr-en/'], ['qr-en', '/en/', '/demos/qr/'],
+  ['rag', '/', '/demos/rag-en/'], ['rag-en', '/en/', '/demos/rag/']
 ]) {
   test(`${demo}: home chrome and links`, () => {
     const html = fs.readFileSync(path.join(root, 'demos', demo, 'index.html'), 'utf8');
@@ -38,7 +39,7 @@ test('demo-tema.css: the dust canvas resets inherited canvas styles to a transpa
 // User screenshot: a tool-output marker ("[19 more lines in file. Use offset=207 to continue.]") was pasted into
 // every demo page and showed at the bottom. No page may contain tool or editor artefacts.
 test('demo pages contain no pasted tool-output markers', () => {
-  for (const d of ['calendario', 'calendar', 'expedientes', 'records', 'revision', 'inspection', 'qr', 'qr-en']) {
+  for (const d of ['calendario', 'calendar', 'expedientes', 'records', 'revision', 'inspection', 'qr', 'qr-en', 'rag', 'rag-en']) {
     const html = fs.readFileSync(path.join(root, `demos/${d}/index.html`), 'utf8');
     assert.doesNotMatch(html, /more lines in file|Use offset=\d+ to continue/, d);
   }

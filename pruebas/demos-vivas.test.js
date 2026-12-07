@@ -2,7 +2,7 @@ const {test}=require('node:test');
 const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const vm=require('node:vm');
-const pages=['calendario','calendar','expedientes','records','revision','inspection','qr','qr-en'];
+const pages=['calendario','calendar','expedientes','records','revision','inspection','qr','qr-en','rag','rag-en'];
 const read=p=>fs.readFileSync(p,'utf8');
 function facts(page,html){
   if(['calendario','calendar'].includes(page)){
@@ -21,6 +21,12 @@ function facts(page,html){
     const groups=vm.runInNewContext('('+source+')');const items=groups.flatMap(g=>g.items);
     return [String(items.length),String(items.filter(i=>i[1]).length),'2'];
   }
+  if(['rag','rag-en'].includes(page)){
+    // portafolio-ia S4: documents counted from the embedded real results; 0.40 (SIMILITUD_MINIMA default) and 115 offline
+    // tests are rag-demo facts (store.py threshold, README «las 115 pruebas corren en menos de un segundo»).
+    const data=JSON.parse(html.match(/var DATA=(\[[\s\S]*?\]), T=/)[1]);
+    return [String(new Set(data.flatMap(r=>r.fuentes.map(f=>f.documento))).size),'0.40','115'];
+  }
   const versions=html.match(/for\(var v=(\d+);v<=(\d+);v\+\+\)/);
   const masks=html.match(/for\(var k=0;k<(\d+);k\+\+\)\{var mm=apply/);
   const levels=[...html.matchAll(/data-ecl="([LMQH])"/g)].map(m=>m[1]);
@@ -30,7 +36,8 @@ function facts(page,html){
 }
 for(const page of pages)test(`${page}: hero facts, grid and accessible section numbers`,()=>{
   const html=read(`demos/${page}/index.html`), header=html.match(/<header>([\s\S]*?)<\/header>/)[1];
-  assert.match(header,/<[^>]+class="[^"]*demo-pill[^\"]*"[^>]*>(?:Demo en vivo|Live demo)</);
+  // portafolio-ia S4: the RAG demo shows real but precomputed results, so it says so instead of «Demo en vivo».
+  assert.match(header,page.startsWith('rag')?/<[^>]+class="[^"]*demo-pill[^\"]*"[^>]*>(?:Resultados reales precalculados|Real precomputed results)</:/<[^>]+class="[^"]*demo-pill[^\"]*"[^>]*>(?:Demo en vivo|Live demo)</);
   const values=[...header.matchAll(/<[^>]+class="demo-figure-value"[^>]*>([^<]+)</g)].map(m=>m[1]);
   assert.deepEqual(values,facts(page,html));
   assert.match(html,/<canvas class="rejilla-viva" aria-hidden="true"><\/canvas>/);

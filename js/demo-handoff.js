@@ -6,7 +6,7 @@
     '/demos/calendar/':true,
     '/demos/records/':true,
     '/demos/inspection/':true,
-    '/demos/qr-en/':true
+    '/demos/qr-en/':true,'/demos/rag/':true,'/demos/rag-en/':true
   }:{
     '/demos/calendario/':true,
     '/demos/expedientes/':true,

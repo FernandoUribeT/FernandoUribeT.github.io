@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><link rel="icon" href="/icono.svg" type="image/svg+xml"><link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="/demos/demo-controls.css">
+<title>Demo · Search with citations (RAG) — Fernando Uribe</title>
+<meta name="description" content="Real rag-demo results: it answers citing the fragment each fact came from, or abstains without calling the model when retrieval finds nothing relevant.">
+<style>
+:root{--bg:#0a0c11;--bg-2:#0f1218;--card:#12161e;--line:#222835;--line-2:#2d3545;
+--fg:#eef0f6;--fg-dim:#9aa3b6;--fg-faint:#68718a;--accent:#2ed3dd;--accent-2:#b78cff;
+--ok:#3ddc84;--no:#ff6b6b;--warn:#ffa94d;
+--mono:ui-monospace,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace;--ease:cubic-bezier(.22,.61,.36,1)}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--fg);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Liberation Sans",Arial,sans-serif;font-size:15px;line-height:1.6;-webkit-font-smoothing:antialiased;padding-bottom:60px}
+.wrap{max-width:1120px;margin:0 auto;padding:0 20px}
+nav{border-bottom:1px solid var(--line);background:rgba(10,12,17,.85);backdrop-filter:blur(10px);position:sticky;top:0;z-index:40}
+nav .wrap{display:flex;align-items:center;justify-content:space-between;height:56px}
+nav a{font:600 12px/1 var(--mono);letter-spacing:.05em;text-transform:uppercase;text-decoration:none;color:var(--fg-faint)}
+nav a:hover{color:var(--accent)}
+header{padding:40px 0 24px}
+h1{font-size:clamp(24px,4.4vw,34px);letter-spacing:-.02em;line-height:1.15}
+.sub{color:var(--accent);font:600 12.5px/1.5 var(--mono);margin-top:9px}
+.intro{color:var(--fg-dim);max-width:70ch;margin-top:14px}
+.hint{background:rgba(46,211,221,.1);border:1px solid rgba(46,211,221,.25);border-radius:10px;padding:12px 16px;margin-top:18px;color:var(--fg-dim);font-size:14px;max-width:70ch}
+.hint b{color:var(--accent)}
+
+.modo{display:flex;gap:0;margin-top:20px;border:1px solid var(--line-2);border-radius:10px;overflow:hidden;width:fit-content;max-width:100%}
+.modo button{background:var(--bg-2);border:0;color:var(--fg-faint);padding:11px 18px;font:600 12px/1.3 var(--mono);letter-spacing:.03em;cursor:pointer;transition:.2s var(--ease);text-align:left}
+.modo button.on{background:var(--accent);color:#1a1204}
+.modo button small{display:block;font-size:10px;opacity:.75;font-weight:500;letter-spacing:0}
+
+.layout{display:grid;grid-template-columns:clamp(270px,20vw,360px) minmax(0,1fr) clamp(262px,22vw,400px);gap:18px;align-items:start;margin-top:24px}
+@media(max-width:1040px){.layout{grid-template-columns:1fr}}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.pbar{padding:13px 16px;border-bottom:1px solid var(--line)}
+.pbar h2{font-size:15px}
+.pbar p{color:var(--fg-faint);font-size:12px;margin-top:2px}
+.docs{padding:12px;display:grid;gap:8px}
+.doc{display:flex;gap:10px;align-items:flex-start;text-align:left;background:var(--bg-2);border:1px solid var(--line);border-radius:10px;padding:11px 12px;cursor:pointer;transition:.2s var(--ease);width:100%;color:inherit;font:inherit}
+.doc:hover{border-color:var(--accent);transform:translateX(2px)}
+.doc.on{border-color:var(--accent);background:rgba(46,211,221,.08)}
+.doc svg{width:17px;height:17px;flex:none;stroke:var(--fg-faint);margin-top:2px}
+.doc b{display:block;font-size:13.5px;margin-bottom:1px}
+.doc span{display:block;color:var(--fg-faint);font-size:11.5px;line-height:1.35}
+
+.ficha{padding:14px 16px;display:grid;gap:9px}
+.fr{display:grid;grid-template-columns:74px 1fr;gap:8px;font-size:12.5px}
+.fr dt{color:var(--fg-faint);font:600 10px/1.7 var(--mono);letter-spacing:.06em;text-transform:uppercase}
+.fr dd{color:var(--fg);font-family:var(--mono);font-size:12px;word-break:break-all}
+
+.res{padding:16px}
+.vacio{color:var(--fg-faint);font-style:italic;text-align:center;padding:50px 20px}
+.paso{border-left:2px solid var(--line-2);padding:0 0 16px 16px;position:relative}
+.paso:last-child{padding-bottom:0}
+.paso::before{content:"";position:absolute;left:-5px;top:5px;width:8px;height:8px;border-radius:50%;background:var(--line-2)}
+.paso.ok{border-left-color:var(--ok)}.paso.ok::before{background:var(--ok)}
+.paso.no{border-left-color:var(--no)}.paso.no::before{background:var(--no)}
+.paso.warn{border-left-color:var(--warn)}.paso.warn::before{background:var(--warn)}
+.paso h3{font:700 10.5px/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--fg-faint);margin-bottom:6px}
+.paso .val{font-size:14.5px;color:var(--fg)}
+.paso .det{color:var(--fg-dim);font-size:13.5px;margin-top:4px}
+.ocr{background:var(--bg-2);border:1px solid var(--line);border-radius:8px;padding:11px 13px;font:400 11.5px/1.65 var(--mono);color:var(--fg-dim);white-space:pre-wrap;margin-top:6px;max-height:150px;overflow:auto}
+.chk{display:flex;gap:9px;align-items:flex-start;font-size:13.5px;color:var(--fg-dim);margin-bottom:6px}
+.chk:last-child{margin-bottom:0}
+.chk i{font-style:normal;flex:none;font-weight:700}
+.chk.si i{color:var(--ok)}.chk.no i{color:var(--no)}
+.veredicto{margin-top:16px;border-radius:10px;padding:14px 16px;font-size:14.5px}
+.veredicto .lbl{display:block;font:700 11px/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;margin-bottom:5px}
+.veredicto b{color:var(--fg);font-weight:600}
+.veredicto.acepta{background:rgba(61,220,132,.1);border:1px solid rgba(61,220,132,.3)}
+.veredicto.acepta .lbl{color:var(--ok)}
+.veredicto.rechaza{background:rgba(255,107,107,.09);border:1px solid rgba(255,107,107,.3)}
+.veredicto.rechaza .lbl{color:var(--no)}
+.veredicto.cuidado{background:rgba(255,169,77,.1);border:1px solid rgba(255,169,77,.3)}
+.veredicto.cuidado .lbl{color:var(--warn)}
+.veredicto p{color:var(--fg-dim);margin-top:6px;font-size:13.5px}
+
+.notas{margin-top:20px}
+.notas .pbar h2{font-size:15px}
+.notas ul{padding:14px 16px 16px 32px;color:var(--fg-dim);font-size:14px}
+.notas li{margin-bottom:9px}
+.notas code{font-family:var(--mono);font-size:12.5px;color:var(--accent)}
+footer{border-top:1px solid var(--line);margin-top:36px;padding-top:22px;color:var(--fg-faint);font-size:13.5px}
+
+/* Preferencias de accesibilidad heredadas del portafolio. Las demos comparten
+   los mismos tokens, asi que basta con redefinirlos. */
+html.a11y-claro{--panel:#f1eee6;--card-2:#f7f5ef;--sombra:rgba(70,58,32,.15);--tinte:rgba(0,0,0,.022);--velo:rgba(251,250,247,.88);--bg:#fbfaf7;--bg-2:#f2f0ea;--card:#fff;--line:#ddd8cd;--line-2:#c3bcae;--fg:#16181d;--fg-dim:#4a4f5c;--fg-faint:#6d7382;--accent:#c2410c;--accent-2:#7c3aed;--glow:rgba(194,65,12,.09);--luz:rgba(194,65,12,.12);--accent-soft:rgba(194,65,12,.09)}
+html.a11y-contraste{--panel:#000;--card-2:#000;--sombra:transparent;--tinte:transparent;--velo:#000;--bg:#000;--bg-2:#000;--card:#000;--line:#fff;--line-2:#fff;--fg:#fff;--fg-dim:#fff;--fg-faint:#ffe680;--accent:#ffe600;--glow:transparent;--luz:transparent;--accent-soft:#000}
+html.a11y-txt1 body{font-size:18px}
+html.a11y-txt2 body{font-size:20.5px}
+html.a11y-fuente body,html.a11y-fuente .role,html.a11y-fuente .chip,html.a11y-fuente .sub,html.a11y-fuente .tech,html.a11y-fuente .job-sub,html.a11y-fuente .eyebrow h2,html.a11y-fuente .tag,html.a11y-fuente .stat b{font-family:Verdana,Tahoma,"DejaVu Sans",sans-serif!important;letter-spacing:.02em;word-spacing:.09em}
+html.a11y-links a:not(.btn):not(.brand):not(.skip){text-decoration:underline!important;text-underline-offset:3px;background:rgba(46,211,221,.16);border-radius:3px;padding:0 2px}
+html.a11y-quieto *,html.a11y-quieto *::before,html.a11y-quieto *::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+
+.comparison{margin-top:20px}.table-scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;min-width:650px}caption{text-align:left;padding:14px;font-weight:700}th,td{padding:10px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}tr.diff{background:color-mix(in srgb,var(--warn) 12%,var(--card))}.legend{font-size:12px;color:var(--fg-dim);margin-top:8px}.legend span{display:inline-block;margin-right:8px}.ocr mark{color:var(--fg);background:transparent;border-bottom:3px solid var(--accent);font-weight:bold}.ocr mark.curp{border-color:var(--ok)}.ocr mark.nombre{border-color:var(--warn)}.ocr mark.dom{border-color:var(--no)}.doc:focus-visible,.modo button:focus-visible,.table-scroll:focus-visible{outline:3px solid var(--accent);outline-offset:-3px}@media(prefers-reduced-motion:reduce){.doc,.modo button{transition:none;animation:none}}
+
+
+/* RAG demo (portafolio-ia S4): questions, retrieval steps and cited fragments. */
+.cita{display:inline-block;font:600 11px/1.6 var(--mono);padding:0 6px;border-radius:5px;border:1px solid var(--accent);color:var(--accent);background:rgba(46,211,221,.08);cursor:pointer;margin:0 2px}
+.cita:focus-visible{outline:2px solid var(--selected);outline-offset:2px}
+.respuesta{white-space:pre-wrap;line-height:1.65;color:var(--fg)}
+.sims{display:grid;gap:7px;margin-top:6px}
+.sim{display:grid;grid-template-columns:118px 1fr 44px;gap:10px;align-items:center;font:600 11px/1.3 var(--mono);color:var(--fg-dim)}
+.barra{height:8px;border-radius:4px;background:var(--line);position:relative;overflow:visible}
+.barra i{position:absolute;left:0;top:0;bottom:0;border-radius:4px;background:var(--ok)}
+.barra.bajo i{background:var(--fg-faint)}
+.barra b{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--warn)}
+.fuente{border:1px solid var(--line);border-radius:10px;padding:10px 12px;display:grid;gap:6px;transition:border-color .3s}
+.fuente.marca{border-color:var(--accent)}
+.fuente .cab{display:flex;justify-content:space-between;gap:8px;font:600 11px/1.4 var(--mono);color:var(--accent)}
+.fuente p{font-size:12.5px;line-height:1.55;color:var(--fg-dim);white-space:pre-wrap}
+.estado-q{font:600 10px/1.4 var(--mono);letter-spacing:.06em;text-transform:uppercase}
+.estado-q.si{color:var(--ok)}.estado-q.no{color:var(--warn)}
+@media (prefers-reduced-motion:reduce){.fuente{transition:none}}
+</style>
+<link rel="stylesheet" href="/demos/demo-tema.css">
+<script src="/demos/demo-tema.js" defer></script>
+</head>
+<body>
+<div class="atmos" aria-hidden="true"><i></i><i></i><i></i></div>
+<canvas class="rejilla-viva" aria-hidden="true"></canvas>
+<nav class="top" aria-label="Main"><div class="wrap nav"><a class="brand" href="/en/">FUT<i aria-hidden="true"></i></a><ul><li><a href="#notas">How it works</a></li></ul><div class="demo-tools"><a class="lang demo-language" href="/demos/rag/" lang="es" hreflang="es">Español</a></div></div></nav>
+<div class="wrap">
+  <header>
+    <div class="demo-hero-copy"><div class="demo-section-title"><span class="sec-num" aria-hidden="true">01</span><span class="demo-section-label">Demo</span></div>
+    <div class="demo-pill">Real precomputed results</div>
+    <h1>Search that cites or abstains</h1>
+    <p class="sub">Demo with real results · rag-demo</p>
+    <p class="intro">Real answers from <a href="https://github.com/FernandoUribeT/rag-demo">rag-demo</a> over its two sample documents (written in Spanish: Carta Porte and supplier files), generated with local models: <code>bge-m3</code> for vectors and <code>qwen3:8b</code> for writing. This page ships no model and no key: it shows what the system answered, as is.</p>
+    <div class="hint"><b>Pick a question</b> on the left. The last two are not in the documents: see at which step it stops. Answers come back in Spanish, the language of the documents and the prompt.</div>
+    </div>
+    <div class="demo-figures"><div class="demo-figure"><span class="demo-figure-value">2</span><span class="demo-figure-label">documents</span></div><div class="demo-figure"><span class="demo-figure-value">0.40</span><span class="demo-figure-label">similarity threshold</span></div><div class="demo-figure"><span class="demo-figure-value">115</span><span class="demo-figure-label">offline tests</span></div></div>
+  </header>
+
+  <div class="layout">
+    <div class="panel"><div class="pbar"><h2>Questions</h2><p>Results generated on 2026-12-06</p></div><div class="docs" id="preguntas"></div></div>
+    <div class="panel"><div class="pbar"><h2>Process</h2><p>Retrieval, threshold and answer</p></div><div class="res" id="proceso" aria-live="polite"></div></div>
+    <div class="panel"><div class="pbar"><h2>Sources</h2><p>Retrieved fragments</p></div><div class="ficha" id="fuentes"></div></div>
+  </div>
+
+  <div class="panel notas" id="notas"><div class="demo-section-title"><span class="sec-num" aria-hidden="true">02</span><h2>How it works</h2></div>
+    <ol class="como-lista"><li>The question becomes a vector and is compared with every fragment of the documents (cosine similarity).</li><li>If no fragment passes the threshold, <b>the model is not called</b>: the answer says nothing was found.</li><li>If some do, the model gets only those fragments and must cite the one it used in brackets; here each citation takes you to its fragment.</li></ol>
+  </div>
+
+  <footer>Results generated with the real <a href="https://github.com/FernandoUribeT/rag-demo">rag-demo</a> pipeline (Python and Ollama) and saved as is; this page only shows them.</footer>
+</div>
+
+<script data-logica-rag>
+/* Shows precomputed rag-demo results (portafolio-ia S4). No model, no key, no request: DATA is the pipeline's output. */
+(function(){
+  var DATA=[{"pregunta": "When is the Carta Porte complement required?", "respuesta": "El complemento Carta Porte se requiere cuando hay traslado de bienes por carretera, ferrocarril, aire o mar. No se requiere si el traslado ocurre dentro de un mismo predio o entre bodegas contiguas sin usar vía pública [carta-porte#0].", "abstuvo": false, "fuentes": [{"id": "carta-porte#0", "documento": "carta-porte", "similitud": 0.747, "texto": "# Complemento Carta Porte El complemento Carta Porte se incorpora a un CFDI para amparar el traslado de mercancías en territorio nacional. Lo emite quien realiza el traslado, y su ausencia deja la mercancía sin comprobante válido durante el trayecto. ## Cuándo se requiere Se requiere cuando hay traslado de bienes por carretera, ferrocarril, aire o mar. El traslado dentro de un mismo predio o entre bodegas contiguas sin usar vía pública no lo requiere. ## Errores frecuentes de emisión"}, {"id": "carta-porte#1", "documento": "carta-porte", "similitud": 0.504, "texto": "El motivo más común de rechazo es una clave de producto que no corresponde a la mercancía declarada. La clave se toma del catálogo del SAT, no se escribe libremente. El segundo motivo más común es una distancia recorrida en cero o ausente cuando el traslado sí ocurrió por vía pública. ## Cancelación Un CFDI con complemento Carta Porte se cancela con los mismos plazos que cualquier otro comprobante, pero si el traslado ya inició debe emitirse un comprobante de sustitución en lugar de dejar el traslado sin amparo."}, {"id": "expedientes#2", "documento": "expedientes", "similitud": 0.432, "texto": "Un documento que no puede leerse se rechaza en la carga y no en la revisión manual posterior, para que el proveedor lo corrija de inmediato."}, {"id": "expedientes#1", "documento": "expedientes", "similitud": 0.424, "texto": "El comprobante de domicilio y la opinión de cumplimiento tienen vigencia limitada. Un expediente aprobado con documentos vencidos deja de ser válido aunque nadie lo haya marcado como tal, por lo que la vigencia se revisa en cada operación y no solo al momento del alta. ## Validación automática La validación compara el RFC declarado contra el que aparece en la Constancia de Situación Fiscal. Cuando el archivo es un escaneo sin capa de texto, se extrae el contenido por reconocimiento óptico de caracteres antes de comparar."}], "segundos": 6.2}, {"pregunta": "Which documents make up a supplier file?", "respuesta": "Los documentos que integran un expediente de proveedor son: Constancia de Situación Fiscal, identificación oficial del representante, comprobante de domicilio, acta constitutiva (cuando es persona moral), poder notarial (cuando quien firma no es el representante legal), y carátula bancaria para el pago [expedientes#0].", "abstuvo": false, "fuentes": [{"id": "expedientes#0", "documento": "expedientes", "similitud": 0.617, "texto": "# Expediente digital de proveedores Un expediente reúne los documentos que acreditan a un proveedor antes de habilitarlo para operar. ## Documentos que lo integran Constancia de Situación Fiscal, identificación oficial del representante, comprobante de domicilio, acta constitutiva cuando es persona moral, poder notarial cuando quien firma no es el representante legal, y carátula bancaria para el pago. ## Vigencias"}, {"id": "expedientes#2", "documento": "expedientes", "similitud": 0.438, "texto": "Un documento que no puede leerse se rechaza en la carga y no en la revisión manual posterior, para que el proveedor lo corrija de inmediato."}], "segundos": 4.9}, {"pregunta": "How long is a proof of address valid?", "respuesta": "El comprobante de domicilio tiene vigencia limitada, y su validez se revisa en cada operación, no solo al momento del alta. [expedientes#1]", "abstuvo": false, "fuentes": [{"id": "expedientes#1", "documento": "expedientes", "similitud": 0.546, "texto": "El comprobante de domicilio y la opinión de cumplimiento tienen vigencia limitada. Un expediente aprobado con documentos vencidos deja de ser válido aunque nadie lo haya marcado como tal, por lo que la vigencia se revisa en cada operación y no solo al momento del alta. ## Validación automática La validación compara el RFC declarado contra el que aparece en la Constancia de Situación Fiscal. Cuando el archivo es un escaneo sin capa de texto, se extrae el contenido por reconocimiento óptico de caracteres antes de comparar."}, {"id": "carta-porte#1", "documento": "carta-porte", "similitud": 0.432, "texto": "El motivo más común de rechazo es una clave de producto que no corresponde a la mercancía declarada. La clave se toma del catálogo del SAT, no se escribe libremente. El segundo motivo más común es una distancia recorrida en cero o ausente cuando el traslado sí ocurrió por vía pública. ## Cancelación Un CFDI con complemento Carta Porte se cancela con los mismos plazos que cualquier otro comprobante, pero si el traslado ya inició debe emitirse un comprobante de sustitución en lugar de dejar el traslado sin amparo."}, {"id": "carta-porte#0", "documento": "carta-porte", "similitud": 0.419, "texto": "# Complemento Carta Porte El complemento Carta Porte se incorpora a un CFDI para amparar el traslado de mercancías en territorio nacional. Lo emite quien realiza el traslado, y su ausencia deja la mercancía sin comprobante válido durante el trayecto. ## Cuándo se requiere Se requiere cuando hay traslado de bienes por carretera, ferrocarril, aire o mar. El traslado dentro de un mismo predio o entre bodegas contiguas sin usar vía pública no lo requiere. ## Errores frecuentes de emisión"}, {"id": "expedientes#0", "documento": "expedientes", "similitud": 0.416, "texto": "# Expediente digital de proveedores Un expediente reúne los documentos que acreditan a un proveedor antes de habilitarlo para operar. ## Documentos que lo integran Constancia de Situación Fiscal, identificación oficial del representante, comprobante de domicilio, acta constitutiva cuando es persona moral, poder notarial cuando quien firma no es el representante legal, y carátula bancaria para el pago. ## Vigencias"}], "segundos": 3.1}, {"pregunta": "Can a Carta Porte be cancelled?", "respuesta": "Sí, un CFDI con complemento Carta Porte se puede cancelar con los mismos plazos que cualquier otro comprobante, aunque si el traslado ya inició, se debe emitir un comprobante de sustitución en lugar de dejar el traslado sin amparo [carta-porte#1].", "abstuvo": false, "fuentes": [{"id": "carta-porte#1", "documento": "carta-porte", "similitud": 0.616, "texto": "El motivo más común de rechazo es una clave de producto que no corresponde a la mercancía declarada. La clave se toma del catálogo del SAT, no se escribe libremente. El segundo motivo más común es una distancia recorrida en cero o ausente cuando el traslado sí ocurrió por vía pública. ## Cancelación Un CFDI con complemento Carta Porte se cancela con los mismos plazos que cualquier otro comprobante, pero si el traslado ya inició debe emitirse un comprobante de sustitución en lugar de dejar el traslado sin amparo."}, {"id": "carta-porte#0", "documento": "carta-porte", "similitud": 0.582, "texto": "# Complemento Carta Porte El complemento Carta Porte se incorpora a un CFDI para amparar el traslado de mercancías en territorio nacional. Lo emite quien realiza el traslado, y su ausencia deja la mercancía sin comprobante válido durante el trayecto. ## Cuándo se requiere Se requiere cuando hay traslado de bienes por carretera, ferrocarril, aire o mar. El traslado dentro de un mismo predio o entre bodegas contiguas sin usar vía pública no lo requiere. ## Errores frecuentes de emisión"}, {"id": "expedientes#2", "documento": "expedientes", "similitud": 0.48, "texto": "Un documento que no puede leerse se rechaza en la carga y no en la revisión manual posterior, para que el proveedor lo corrija de inmediato."}, {"id": "expedientes#1", "documento": "expedientes", "similitud": 0.467, "texto": "El comprobante de domicilio y la opinión de cumplimiento tienen vigencia limitada. Un expediente aprobado con documentos vencidos deja de ser válido aunque nadie lo haya marcado como tal, por lo que la vigencia se revisa en cada operación y no solo al momento del alta. ## Validación automática La validación compara el RFC declarado contra el que aparece en la Constancia de Situación Fiscal. Cuando el archivo es un escaneo sin capa de texto, se extrae el contenido por reconocimiento óptico de caracteres antes de comparar."}], "segundos": 4.0}, {"pregunta": "What is the VAT rate for freight trucking?", "respuesta": "No encontré información sobre eso en los documentos disponibles.", "abstuvo": true, "fuentes": [], "segundos": 2.4}, {"pregunta": "What goes into a Sicilian pizza?", "respuesta": "No encontré información sobre eso en los documentos disponibles.", "abstuvo": true, "fuentes": [], "segundos": 0.2}], T={"paso1": "Step 1 · Similarity search", "paso2": "Step 2 · Above the 0.40 threshold?", "paso3": "Step 3 · Model answer", "si_umbral": "Yes: {n} fragment(s) go to the model as context.", "no_umbral": "No: no fragment passes it.", "abst": "The model was not called. The system says it found nothing instead of making something up.", "elige": "Pick a question to see the process.", "sin_fuentes": "No fragment passed the threshold: there are no sources to cite.", "con": "answered", "sin": "abstained"}, lista=document.getElementById('preguntas'), proceso=document.getElementById('proceso'), fuentes=document.getElementById('fuentes');
+  function el(tag,cls,txt){var e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e;}
+  function paso(estado,titulo){var d=el('div','paso '+estado);d.appendChild(el('h3',null,titulo));proceso.appendChild(d);return d;}
+  function marca(id){fuentes.querySelectorAll('.fuente').forEach(function(f){var on=f.dataset.id===id;f.classList.toggle('marca',on);if(on)f.scrollIntoView({block:'nearest',behavior:document.documentElement.classList.contains('a11y-quieto')?'auto':'smooth'});});}
+  function respuesta(texto){var p=el('p','respuesta');texto.split(/(\[[\w-]+#\d+\])/).forEach(function(parte){var m=parte.match(/^\[([\w-]+#\d+)\]$/);
+    if(m){var b=el('button','cita',m[1]);b.type='button';b.addEventListener('click',function(){marca(m[1]);});p.appendChild(b);}else if(parte)p.appendChild(document.createTextNode(parte));});return p;}
+  function muestra(i){
+    var r=DATA[i]; [].forEach.call(lista.children,function(b,k){b.classList.toggle('on',k===i);b.setAttribute('aria-pressed',k===i?'true':'false');});
+    proceso.textContent='';fuentes.textContent='';
+    var p1=paso(r.fuentes.length?'ok':'warn',T.paso1);
+    if(r.fuentes.length){var s=el('div','sims');r.fuentes.forEach(function(f){var fila=el('div','sim');fila.appendChild(el('span',null,f.id));
+      var b=el('div','barra'+(f.similitud<0.4?' bajo':''));var i2=el('i');i2.style.width=Math.max(0,Math.min(1,f.similitud))*100+'%';b.appendChild(i2);var u=el('b');u.style.left='40%';b.appendChild(u);
+      fila.appendChild(b);fila.appendChild(el('span',null,f.similitud.toFixed(2)));s.appendChild(fila);});p1.appendChild(s);}
+    var p2=paso(r.abstuvo?'no':'ok',T.paso2);p2.appendChild(el('p',null,r.abstuvo?T.no_umbral:T.si_umbral.replace('{n}',r.fuentes.length)));
+    var p3=paso(r.abstuvo?'warn':'ok',T.paso3);if(r.abstuvo)p3.appendChild(el('p',null,T.abst));p3.appendChild(respuesta(r.respuesta));
+    if(!r.fuentes.length)fuentes.appendChild(el('p','vacio',T.sin_fuentes));
+    r.fuentes.forEach(function(f){var c=el('article','fuente');c.dataset.id=f.id;var h=el('div','cab');h.appendChild(el('span',null,f.id));h.appendChild(el('span',null,f.similitud.toFixed(3)));c.appendChild(h);c.appendChild(el('p',null,f.texto));fuentes.appendChild(c);});
+  }
+  DATA.forEach(function(r,i){var b=el('button','doc');b.type='button';b.setAttribute('aria-pressed','false');b.appendChild(el('b',null,r.pregunta));
+    b.appendChild(el('span','estado-q '+(r.abstuvo?'no':'si'),r.abstuvo?T.sin:T.con));b.addEventListener('click',function(){muestra(i);});lista.appendChild(b);});
+  proceso.appendChild(el('p','vacio',T.elige));
+})();
+</script>
+<script>
+/* Aplica las preferencias de accesibilidad guardadas en el portafolio. Mismo
+   origen, misma clave, asi que el modo elegido alla sigue vigente aqui. */
+(function(){
+  try{
+    var p=JSON.parse(localStorage.getItem('a11y-prefs')||'{}');
+    var cls=p.cls||[], R=document.documentElement;
+    ['a11y-contraste','a11y-claro','a11y-fuente','a11y-links','a11y-quieto'].forEach(function(c){
+      R.classList.toggle(c, cls.indexOf(c)>-1);
+    });
+    if(p.txt===1)R.classList.add('a11y-txt1');
+    if(p.txt===2)R.classList.add('a11y-txt2');
+    if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)R.classList.add('a11y-quieto');
+  }catch(e){}
+})();
+</script>
+<script src="/demos/demo-controls.js" defer></script>
+<script src="/js/sonido.js" defer></script>
+<button type="button" class="sonido-btn" id="sonidoBtn" aria-pressed="false" aria-label="Turn sound on"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4z"/><path class="onda" d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg></button>
+<a class="wa-fab" href="https://wa.me/525659304558?text=Hi%20Fernando%2C%20I%20saw%20your%20portfolio%20and%20I%27d%20like%20to%20talk%20about%20a%20project." target="_blank" rel="noopener" aria-label="Message me on WhatsApp"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.04 2C6.6 2 2.2 6.4 2.2 11.84c0 1.86.5 3.6 1.36 5.1L2 22l5.2-1.52a9.8 9.8 0 0 0 4.84 1.26h.01c5.43 0 9.84-4.4 9.84-9.84C21.9 6.4 17.48 2 12.04 2Zm5.76 14.06c-.24.68-1.4 1.3-1.94 1.34-.5.05-.98.23-3.3-.7-2.78-1.1-4.54-3.94-4.68-4.12-.14-.18-1.12-1.5-1.12-2.86s.72-2.02.98-2.3c.24-.26.54-.32.72-.32h.52c.16 0 .4-.06.62.48.24.58.8 2 .87 2.14.07.14.12.3.02.48-.1.18-.15.3-.3.46-.14.18-.3.4-.44.53-.14.14-.3.3-.13.6.18.28.78 1.28 1.66 2.07 1.14 1.02 2.1 1.34 2.4 1.48.3.14.47.12.64-.08.18-.2.74-.86.94-1.16.2-.3.4-.24.66-.14.26.1 1.66.78 1.94.92.28.14.47.22.54.34.07.12.07.7-.17 1.38Z"/></svg></a>
+<button class="demo-a11y-button a11y-fab" id="demoA11yButton" type="button" aria-label="Open accessibility options" aria-expanded="false" aria-controls="demoA11yPanel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="4.5" r="2"/><path d="M4 8.5h16M12 8.5v6M12 14.5l-3.5 6M12 14.5l3.5 6"/></svg></button>
+<section class="demo-a11y-panel" id="demoA11yPanel" aria-label="Accessibility" hidden>
+      <h2>Accessibility</h2>
+      <div class="demo-a11y-row"><span>Text size</span><div class="demo-a11y-sizes" role="group" aria-label="Text size">
+        <button type="button" data-pref-size="0" aria-label="Normal text" aria-pressed="true">A</button>
+        <button type="button" data-pref-size="1" aria-label="Large text" aria-pressed="false">A</button>
+        <button type="button" data-pref-size="2" aria-label="Larger text" aria-pressed="false">A</button>
+      </div></div>
+      <div class="demo-a11y-row"><span>High contrast</span><button class="demo-a11y-switch" type="button" data-pref-class="a11y-contraste" aria-label="High contrast" aria-pressed="false"></button></div>
+      <div class="demo-a11y-row"><span>Light mode</span><button class="demo-a11y-switch" type="button" data-pref-class="a11y-claro" aria-label="Light mode" aria-pressed="false"></button></div>
+      <div class="demo-a11y-row"><span>Readable font</span><button class="demo-a11y-switch" type="button" data-pref-class="a11y-fuente" aria-label="Readable font" aria-pressed="false"></button></div>
+      <div class="demo-a11y-row"><span>Highlight links</span><button class="demo-a11y-switch" type="button" data-pref-class="a11y-links" aria-label="Highlight links" aria-pressed="false"></button></div>
+      <div class="demo-a11y-row"><span>Reduce motion</span><button class="demo-a11y-switch" type="button" data-pref-class="a11y-quieto" aria-label="Reduce motion" aria-pressed="false"></button></div>
+      <button class="demo-a11y-reset" type="button" data-pref-reset>Reset all</button>
+    </section>
+</body>
+</html>

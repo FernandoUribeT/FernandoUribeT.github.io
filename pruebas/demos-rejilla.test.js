@@ -11,7 +11,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 const leer = (f) => fs.readFileSync(path.join(__dirname, '..', f), 'utf8');
-const demos = ['calendario', 'calendar', 'expedientes', 'records', 'revision', 'inspection', 'qr', 'qr-en'];
+const demos = ['calendario', 'calendar', 'expedientes', 'records', 'revision', 'inspection', 'qr', 'qr-en', 'rag', 'rag-en'];
 
 for (const d of demos) {
   test(`${d}: no old dot background (canvas, orb layer, styles or driver script)`, () => {
