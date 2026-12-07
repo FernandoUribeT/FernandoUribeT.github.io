@@ -36,14 +36,14 @@ html.a11y-claro .atmos i:nth-child(3){background:radial-gradient(circle,#ffb38a 
 /* Card relief: light top edge, soft shadow, slight lift while the cursor is on it. */
 .panel,.estado,.info-card{background:linear-gradient(180deg,var(--relieve-filo),transparent 38%),var(--card);box-shadow:inset 0 1px 0 var(--relieve-filo),var(--relieve-sombra)}
 .panel{position:relative;isolation:isolate;transform:translateY(var(--alza,0px));transition:transform .5s cubic-bezier(.22,.61,.36,1)}
-.panel.encima{--alza:-2px}
+.panel.linterna-encima{--alza:-2px}
 html.a11y-contraste .panel,html.a11y-contraste .estado,html.a11y-contraste .info-card{background:#000;box-shadow:none}
 
 /* Cursor flashlight (set by demo-tema.js): soft glow inside + short bright ring with slow glints on the edge. */
 .panel:before{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;background:radial-gradient(var(--linterna-alcance) circle at var(--mx,-500px) var(--my,-500px),var(--linterna-halo),transparent 45%);pointer-events:none}
 @property --ang{syntax:'<angle>';inherits:false;initial-value:0deg}
 .panel:after{content:"";position:absolute;inset:0;z-index:2;border:1px solid transparent;border-radius:inherit;background:conic-gradient(from var(--ang) at var(--mx,-500px) var(--my,-500px),transparent 0 9%,var(--linterna-destello) 11%,transparent 13% 42%,var(--linterna-destello) 44%,transparent 46% 74%,var(--linterna-destello) 76%,transparent 78%) border-box,radial-gradient(110px circle at var(--mx,-500px) var(--my,-500px),var(--linterna-borde),transparent 60%) border-box;mask:radial-gradient(130px circle at var(--mx,-500px) var(--my,-500px),#000,transparent 70%),linear-gradient(#000 0 0) padding-box,linear-gradient(#000 0 0);mask-composite:intersect,exclude;pointer-events:none}
-.panel.luz:after{animation:destellos 16s linear infinite}@keyframes destellos{to{--ang:360deg}}
+.panel.linterna-on:after{animation:destellos 16s linear infinite}@keyframes destellos{to{--ang:360deg}}
 @media (pointer:coarse),(prefers-reduced-motion:reduce){.panel:before,.panel:after{display:none}.panel{transition:none}}
 html.a11y-quieto .panel:before,html.a11y-quieto .panel:after,html.a11y-contraste .panel:before,html.a11y-contraste .panel:after{display:none}
 

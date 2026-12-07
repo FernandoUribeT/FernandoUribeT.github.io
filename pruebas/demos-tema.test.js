@@ -60,7 +60,7 @@ it('demo-tema.css: home type, background, orbs off in contraste and still in qui
   assert.match(css, /html\.a11y-contraste \.atmos\{display:none\}/);
   assert.match(css, /prefers-reduced-motion:reduce\)\{[^}]*\.atmos i\{animation:none\}/);
   assert.match(css, /html\.a11y-quieto \.atmos i\{animation:none\}/);
-  assert.match(css, /\.panel\.luz:after/);
+  assert.match(css, /\.panel\.linterna-on:after/);
 });
 
 it('demo-tema.js: flashlight only for fine pointers, off with reduced motion, quieto and contraste', () => {
