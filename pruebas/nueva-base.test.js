@@ -419,8 +419,8 @@ test('S26: escena fijada — la captura oscura de expedientes se vuelve clara co
 
 test('S27: el titular entra letra por letra y los botones principales son magnéticos', () => {
   // headline stays real text in the HTML (SEO, no-JS); the split is progressive enhancement
-  assert.match(html, /<h1>Del CFDI<br>al <span>deploy<\/span>\.<\/h1>/);
-  assert.match(en, /<h1>From CFDI<br>to <span>deploy<\/span>\.<\/h1>/);
+  assert.match(html, /<h1>Del documento<br>a la <span>respuesta<\/span>\.<\/h1>/); // portafolio-ia S1: approved headline
+  assert.match(en, /<h1>From document<br>to <span>answer<\/span>\.<\/h1>/);
   const split = js.match(/\/\* Split headline:[\s\S]*?\n\}\)\(\);/)?.[0] || '';
   assert.match(split, /className='sr-only'/);            // screen readers keep the whole sentence
   assert.match(split, /setAttribute\('aria-hidden','true'\)/);
